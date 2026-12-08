@@ -66,7 +66,7 @@ async function fixture(overrides = {}, lineEnding = '\n') {
   localStorage:storage,
   });
   const source=readFileSync(new URL('../src/pet/pet.js',import.meta.url),'utf8').replace(/\r?\n/g,lineEnding).replace(/^import .*;\r?\n/gm,'');
-  const ranges=readFileSync(new URL('../../desktop/src/shared/dashboard-range.ts',import.meta.url),'utf8').replace(/export /g,'');
+  const ranges=readFileSync(new URL('../src/pet/shared/dashboard-range.ts',import.meta.url),'utf8').replace(/export /g,'');
   vm.runInContext(ts.transpileModule(ranges,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,context);
   vm.runInContext(source,context);
   await new Promise(resolve=>setImmediate(resolve));

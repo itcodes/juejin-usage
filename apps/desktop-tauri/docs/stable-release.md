@@ -60,7 +60,7 @@ pnpm --filter @juejin-opensource/jusage-desktop-tauri exec tauri signer generate
 
 ## 应用标识
 
-正式包 identifier 为 `com.juejin.tud.desktop`，与 Electron [`electron-builder.yml`](../../desktop/electron-builder.yml) 的 `appId` 一致，便于 macOS 同名 `.app` 替换。业务数据仍在 `~/.ai-usage`。
+正式包 identifier 为 `com.juejin.tud.desktop`，与已移除的 Electron 客户端 `appId` 一致，便于 macOS 同名 `.app` 替换。业务数据仍在 `~/.ai-usage`。
 
 ## 工作流
 
@@ -96,4 +96,4 @@ node apps/desktop-tauri/scripts/write-stable-feed.mjs \
 
 ## Electron → Tauri 交接
 
-过渡版逻辑见 Electron `auto-update`；开关文件为 [`releases/electron-to-tauri.json`](../../../releases/electron-to-tauri.json)。默认 `enabled: false`，存量升到带迁移逻辑的 Electron 后再打开。
+过渡版逻辑在 Electron 0.1.16（源码已从仓库移除，见 [electron-handoff.md](electron-handoff.md)）；开关文件为 [`releases/electron-to-tauri.json`](../../../releases/electron-to-tauri.json)。默认 `enabled: false`，存量升到带迁移逻辑的 Electron 后再打开。

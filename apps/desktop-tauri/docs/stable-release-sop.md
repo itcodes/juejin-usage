@@ -242,7 +242,7 @@ cd -
 
 ```bash
 BASE=https://gitee.com/$REPO/releases/download/$TAG
-node apps/desktop/scripts/enable-tauri-migration.mjs \
+node apps/desktop-tauri/scripts/enable-tauri-migration.mjs \
   --version $VERSION \
   --arm64-dmg  $BASE/Juejin.Usage-1.0.0-arm64.dmg  --arm64-sha512 '<arm64 sha512>' \
   --intel-dmg  $BASE/Juejin.Usage-1.0.0.dmg        --intel-sha512 '<intel sha512>' \

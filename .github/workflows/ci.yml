@@ -39,17 +39,11 @@ jobs:
           node-version: 22
           cache: pnpm
 
-      # 不要设 ELECTRON_SKIP_BINARY_DOWNLOAD：electron/install.js 只判断变量存不存在
-      # （连 =0 都算跳过），而 apps/desktop 的测试要 require('electron') 拿到真实路径。
       - name: 安装依赖
         run: pnpm install --frozen-lockfile
 
       - name: 构建全部包
         run: pnpm build
-
-      # electron-vite 走 esbuild，只剥类型不做类型检查，桌面端的 tsc 要单独跑。
-      - name: 类型检查（desktop）
-        run: pnpm --filter @juejin-opensource/jusage-desktop typecheck
 
       # 各包分开跑，红的时候一眼能看出是哪个包。
       - name: 测试 core
@@ -60,9 +54,6 @@ jobs:
 
       - name: 测试 dashboard
         run: pnpm --filter @juejin-opensource/jusage-dashboard test
-
-      - name: 测试 desktop
-        run: pnpm --filter @juejin-opensource/jusage-desktop test
 
       - name: 测试 desktop-tauri（Node host / bridge）
         run: pnpm test:desktop:tauri

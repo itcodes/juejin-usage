@@ -4,8 +4,6 @@ on:
     branches: [main]
     paths:
       - 'apps/desktop-tauri/**'
-      - 'apps/desktop/src/shared/desktop-pet-*'
-      - 'apps/desktop/src/renderer/assets/pets/**'
       - 'packages/core/**'
       - 'packages/dashboard/**'
       - 'package.json'

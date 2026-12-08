@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getUpdateToolbarAction } from '../../../../apps/desktop/src/shared/auto-update.ts';
 import type { TauriUpdateSnapshot } from './tauri-desktop.ts';
 import {
   getTauriLatestUpdateVersion,
@@ -12,12 +11,14 @@ function snapshot(status: TauriUpdateSnapshot['status'], extra: Partial<TauriUpd
   return { status, currentVersion: '2.0.0-next.3', availableVersion: '2.0.0-next.4', message: null, ...extra };
 }
 
-test('Tauri toolbar matches Electron for download, restart and retry actions', () => {
-  for (const status of ['downloading', 'downloaded', 'installing', 'error'] as const) {
-    assert.deepEqual(
-      getTauriUpdateToolbarAction(snapshot(status, {downloadedBytes: 45, totalBytes: 100})),
-      getUpdateToolbarAction({status, currentVersion: '2.0.0-next.3', version: '2.0.0-next.4', percent: 45}),
-    );
+test('toolbar shows download, restart and retry actions', () => {
+  for (const [status, action] of [
+    ['downloading', { label: '下载 45%', request: null }],
+    ['downloaded', { label: '更新并重启', request: 'install' }],
+    ['installing', { label: '正在重启…', request: null }],
+    ['error', { label: '重试更新', request: 'check' }],
+  ] as const) {
+    assert.deepEqual(getTauriUpdateToolbarAction(snapshot(status, {downloadedBytes: 45, totalBytes: 100})), action);
   }
 });
 
@@ -45,12 +46,11 @@ test('quiet states do not add toolbar chrome; an available Tauri update uses the
   for (const status of ['disabled', 'idle', 'checking', 'notAvailable'] as const) {
     assert.equal(getTauriUpdateToolbarAction(snapshot(status)), null);
   }
-  assert.equal(getTauriUpdateToolbarAction(snapshot('available'))?.label,
-    getUpdateToolbarAction({status: 'available', currentVersion: '2.0.0-next.3'})?.label);
+  assert.equal(getTauriUpdateToolbarAction(snapshot('available'))?.label, '发现新版本');
   assert.equal(getTauriUpdateToolbarAction(snapshot('available'))?.request, 'check');
 });
 
-test('settings version row and status copy match Electron quiet/progress rules', () => {
+test('settings version row and status copy follow quiet/progress rules', () => {
   assert.equal(getTauriLatestUpdateVersion(null), null);
   assert.equal(getTauriLatestUpdateVersion(snapshot('idle')), null);
   assert.equal(getTauriLatestUpdateVersion(snapshot('error')), null);
