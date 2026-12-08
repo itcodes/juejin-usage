@@ -8,4 +8,3 @@ overrides:
 allowBuilds:
   electron: true
   esbuild: true
-  protobufjs: false

@@ -63,7 +63,11 @@ CLI 构建固定 `VITE_BASE=/`。子路径在构建环境注入 `PUBLIC_PATH` / 
 
 ## Desktop 发版
 
-`pnpm release:desktop:mac|win` 推 GitHub Release。`electron-builder.yml` 的 `publish` 仍是 GitHub；运行时更新源在同文件（默认 Gitee）。Electron 二进制走 `apps/desktop/.npmrc` 国内镜像；根 `pnpm.onlyBuiltDependencies` 已含 `electron`。
+`pnpm release:desktop:mac|win` 推 GitHub Release。`electron-builder.yml` 的 `publish` 仍是 GitHub；运行时更新源在同文件（默认 Gitee）。Electron 二进制走 `apps/desktop/.npmrc` 国内镜像；pnpm 11 只读 `pnpm-workspace.yaml` 的 `allowBuilds`（已放行 `electron`、`esbuild`），根 `package.json` 的 `pnpm` 字段不再生效。
+
+## Tauri Rust
+
+工具链由 `apps/desktop-tauri/rust-toolchain.toml` 固定，rustup 进入该目录会自动切换。`cargo check` / `cargo test` 前先跑 `pnpm stage:desktop:tauri`（即 `prepare:app`），生成 `src-tauri` 引用的 Node sidecar 和 node-app 资源，否则报 `resource path binaries/jusage-node-… doesn't exist`。Linux 另需 `libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf`。
 
 ---
 Avoid unnecessary secondary labels and descriptions. Let the layout do the explaining.
