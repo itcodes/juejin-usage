@@ -2,23 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { dailyModelKey } from '@juejin-opensource/jusage-core/daily-model-key';
-import {
-  addLocalDays,
-  localDateNow,
-} from '@juejin-opensource/jusage-core/timezone';
+import { addLocalDays, localDateNow } from '@juejin-opensource/jusage-core/timezone';
 
 import type { UsageDataset } from './api.ts';
-import {
-  buildDashboardDataFromDataset,
-  buildFilledHourlyForDate,
-  projectDashboardForDate,
-} from './dashboard-data.ts';
+import { buildDashboardDataFromDataset, buildFilledHourlyForDate, projectDashboardForDate } from './dashboard-data.ts';
 import { buildToolModelUsage } from './dashboard-mock-data.ts';
 
-function datasetWithDays(
-  dailyRows: UsageDataset['dailyRows'],
-  extras: Partial<UsageDataset> = {},
-): UsageDataset {
+function datasetWithDays(dailyRows: UsageDataset['dailyRows'], extras: Partial<UsageDataset> = {}): UsageDataset {
   return {
     summary: {
       totalTokens: dailyRows.reduce((sum, row) => sum + row.tokens, 0),
@@ -64,9 +54,10 @@ test('today range stays zero when only yesterday has usage', () => {
 
 test('today includes daily API buckets with an ISO midnight suffix', () => {
   const today = localDateNow();
-  const view = buildDashboardDataFromDataset(datasetWithDays([
-    { date: today + 'T00:00:00.000Z', tokens: 250, costUsd: 0.25, models: {} },
-  ]), 1);
+  const view = buildDashboardDataFromDataset(
+    datasetWithDays([{ date: today + 'T00:00:00.000Z', tokens: 250, costUsd: 0.25, models: {} }]),
+    1,
+  );
 
   assert.equal(view.rangeDailyUsage[0]?.date, today);
   assert.equal(view.rangeDailyUsage[0]?.totalTokens, 250);
@@ -184,12 +175,8 @@ test('projectDashboardForDate builds project usage from that day projects', () =
   assert.equal(dayView.projectModelUsage[0]?.project, 'ai-usage');
   assert.equal(dayView.projectModelUsage[0]?.tokens, 300);
   assert.equal(dayView.projectModelUsage[0]?.models.length, 2);
-  assert.ok(
-    dayView.distributions.projects.some((row) => row.label === 'ai-usage'),
-  );
-  assert.ok(
-    !dayView.distributions.projects.some((row) => row.label === 'docs-site'),
-  );
+  assert.ok(dayView.distributions.projects.some((row) => row.label === 'ai-usage'));
+  assert.ok(!dayView.distributions.projects.some((row) => row.label === 'docs-site'));
 });
 
 test('project usage decodes URI-encoded cwd and merges with folder name', () => {
@@ -258,12 +245,8 @@ test('project usage decodes URI-encoded cwd and merges with folder name', () => 
   assert.equal(rangeView.projectModelUsage[0]?.label, 'ai-usage');
   assert.equal(rangeView.projectModelUsage[0]?.tokens, 300);
   assert.equal(rangeView.projectModelUsage[0]?.models.length, 2);
-  assert.ok(
-    rangeView.distributions.projects.some((row) => row.label === 'ai-usage'),
-  );
-  assert.ok(
-    !rangeView.distributions.projects.some((row) => row.label.includes('%2F')),
-  );
+  assert.ok(rangeView.distributions.projects.some((row) => row.label === 'ai-usage'));
+  assert.ok(!rangeView.distributions.projects.some((row) => row.label.includes('%2F')));
 
   const dayView = projectDashboardForDate(rangeView, yesterday);
   assert.equal(dayView.projectModelUsage.length, 1);
@@ -399,10 +382,7 @@ test('localMetrics requestCount is additive and does not wipe cache columns', ()
   assert.equal(view.summary.cacheCreationInputTokens, 300);
   assert.equal(view.summary.requestCount, 3);
   assert.equal(view.summary.knownRequestCount, 3);
-  const denom =
-    view.summary.inputTokens +
-    view.summary.cachedInputTokens +
-    view.summary.cacheCreationInputTokens;
+  const denom = view.summary.inputTokens + view.summary.cachedInputTokens + view.summary.cacheCreationInputTokens;
   assert.equal(view.summary.cachedInputTokens / denom, 20_000 / 20_304);
 });
 
@@ -578,12 +558,8 @@ test('metricTrends uses calendar WoW not half-window averages', () => {
 
   assert.ok(view.metricTrends.totalTokens);
   assert.equal(view.metricTrends.totalTokens?.changeValue, 35_000);
-  assert.ok(
-    Math.abs((view.metricTrends.totalTokens?.changePct ?? 0) - 100) < 0.01,
-  );
+  assert.ok(Math.abs((view.metricTrends.totalTokens?.changePct ?? 0) - 100) < 0.01);
   assert.ok(view.metricTrends.totalCostUsd);
   assert.equal(view.metricTrends.totalCostUsd?.changeValue, 7);
-  assert.ok(
-    Math.abs((view.metricTrends.totalCostUsd?.changePct ?? 0) - 100) < 0.01,
-  );
+  assert.ok(Math.abs((view.metricTrends.totalCostUsd?.changePct ?? 0) - 100) < 0.01);
 });

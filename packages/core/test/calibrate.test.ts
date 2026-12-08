@@ -6,10 +6,7 @@ import test from 'node:test';
 
 import { daysAgoIso } from '../src/config.js';
 import { appendBuckets } from '../src/queue/index.js';
-import {
-  DEFAULT_STATS_TIMEZONE,
-  localDateAndHour,
-} from '../src/timezone.js';
+import { DEFAULT_STATS_TIMEZONE, localDateAndHour } from '../src/timezone.js';
 import type { QueueBucket, TudConfig } from '../src/types.js';
 import {
   applyCalibrateSelectedDates,
@@ -24,8 +21,7 @@ import {
 } from '../src/upload/calibrate.js';
 
 function row(
-  partial: Partial<CalibrateEventRow> &
-    Pick<CalibrateEventRow, 'event_id' | 'occurred_at'>,
+  partial: Partial<CalibrateEventRow> & Pick<CalibrateEventRow, 'event_id' | 'occurred_at'>,
 ): CalibrateEventRow {
   return {
     integration: 'cursor',
@@ -167,10 +163,7 @@ test('buildReconcileBatches keeps local rows drifted into the online day window'
   const ids = new Set(batches[0]?.events.map((e) => e.event_id));
   assert.equal(ids.has(local.event_id), true);
   assert.equal(ids.has(dayLocal.event_id), true);
-  assert.equal(
-    batches[0]?.events.find((e) => e.event_id === local.event_id)?.occurred_at,
-    local.occurred_at,
-  );
+  assert.equal(batches[0]?.events.find((e) => e.event_id === local.event_id)?.occurred_at, local.occurred_at);
 });
 
 const DEVICE_ID = '550e8400-e29b-41d4-a716-446655440000';
@@ -239,8 +232,7 @@ test('applyCalibrateSelectedDates reports the failing date and window on 422', a
         success: false,
         message: 'INVALID_USAGE_EVENT',
         data: {
-          detail:
-            'event 550e8400-e29b-41d4-a716-446655440099 occurred_at is outside [from, to)',
+          detail: 'event 550e8400-e29b-41d4-a716-446655440099 occurred_at is outside [from, to)',
         },
       }),
       { status: 422 },

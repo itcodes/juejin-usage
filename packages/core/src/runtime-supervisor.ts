@@ -75,16 +75,12 @@ function parseWindowsProcessList(out: string): ProcessSnapshot[] {
 
 function listWindowsProcessSnapshots(): ProcessSnapshot[] {
   try {
-    const out = execFileSync(
-      'wmic',
-      ['process', 'get', 'ProcessId,ParentProcessId,CommandLine', '/FORMAT:LIST'],
-      {
-        encoding: 'utf-8',
-        timeout: 5_000,
-        stdio: ['ignore', 'pipe', 'pipe'],
-        windowsHide: true,
-      },
-    );
+    const out = execFileSync('wmic', ['process', 'get', 'ProcessId,ParentProcessId,CommandLine', '/FORMAT:LIST'], {
+      encoding: 'utf-8',
+      timeout: 5_000,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
+    });
     const rows = parseWindowsProcessList(out);
     if (rows.length > 0) return rows;
   } catch {
@@ -133,10 +129,7 @@ export function listProcessSnapshots(): ProcessSnapshot[] {
   }
 }
 
-function sessionRootPid(
-  selfPid: number,
-  byPid: Map<number, ProcessSnapshot>,
-): number {
+function sessionRootPid(selfPid: number, byPid: Map<number, ProcessSnapshot>): number {
   let current = selfPid;
   for (let i = 0; i < 16; i += 1) {
     const row = byPid.get(current);
@@ -146,10 +139,7 @@ function sessionRootPid(
   return selfPid;
 }
 
-function descendantPids(
-  rootPid: number,
-  snapshots: ProcessSnapshot[],
-): Set<number> {
+function descendantPids(rootPid: number, snapshots: ProcessSnapshot[]): Set<number> {
   const children = new Map<number, number[]>();
   for (const row of snapshots) {
     if (row.ppid == null) continue;
@@ -186,10 +176,7 @@ function looksLikeDevTooling(args: string): boolean {
  * plus any electron-vite / Vite tooling. On macOS Electron can reparent under
  * launchd, so Vite is often a sibling rather than a child — never kill it.
  */
-export function protectedSessionPids(
-  snapshots: ProcessSnapshot[],
-  selfPid = process.pid,
-): Set<number> {
+export function protectedSessionPids(snapshots: ProcessSnapshot[], selfPid = process.pid): Set<number> {
   const byPid = new Map(snapshots.map((row) => [row.pid, row]));
   const out = descendantPids(sessionRootPid(selfPid, byPid), snapshots);
   for (const row of snapshots) {
@@ -255,9 +242,7 @@ export async function touchRuntimeHeartbeat(
   await writeFile(heartbeatPath(dataDir), `${JSON.stringify(payload)}\n`, 'utf8');
 }
 
-export async function readRuntimeHeartbeat(
-  dataDir = DEFAULT_DATA_DIR,
-): Promise<RuntimeHeartbeat | null> {
+export async function readRuntimeHeartbeat(dataDir = DEFAULT_DATA_DIR): Promise<RuntimeHeartbeat | null> {
   const path = heartbeatPath(dataDir);
   if (!existsSync(path)) return null;
   try {
@@ -284,9 +269,7 @@ export async function readRuntimeHeartbeat(
   }
 }
 
-export async function clearRuntimeHeartbeat(
-  dataDir = DEFAULT_DATA_DIR,
-): Promise<void> {
+export async function clearRuntimeHeartbeat(dataDir = DEFAULT_DATA_DIR): Promise<void> {
   const path = heartbeatPath(dataDir);
   if (!existsSync(path)) return;
   try {

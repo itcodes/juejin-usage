@@ -22,20 +22,14 @@ export function DashboardChartSlotSkeleton() {
 
 function DashboardProjectSlotSkeleton() {
   return (
-    <Card
-      aria-hidden="true"
-      className="min-w-0 overflow-hidden rounded-2xl md:col-span-2"
-    >
+    <Card aria-hidden="true" className="min-w-0 overflow-hidden rounded-2xl md:col-span-2">
       <Card.Header className="flex-row items-center justify-between gap-3 pb-0">
         <div className={`${placeholder} h-5 w-24`} />
       </Card.Header>
       <Card.Content className="pt-2">
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
           {Array.from({ length: 6 }, (_, index) => (
-            <div
-              key={index}
-              className="flex items-center gap-3 rounded-xl bg-surface-secondary/50 px-3 py-2.5"
-            >
+            <div key={index} className="flex items-center gap-3 rounded-xl bg-surface-secondary/50 px-3 py-2.5">
               <div className={`${placeholder} size-10 shrink-0 rounded-lg`} />
               <div className="min-w-0 flex-1 space-y-1.5">
                 <div className={`${placeholder} h-4 w-3/4`} />
@@ -52,10 +46,7 @@ function DashboardProjectSlotSkeleton() {
 
 function DashboardDistributionSlotSkeleton() {
   return (
-    <Card
-      aria-hidden="true"
-      className="min-w-0 gap-3.5 overflow-hidden rounded-2xl"
-    >
+    <Card aria-hidden="true" className="min-w-0 gap-3.5 overflow-hidden rounded-2xl">
       <Card.Header className="flex-row items-start justify-between gap-3 pb-0">
         <div className="space-y-2">
           <div className={`${placeholder} h-5 w-24`} />
@@ -84,10 +75,7 @@ export function DashboardOverviewSlotSkeleton() {
     <div aria-hidden="true" className="w-full">
       <section className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => (
-          <Card
-            className="min-h-[5.5rem] min-w-0 overflow-hidden rounded-2xl px-3.5 py-2.5"
-            key={index}
-          >
+          <Card className="min-h-[5.5rem] min-w-0 overflow-hidden rounded-2xl px-3.5 py-2.5" key={index}>
             <Card.Content className="flex h-full flex-col gap-1.5 p-0">
               <div className="flex h-5 items-center justify-between gap-2">
                 <div className={`${placeholder} h-3.5 w-16`} />
@@ -114,17 +102,10 @@ export function DashboardOverviewSlotSkeleton() {
 /** Layout-stable pulse skeleton matching Web's smooth loading transition. */
 export function DashboardLoadingSkeleton() {
   return (
-    <div
-      aria-label="用量数据加载中"
-      className="w-full motion-safe:animate-pulse"
-      role="status"
-    >
+    <div aria-label="用量数据加载中" className="w-full motion-safe:animate-pulse" role="status">
       <DashboardOverviewSlotSkeleton />
 
-      <section
-        aria-hidden="true"
-        className="mt-4 grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2"
-      >
+      <section aria-hidden="true" className="mt-4 grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
         <DashboardChartSlotSkeleton />
         <DashboardChartSlotSkeleton />
         <DashboardProjectSlotSkeleton />

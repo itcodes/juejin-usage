@@ -13,8 +13,7 @@ export interface CopilotCredentials {
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown> : null;
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }
 
 /** Only GitHub.com Copilot OAuth sessions; never mix accounts or enterprise hosts. */
@@ -25,8 +24,10 @@ export function parseCopilotCredentials(values: unknown[], preferredUser: string
       if (host !== 'github.com' && !host.startsWith('github.com:')) continue;
       const account = asRecord(entry);
       const user = typeof account?.user === 'string' ? account.user.trim().toLowerCase() : '';
-      const token = typeof account?.oauth_token === 'string' && !/[\r\n]/.test(account.oauth_token)
-        ? account.oauth_token.trim() : '';
+      const token =
+        typeof account?.oauth_token === 'string' && !/[\r\n]/.test(account.oauth_token)
+          ? account.oauth_token.trim()
+          : '';
       if (!user || !token || /[\r\n]/.test(token)) continue;
       const tokens = accounts.get(user) ?? [];
       if (!tokens.includes(token)) tokens.push(token);
@@ -41,18 +42,23 @@ export function parseCopilotCredentials(values: unknown[], preferredUser: string
 function vscodeStatePath(): string {
   const explicit = process.env.VSCODE_STATE_DB_PATH?.trim();
   if (explicit) return explicit.startsWith('~/') ? path.join(homedir(), explicit.slice(2)) : explicit;
-  const root = process.platform === 'darwin'
-    ? path.join(homedir(), 'Library', 'Application Support')
-    : process.platform === 'win32'
-      ? process.env.APPDATA || path.join(homedir(), 'AppData', 'Roaming')
-      : process.env.XDG_CONFIG_HOME || path.join(homedir(), '.config');
+  const root =
+    process.platform === 'darwin'
+      ? path.join(homedir(), 'Library', 'Application Support')
+      : process.platform === 'win32'
+        ? process.env.APPDATA || path.join(homedir(), 'AppData', 'Roaming')
+        : process.env.XDG_CONFIG_HOME || path.join(homedir(), '.config');
   return path.join(root, 'Code', 'User', 'globalStorage', 'state.vscdb');
 }
 
 /** The extension's account-name hint is plaintext metadata, not a VS Code secret. */
 export function readCopilotVscodeUser(dbPath: string): string | null {
   try {
-    const row = queryDbJson(dbPath, "SELECT value FROM ItemTable WHERE key = 'github.copilot-github' LIMIT 1", { readOnly: true, timeout: 5000, maxBuffer: 1024 * 1024 })[0];
+    const row = queryDbJson(dbPath, "SELECT value FROM ItemTable WHERE key = 'github.copilot-github' LIMIT 1", {
+      readOnly: true,
+      timeout: 5000,
+      maxBuffer: 1024 * 1024,
+    })[0];
     return typeof row?.value === 'string' && row.value.trim() ? row.value.trim() : null;
   } catch {
     return null;
@@ -62,13 +68,16 @@ export function readCopilotVscodeUser(dbPath: string): string | null {
 async function readCopilotCredentials(): Promise<CopilotCredentials | null> {
   // These are the explicit token overrides supported by the official language server.
   const token = [process.env.GH_COPILOT_TOKEN, process.env.GITHUB_COPILOT_TOKEN]
-    .find((value) => value?.trim() && !value.includes('=') && !/[\r\n]/.test(value))?.trim();
+    .find((value) => value?.trim() && !value.includes('=') && !/[\r\n]/.test(value))
+    ?.trim();
   if (token) return { user: 'environment', tokens: [token] };
   const xdg = process.env.XDG_CONFIG_HOME;
-  const root = xdg && path.isAbsolute(xdg) ? xdg
-    : process.platform === 'win32'
-      ? path.join(process.env.USERPROFILE || homedir(), 'AppData', 'Local')
-      : path.join(homedir(), '.config');
+  const root =
+    xdg && path.isAbsolute(xdg)
+      ? xdg
+      : process.platform === 'win32'
+        ? path.join(process.env.USERPROFILE || homedir(), 'AppData', 'Local')
+        : path.join(homedir(), '.config');
   const values: unknown[] = [];
   for (const name of ['apps.json', 'hosts.json']) {
     try {
@@ -80,7 +89,10 @@ async function readCopilotCredentials(): Promise<CopilotCredentials | null> {
   return parseCopilotCredentials(values, readCopilotVscodeUser(vscodeStatePath()));
 }
 
-function unavailable(status: Exclude<CopilotSubscriptionSnapshot['status'], 'ready'>, message: string): CopilotSubscriptionSnapshot {
+function unavailable(
+  status: Exclude<CopilotSubscriptionSnapshot['status'], 'ready'>,
+  message: string,
+): CopilotSubscriptionSnapshot {
   return { status, planLabel: null, limits: [], fetchedAt: null, stale: false, message };
 }
 

@@ -14,7 +14,9 @@ import { readMiniMaxSubscription } from './readers/minimax-subscription.js';
 import { readOpenCodeSubscription } from './readers/opencode-subscription.js';
 import { readDeepSeekSubscription } from './readers/deepseek-subscription.js';
 
-const readers: { [K in SubscriptionChannelId]: (options?: SubscriptionReadOptions) => Promise<SubscriptionSnapshotByChannel[K]> } = {
+const readers: {
+  [K in SubscriptionChannelId]: (options?: SubscriptionReadOptions) => Promise<SubscriptionSnapshotByChannel[K]>;
+} = {
   'trae-global': readTraeGlobalSubscription,
   'trae-cn': readTraeCnSubscription,
   codex: readCodexSubscription,

@@ -14,12 +14,7 @@ import { basename, dirname, join } from 'node:path';
 
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  computeTotalTokens,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, computeTotalTokens, type BucketAccumulator } from './shared.js';
 
 export const DROID_COLLECTOR = 'droid';
 
@@ -123,7 +118,9 @@ function readFilledUsage(tokenUsage: Record<string, unknown>): {
   };
 }
 
-function tokenSum(t: Pick<DroidSessionTotals, 'input' | 'output' | 'cacheCreation' | 'cacheRead' | 'thinking'>): number {
+function tokenSum(
+  t: Pick<DroidSessionTotals, 'input' | 'output' | 'cacheCreation' | 'cacheRead' | 'thinking'>,
+): number {
   return t.input + t.output + t.cacheCreation + t.cacheRead + t.thinking;
 }
 
@@ -287,10 +284,7 @@ export async function parseDroidIncremental(
       conversation_count: 1,
     };
 
-    const model =
-      typeof settings.model === 'string' && settings.model.trim()
-        ? settings.model.trim()
-        : 'droid-unknown';
+    const model = typeof settings.model === 'string' && settings.model.trim() ? settings.model.trim() : 'droid-unknown';
     const slug = basename(dirname(filePath));
     const project = extractProjectFromSlug(slug);
 

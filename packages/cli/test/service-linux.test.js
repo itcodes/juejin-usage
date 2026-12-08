@@ -102,48 +102,40 @@ test('systemdQuote and buildLinuxUnit escape spaces and percent', () => {
   assert.match(unit, /StandardOutput=append:"\/home\/foo bar\/\.ai-usage\/logs\/daemon\.log"/);
 });
 
-test(
-  'isLinuxAutostartRegistered checks whether systemd enabled the unit',
-  { skip: process.platform === 'win32' },
-  async (t) => {
-    const fixture = await linuxServiceFixture(t, 'is-enabled');
-    await mkdir(dirname(fixture.unitPath), { recursive: true });
-    await writeFile(fixture.unitPath, '[Unit]\nDescription=Juejin Usage CLI\n', 'utf8');
+test('isLinuxAutostartRegistered checks whether systemd enabled the unit', {
+  skip: process.platform === 'win32',
+}, async (t) => {
+  const fixture = await linuxServiceFixture(t, 'is-enabled');
+  await mkdir(dirname(fixture.unitPath), { recursive: true });
+  await writeFile(fixture.unitPath, '[Unit]\nDescription=Juejin Usage CLI\n', 'utf8');
 
-    assert.equal(await isLinuxAutostartRegistered(), false);
-    process.env.JUSAGE_TEST_FAIL_ACTION = '';
-    assert.equal(await isLinuxAutostartRegistered(), true);
-  },
-);
+  assert.equal(await isLinuxAutostartRegistered(), false);
+  process.env.JUSAGE_TEST_FAIL_ACTION = '';
+  assert.equal(await isLinuxAutostartRegistered(), true);
+});
 
-test(
-  'registerLinuxAutostart removes the unit when enable fails',
-  { skip: process.platform === 'win32' },
-  async (t) => {
-    const fixture = await linuxServiceFixture(t, 'enable');
+test('registerLinuxAutostart removes the unit when enable fails', { skip: process.platform === 'win32' }, async (t) => {
+  const fixture = await linuxServiceFixture(t, 'enable');
 
-    await assert.rejects(
-      registerLinuxAutostart('/tmp/jusage.js', fixture.dataDir),
-      /注册 Linux 自启失败: simulated enable failure/,
-    );
+  await assert.rejects(
+    registerLinuxAutostart('/tmp/jusage.js', fixture.dataDir),
+    /注册 Linux 自启失败: simulated enable failure/,
+  );
 
-    assert.equal(existsSync(fixture.unitPath), false);
-    assert.equal(await isLinuxAutostartRegistered(), false);
-  },
-);
+  assert.equal(existsSync(fixture.unitPath), false);
+  assert.equal(await isLinuxAutostartRegistered(), false);
+});
 
-test(
-  'registerLinuxAutostart removes the unit when daemon-reload fails',
-  { skip: process.platform === 'win32' },
-  async (t) => {
-    const fixture = await linuxServiceFixture(t, 'daemon-reload');
+test('registerLinuxAutostart removes the unit when daemon-reload fails', {
+  skip: process.platform === 'win32',
+}, async (t) => {
+  const fixture = await linuxServiceFixture(t, 'daemon-reload');
 
-    await assert.rejects(
-      registerLinuxAutostart('/tmp/jusage.js', fixture.dataDir),
-      /注册 Linux 自启失败（daemon-reload）: simulated reload failure/,
-    );
+  await assert.rejects(
+    registerLinuxAutostart('/tmp/jusage.js', fixture.dataDir),
+    /注册 Linux 自启失败（daemon-reload）: simulated reload failure/,
+  );
 
-    assert.equal(existsSync(fixture.unitPath), false);
-    assert.equal(await isLinuxAutostartRegistered(), false);
-  },
-);
+  assert.equal(existsSync(fixture.unitPath), false);
+  assert.equal(await isLinuxAutostartRegistered(), false);
+});

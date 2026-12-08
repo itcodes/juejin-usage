@@ -48,17 +48,19 @@ export function ZcodeSubscriptionCard() {
   return (
     <SubscriptionUsageCard
       data={{
-        detailRows: snapshot.resetCredits ? [
-          ...(['fiveHour', 'weekly'] as const).flatMap((period) => {
-            const label = period === 'fiveHour' ? '会话重置卡' : '每周重置卡';
-            const cards = snapshot.resetCredits![period].filter((card) => card.expiresAt > Date.now() / 1000);
-            const earliest = cards.length ? Math.min(...cards.map((card) => card.expiresAt)) : null;
-            return [
-              { label, value: `${cards.length} 张` },
-              ...(earliest ? [{ label: `${label}最近到期`, value: subscriptionAbsoluteTime(earliest)! }] : []),
-            ];
-          }),
-        ] : undefined,
+        detailRows: snapshot.resetCredits
+          ? [
+              ...(['fiveHour', 'weekly'] as const).flatMap((period) => {
+                const label = period === 'fiveHour' ? '会话重置卡' : '每周重置卡';
+                const cards = snapshot.resetCredits![period].filter((card) => card.expiresAt > Date.now() / 1000);
+                const earliest = cards.length ? Math.min(...cards.map((card) => card.expiresAt)) : null;
+                return [
+                  { label, value: `${cards.length} 张` },
+                  ...(earliest ? [{ label: `${label}最近到期`, value: subscriptionAbsoluteTime(earliest)! }] : []),
+                ];
+              }),
+            ]
+          : undefined,
         details: subscriptionDetails(snapshot, 'ZCode Coding Plan', '重置时间'),
         icon: <SubscriptionBrandIcon brand="zcode" />,
         metrics: snapshot.limits
@@ -72,11 +74,7 @@ export function ZcodeSubscriptionCard() {
           })),
         stale: false,
         planLabel: snapshot.planLabel,
-        title: snapshot.provider === 'bigmodel'
-          ? 'ZCode CN'
-          : snapshot.provider === 'zai'
-            ? 'ZCode Global'
-            : 'ZCode',
+        title: snapshot.provider === 'bigmodel' ? 'ZCode CN' : snapshot.provider === 'zai' ? 'ZCode Global' : 'ZCode',
       }}
       loading={loading}
       onRefresh={() => void reload(true)}

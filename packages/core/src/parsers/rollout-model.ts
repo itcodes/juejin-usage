@@ -20,8 +20,7 @@ export function modelFromRolloutEvent(obj: Record<string, unknown>): string | nu
     // under payload, so accept both shapes.
     const settings =
       (obj.thread_settings as Record<string, unknown> | undefined) ??
-      ((obj.payload as Record<string, unknown> | undefined)
-        ?.thread_settings as Record<string, unknown> | undefined);
+      ((obj.payload as Record<string, unknown> | undefined)?.thread_settings as Record<string, unknown> | undefined);
     return readModel(settings?.model);
   }
 
@@ -39,10 +38,7 @@ export function modelFromRolloutEvent(obj: Record<string, unknown>): string | nu
  * Scan bytes `[0, endOffset)` for the last model event. Used when an old
  * incremental bookmark has an offset but no `lastModel`.
  */
-export async function recoverLastModelBeforeOffset(
-  filePath: string,
-  endOffset: number,
-): Promise<string | null> {
+export async function recoverLastModelBeforeOffset(filePath: string, endOffset: number): Promise<string | null> {
   if (endOffset <= 0) return null;
   let lastModel: string | null = null;
   const stream = createReadStream(filePath, {
@@ -56,9 +52,7 @@ export async function recoverLastModelBeforeOffset(
       const obj = JSON.parse(line) as Record<string, unknown>;
       const model = modelFromRolloutEvent(obj);
       if (model) lastModel = model;
-    } catch {
-      continue;
-    }
+    } catch {}
   }
   return lastModel;
 }

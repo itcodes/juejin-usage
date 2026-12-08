@@ -1,9 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  buildUsageMetricTrendValues,
-  buildUsageTrendChartRows,
-} from '../src/dashboard-trend.js';
+import { buildUsageMetricTrendValues, buildUsageTrendChartRows } from '../src/dashboard-trend.js';
 
 test('preserves the authoritative daily total and exposes unallocated tokens', () => {
   const [row] = buildUsageTrendChartRows({

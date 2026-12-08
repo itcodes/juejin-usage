@@ -11,16 +11,11 @@ import { FeedbackPopoverTrigger } from './components/FeedbackPopoverTrigger';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@web/components/ui/tooltip';
 import { IconArrowUpRight } from '@tabler/icons-react';
 import { GITHUB_REPO_URL } from '@/lib/downloads';
-import {
-  withAvatarSize,
-  type GithubCommunityData,
-} from './useGithubCommunity';
+import { withAvatarSize, type GithubCommunityData } from './useGithubCommunity';
 
 const PULLS_URL = `${GITHUB_REPO_URL}/pulls`;
 
-export function DownloadCommunityBar({
-  contributors,
-}: Pick<GithubCommunityData, 'contributors'>) {
+export function DownloadCommunityBar({ contributors }: Pick<GithubCommunityData, 'contributors'>) {
   const previewAvatars = contributors.slice(0, 5);
 
   function scrollToContributors(event: MouseEvent<HTMLAnchorElement>) {
@@ -35,10 +30,7 @@ export function DownloadCommunityBar({
   }
 
   return (
-    <div
-      aria-label="开源社区与支持"
-      className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2.5 text-sm"
-    >
+    <div aria-label="开源社区与支持" className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2.5 text-sm">
       <a
         className="inline-flex items-center gap-2 text-muted transition-colors hover:text-foreground focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         href="#contributors"
@@ -73,9 +65,7 @@ export function DownloadCommunityBar({
   );
 }
 
-export function DownloadContributorsWall({
-  contributors,
-}: Pick<GithubCommunityData, 'contributors'>) {
+export function DownloadContributorsWall({ contributors }: Pick<GithubCommunityData, 'contributors'>) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLUListElement>(null);
   const [marquee, setMarquee] = useState({ active: false, duration: 40 });
@@ -100,9 +90,7 @@ export function DownloadContributorsWall({
       const active = width > viewport.clientWidth;
       setMarquee((current) => {
         const duration = Math.max(24, Math.round(width / 30));
-        return current.active === active && current.duration === duration
-          ? current
-          : { active, duration };
+        return current.active === active && current.duration === duration ? current : { active, duration };
       });
     };
 
@@ -125,11 +113,7 @@ export function DownloadContributorsWall({
     : undefined;
 
   return (
-    <section
-      aria-labelledby="contributors-heading"
-      className="mt-14 scroll-mt-20"
-      id="contributors"
-    >
+    <section aria-labelledby="contributors-heading" className="mt-14 scroll-mt-20" id="contributors">
       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
         <h2 className="text-xl font-semibold" id="contributors-heading">
           开源贡献者{contributors.length > 0 ? `（${contributors.length}）` : ''}
@@ -164,14 +148,9 @@ export function DownloadContributorsWall({
         onFocus={() => setPaused(true)}
         onBlur={() => setPaused(false)}
       >
-        <div
-          className="flex w-max will-change-transform"
-          style={marqueeStyle}
-        >
+        <div className="flex w-max will-change-transform" style={marqueeStyle}>
           <ContributorChunk contributors={contributors} contentRef={contentRef} />
-          {marqueeActive && (
-            <ContributorChunk aria-hidden contributors={contributors} duplicate />
-          )}
+          {marqueeActive && <ContributorChunk aria-hidden contributors={contributors} duplicate />}
         </div>
       </div>
     </section>
@@ -191,16 +170,36 @@ function ContributorChunk({
 
   return (
     <ul ref={contentRef} className="flex shrink-0 items-center gap-1 pe-1" {...props}>
-      {contributors.map(contributor => (
+      {contributors.map((contributor) => (
         <li key={contributor.id} className="shrink-0">
           <Tooltip>
-            <TooltipTrigger delay={120} closeDelay={60} render={<a aria-label={`${contributor.login}（${contributor.contributions} 次提交）`}
-              href={contributor.htmlUrl} rel="noopener noreferrer" target="_blank" tabIndex={tabIndex}
-              className="block rounded-full focus-visible:outline-2 focus-visible:outline-accent" />}>
-              <img alt="" className="size-9 rounded-full object-cover ring-1 ring-border"
-                loading="lazy" src={withAvatarSize(contributor.avatarUrl, 96)} width={44} height={44} />
+            <TooltipTrigger
+              delay={120}
+              closeDelay={60}
+              render={
+                <a
+                  aria-label={`${contributor.login}（${contributor.contributions} 次提交）`}
+                  href={contributor.htmlUrl}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                  tabIndex={tabIndex}
+                  className="block rounded-full focus-visible:outline-2 focus-visible:outline-accent"
+                />
+              }
+            >
+              <img
+                alt=""
+                className="size-9 rounded-full object-cover ring-1 ring-border"
+                loading="lazy"
+                src={withAvatarSize(contributor.avatarUrl, 96)}
+                width={44}
+                height={44}
+              />
             </TooltipTrigger>
-            <TooltipContent>@{contributor.login}{contributor.contributions > 0 && ` · ${contributor.contributions} 次提交`}</TooltipContent>
+            <TooltipContent>
+              @{contributor.login}
+              {contributor.contributions > 0 && ` · ${contributor.contributions} 次提交`}
+            </TooltipContent>
           </Tooltip>
         </li>
       ))}

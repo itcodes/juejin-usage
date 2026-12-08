@@ -45,14 +45,8 @@ export function JuejinLoginConsentModal({
             <Modal.Heading>用户协议</Modal.Heading>
           </Modal.Header>
           <Modal.Body className="space-y-4 text-sm leading-6 text-muted">
-            <p>
-              关联掘金账号后，本机用量数据将在您开启云端同步时上传至掘金服务。请先阅读并同意相关协议。
-            </p>
-            <Checkbox
-              id="juejin-login-consent"
-              isSelected={agreed}
-              onChange={setAgreed}
-            >
+            <p>关联掘金账号后，本机用量数据将在您开启云端同步时上传至掘金服务。请先阅读并同意相关协议。</p>
+            <Checkbox id="juejin-login-consent" isSelected={agreed} onChange={setAgreed}>
               <Checkbox.Content>
                 <Checkbox.Control>
                   <Checkbox.Indicator />

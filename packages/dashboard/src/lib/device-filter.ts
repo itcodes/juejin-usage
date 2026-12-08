@@ -10,8 +10,7 @@ const OWNER_STORAGE_KEY = 'tud.deviceFilterOwner';
 export const DEVICE_FILTER_CHANGED_EVENT = 'tud:device-filter-changed';
 export const DEVICE_FILTER_OWNER_CHANGED_EVENT = 'tud:device-filter-owner-changed';
 
-const DEVICE_ID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DEVICE_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function deviceFilterStorageKey(userKey: string): string {
   return `${STORAGE_PREFIX}${userKey || 'anon'}`;
@@ -60,9 +59,7 @@ export function loadDeviceFilter(userKey: string): string[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (id): id is string => typeof id === 'string' && DEVICE_ID_RE.test(id),
-    );
+    return parsed.filter((id): id is string => typeof id === 'string' && DEVICE_ID_RE.test(id));
   } catch {
     return [];
   }
@@ -75,10 +72,7 @@ export function saveDeviceFilter(userKey: string, deviceIds: string[]): void {
     if (cleaned.length === 0) {
       localStorage.removeItem(deviceFilterStorageKey(key));
     } else {
-      localStorage.setItem(
-        deviceFilterStorageKey(key),
-        JSON.stringify(cleaned),
-      );
+      localStorage.setItem(deviceFilterStorageKey(key), JSON.stringify(cleaned));
     }
   } catch {
     // private mode

@@ -61,11 +61,7 @@ export function SettingsPage({ active = true }: { active?: boolean } = {}) {
         ) : null}
       </PanelHeaderPortal>
 
-      <SettingsPanel
-        activeTab={activeTab}
-        layout="page"
-        onTabChange={handleTabChange}
-      />
+      <SettingsPanel activeTab={activeTab} layout="page" onTabChange={handleTabChange} />
     </div>
   );
 }

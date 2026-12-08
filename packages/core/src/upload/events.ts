@@ -133,30 +133,20 @@ export function ingestEventId(deviceId: string, bucket: IngestBucket): string {
   return uuidV5(`ingest-${deviceId}|${key}`);
 }
 
-export function bucketToIngestEvent(
-  bucket: IngestBucket,
-  deviceId: string,
-): IngestEventPayload | null {
+export function bucketToIngestEvent(bucket: IngestBucket, deviceId: string): IngestEventPayload | null {
   if (bucket.collector === 'trae-global-api') return null;
   const integration = SOURCE_TO_INTEGRATION[bucket.source];
   if (!integration || !bucket.hour_start || !bucket.model || !deviceId) return null;
 
   const key = ingestBucketKey(bucket);
   const eventId = ingestEventId(deviceId, bucket);
-  const conversationRef = createHash('sha256')
-    .update(`${deviceId}|${key}`)
-    .digest('hex');
+  const conversationRef = createHash('sha256').update(`${deviceId}|${key}`).digest('hex');
   const reported =
-    bucket.reported_cost_usd != null &&
-    Number.isFinite(bucket.reported_cost_usd) &&
-    bucket.reported_cost_usd > 0
+    bucket.reported_cost_usd != null && Number.isFinite(bucket.reported_cost_usd) && bucket.reported_cost_usd > 0
       ? bucket.reported_cost_usd
       : undefined;
 
-  const collector =
-    bucket.collector?.trim() ||
-    INTEGRATION_TO_COLLECTOR[integration] ||
-    integration;
+  const collector = bucket.collector?.trim() || INTEGRATION_TO_COLLECTOR[integration] || integration;
 
   return {
     event_id: eventId,

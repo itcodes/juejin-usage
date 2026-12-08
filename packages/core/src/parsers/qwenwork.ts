@@ -306,10 +306,7 @@ async function parseQwenworkFile(opts: {
   if (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
 
   const resumable =
-    resume != null &&
-    typeof resume.lastLine === 'number' &&
-    resume.lastLine > 0 &&
-    resume.lastLine <= lines.length;
+    resume != null && typeof resume.lastLine === 'number' && resume.lastLine > 0 && resume.lastLine <= lines.length;
 
   const state: FileState = {
     contextTokens: resumable ? resume.contextTokens : 0,
@@ -441,9 +438,7 @@ async function parseQwenworkFile(opts: {
   const pending = Array.from(state.pending.values());
   // Never let an unbounded pending set bloat cursors.json.
   const cappedPending =
-    pending.length > MAX_PENDING_TURNS
-      ? pending.slice(pending.length - MAX_PENDING_TURNS)
-      : pending;
+    pending.length > MAX_PENDING_TURNS ? pending.slice(pending.length - MAX_PENDING_TURNS) : pending;
 
   return {
     lastLine: lastCompletedLine,
@@ -493,8 +488,7 @@ export async function parseQwenworkIncremental(
     }
 
     // A truncated / rewritten file invalidates the replayed context.
-    const sameFile =
-      prev != null && prev.inode === inode && typeof prev.lastLine === 'number' && size >= prev.size;
+    const sameFile = prev != null && prev.inode === inode && typeof prev.lastLine === 'number' && size >= prev.size;
     const resume = sameFile ? prev : null;
 
     const parts = filePath.replace(/\\/g, '/').split('/');

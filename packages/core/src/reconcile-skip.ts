@@ -17,14 +17,10 @@ export function formatReconcileSkipReason(row: ReconcileSkippedEvent): string {
       break;
     case 'owned_by_other_device':
       // Legacy: current server reclaims these via local-wins.
-      detail = row.existing_device_id
-        ? `已归属其他设备 ${row.existing_device_id}`
-        : '已归属其他设备（device_id 为空）';
+      detail = row.existing_device_id ? `已归属其他设备 ${row.existing_device_id}` : '已归属其他设备（device_id 为空）';
       break;
     case 'owned_by_other_window':
-      detail = row.existing_occurred_at
-        ? `线上时间 ${row.existing_occurred_at} 不在本次窗口`
-        : '线上时间不在本次窗口';
+      detail = row.existing_occurred_at ? `线上时间 ${row.existing_occurred_at} 不在本次窗口` : '线上时间不在本次窗口';
       break;
     default:
       detail = row.reason;

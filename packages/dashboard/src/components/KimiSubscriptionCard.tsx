@@ -39,8 +39,7 @@ export function KimiSubscriptionCard() {
   const snapshot = selectKimiSubscription(snapshots);
   if (!snapshot) return null;
   const title = 'Kimi';
-  const feedback = snapshot.message
-    ?? (snapshot.limits.length === 0 ? '当前账号暂未提供可显示的额度。' : null);
+  const feedback = snapshot.message ?? (snapshot.limits.length === 0 ? '当前账号暂未提供可显示的额度。' : null);
 
   return (
     <SubscriptionUsageCard

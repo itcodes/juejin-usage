@@ -17,9 +17,8 @@ export function TauriUpdateAction({ className }: { className: string }) {
   const action = getTauriUpdateToolbarAction(status);
   if (!bridge || !action) return null;
 
-  const tip = actionError
-    ?? status?.message
-    ?? (status?.availableVersion ? `更新至 v${status.availableVersion}` : action.label);
+  const tip =
+    actionError ?? status?.message ?? (status?.availableVersion ? `更新至 v${status.availableVersion}` : action.label);
 
   const runAction = async () => {
     if (!action.request || requestPending.current) return;

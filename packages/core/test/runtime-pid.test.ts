@@ -32,14 +32,11 @@ test('parseRuntimeOwner accepts JSON and legacy plain pid', () => {
     pid: 42,
     kind: 'desktop',
   });
-  assert.deepEqual(
-    parseRuntimeOwner('{"pid":42,"kind":"desktop","startedAt":"Thu Aug 13 20:04:12 2026"}'),
-    {
-      pid: 42,
-      kind: 'desktop',
-      startedAt: 'Thu Aug 13 20:04:12 2026',
-    },
-  );
+  assert.deepEqual(parseRuntimeOwner('{"pid":42,"kind":"desktop","startedAt":"Thu Aug 13 20:04:12 2026"}'), {
+    pid: 42,
+    kind: 'desktop',
+    startedAt: 'Thu Aug 13 20:04:12 2026',
+  });
   assert.deepEqual(parseRuntimeOwner('1234'), { pid: 1234, kind: 'cli' });
   assert.equal(parseRuntimeOwner(''), null);
   assert.equal(parseRuntimeOwner('{"pid":1,"kind":"web"}'), null);
@@ -94,11 +91,7 @@ test('legacy leftover pid of an unrelated live process is cleared', async () => 
 
 test('stale desktop pid without matching process is cleared', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'ai-usage-pid-'));
-  await writeFile(
-    pidFilePath(dir),
-    `${JSON.stringify({ pid: process.pid, kind: 'desktop' })}\n`,
-    'utf8',
-  );
+  await writeFile(pidFilePath(dir), `${JSON.stringify({ pid: process.pid, kind: 'desktop' })}\n`, 'utf8');
   assert.equal(await getRunningOwner(dir), null);
 });
 
@@ -106,10 +99,7 @@ test('readProcessStart uses C locale weekday/month names', () => {
   if (process.platform === 'win32') return;
   const start = readProcessStart(process.pid);
   assert.ok(start);
-  assert.match(
-    start,
-    /^[A-Z][a-z]{2} [A-Z][a-z]{2} +\d{1,2} \d{2}:\d{2}:\d{2} \d{4}$/,
-  );
+  assert.match(start, /^[A-Z][a-z]{2} [A-Z][a-z]{2} +\d{1,2} \d{2}:\d{2}:\d{2} \d{4}$/);
 });
 
 test('startedAt mismatch is treated as PID reuse', async () => {
@@ -138,10 +128,7 @@ test('releaseRuntimeOwner only clears own pid', async () => {
 
 test('argsMatchRuntimeKind recognizes CLI and desktop commands', () => {
   // CLI — mac / Linux / Windows
-  assert.equal(
-    argsMatchRuntimeKind('node /Users/me/ai-usage/packages/cli/bin/jusage.js start', 'cli'),
-    true,
-  );
+  assert.equal(argsMatchRuntimeKind('node /Users/me/ai-usage/packages/cli/bin/jusage.js start', 'cli'), true);
   assert.equal(
     argsMatchRuntimeKind(
       'node /Users/me/Library/Application Support/fnm/node-versions/v24.13.0/installation/lib/node_modules/@juejin-opensource/jusage/bin/jusage.js start',
@@ -175,33 +162,18 @@ test('argsMatchRuntimeKind recognizes CLI and desktop commands', () => {
 
   // Desktop — packaged + monorepo
   assert.equal(
-    argsMatchRuntimeKind(
-      'node /Users/me/ai-usage/node_modules/electron-vite/bin/electron-vite.js dev',
-      'desktop',
-    ),
+    argsMatchRuntimeKind('node /Users/me/ai-usage/node_modules/electron-vite/bin/electron-vite.js dev', 'desktop'),
     false,
   );
   assert.equal(argsMatchRuntimeKind('/Applications/Juejin Usage.app/Contents/MacOS/Juejin Usage', 'desktop'), true);
   assert.equal(
-    argsMatchRuntimeKind(
-      String.raw`C:\Users\me\AppData\Local\Programs\Juejin Usage\Juejin Usage.exe`,
-      'desktop',
-    ),
+    argsMatchRuntimeKind(String.raw`C:\Users\me\AppData\Local\Programs\Juejin Usage\Juejin Usage.exe`, 'desktop'),
     true,
   );
+  assert.equal(argsMatchRuntimeKind(String.raw`C:\Downloads\Juejin.Usage.Portable.exe`, 'desktop'), true);
+  assert.equal(argsMatchRuntimeKind('/home/me/Apps/Juejin-Usage.AppImage', 'desktop'), true);
   assert.equal(
-    argsMatchRuntimeKind(String.raw`C:\Downloads\Juejin.Usage.Portable.exe`, 'desktop'),
-    true,
-  );
-  assert.equal(
-    argsMatchRuntimeKind('/home/me/Apps/Juejin-Usage.AppImage', 'desktop'),
-    true,
-  );
-  assert.equal(
-    argsMatchRuntimeKind(
-      '/path/to/electron /Users/me/juejin-usage/apps/desktop/out/main/index.js',
-      'desktop',
-    ),
+    argsMatchRuntimeKind('/path/to/electron /Users/me/juejin-usage/apps/desktop/out/main/index.js', 'desktop'),
     true,
   );
   assert.equal(
@@ -224,24 +196,12 @@ test('argsMatchRuntimeKind recognizes CLI and desktop commands', () => {
 
 test('argsMatchRuntimeKind does not treat IDE hosts in this repo as desktop or cli', () => {
   assert.equal(
-    argsMatchRuntimeKind(
-      'Cursor Helper (Plugin): extension-host (user) juejin-usage [3-70]',
-      'desktop',
-    ),
+    argsMatchRuntimeKind('Cursor Helper (Plugin): extension-host (user) juejin-usage [3-70]', 'desktop'),
     false,
   );
+  assert.equal(argsMatchRuntimeKind('Cursor Helper (Plugin): extension-host (user) juejin-usage [3-70]', 'cli'), false);
   assert.equal(
-    argsMatchRuntimeKind(
-      'Cursor Helper (Plugin): extension-host (user) juejin-usage [3-70]',
-      'cli',
-    ),
-    false,
-  );
-  assert.equal(
-    argsMatchRuntimeKind(
-      'Cursor Helper (Plugin): extension-host (retrieval) juejin-usage [3-71]',
-      'desktop',
-    ),
+    argsMatchRuntimeKind('Cursor Helper (Plugin): extension-host (retrieval) juejin-usage [3-71]', 'desktop'),
     false,
   );
   assert.equal(
@@ -267,19 +227,10 @@ test('argsMatchRuntimeKind does not treat IDE hosts in this repo as desktop or c
     false,
   );
   // Bare workspace / repo path must not match without a real desktop/CLI binary.
+  assert.equal(argsMatchRuntimeKind('/Users/me/Documents/github/juejin-usage', 'desktop'), false);
+  assert.equal(argsMatchRuntimeKind('/home/me/src/juejin-usage', 'cli'), false);
   assert.equal(
-    argsMatchRuntimeKind('/Users/me/Documents/github/juejin-usage', 'desktop'),
-    false,
-  );
-  assert.equal(
-    argsMatchRuntimeKind('/home/me/src/juejin-usage', 'cli'),
-    false,
-  );
-  assert.equal(
-    argsMatchRuntimeKind(
-      '/Applications/Cursor.app/Contents/MacOS/Cursor /Users/me/juejin-usage',
-      'desktop',
-    ),
+    argsMatchRuntimeKind('/Applications/Cursor.app/Contents/MacOS/Cursor /Users/me/juejin-usage', 'desktop'),
     false,
   );
 });
@@ -330,14 +281,8 @@ test('heartbeat freshness expires after stale window or dead pid', async () => {
   const fresh = await readRuntimeHeartbeat(dir);
   assert.ok(fresh);
   assert.equal(isHeartbeatFresh(fresh), true);
-  assert.equal(
-    isHeartbeatFresh(fresh, (fresh?.at ?? 0) + HEARTBEAT_STALE_MS + 1),
-    false,
-  );
-  assert.equal(
-    isHeartbeatFresh({ pid: 999_999_999, kind: 'desktop', at: Date.now() }),
-    false,
-  );
+  assert.equal(isHeartbeatFresh(fresh, (fresh?.at ?? 0) + HEARTBEAT_STALE_MS + 1), false);
+  assert.equal(isHeartbeatFresh({ pid: 999_999_999, kind: 'desktop', at: Date.now() }), false);
 });
 
 test('readProcessStart and readProcessArgs can inspect the running process', () => {

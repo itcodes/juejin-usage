@@ -24,10 +24,7 @@ function requestKey(range: LeaderboardRange, filters: LeaderboardFilters) {
   return `${range}|${filters.tool ?? ''}|${filters.model ?? ''}`;
 }
 
-export function useLeaderboardData(
-  range: LeaderboardRange,
-  filters: LeaderboardFilters = {},
-) {
+export function useLeaderboardData(range: LeaderboardRange, filters: LeaderboardFilters = {}) {
   const mockEnabled = isMockDataEnabled();
   const cliBackend = isCliBackend();
   const { authStatus } = useJuejinAuth();
@@ -77,8 +74,7 @@ export function useLeaderboardData(
           error: null,
         };
       }
-      const isFilterChange =
-        lastKeyRef.current != null && lastKeyRef.current !== key;
+      const isFilterChange = lastKeyRef.current != null && lastKeyRef.current !== key;
       if (isFilterChange || isManualReload) {
         return {
           ...current,

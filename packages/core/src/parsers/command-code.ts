@@ -93,14 +93,8 @@ function diffCommandCodeUsage(next: TokenTotals, prev: TokenTotals | undefined):
     input_tokens: Math.max(0, next.input_tokens - prev.input_tokens),
     output_tokens: Math.max(0, next.output_tokens - prev.output_tokens),
     cached_input_tokens: Math.max(0, next.cached_input_tokens - prev.cached_input_tokens),
-    cache_creation_input_tokens: Math.max(
-      0,
-      next.cache_creation_input_tokens - prev.cache_creation_input_tokens,
-    ),
-    reasoning_output_tokens: Math.max(
-      0,
-      next.reasoning_output_tokens - prev.reasoning_output_tokens,
-    ),
+    cache_creation_input_tokens: Math.max(0, next.cache_creation_input_tokens - prev.cache_creation_input_tokens),
+    reasoning_output_tokens: Math.max(0, next.reasoning_output_tokens - prev.reasoning_output_tokens),
   };
   const total = computeTotalTokens(body);
   if (total === 0) return null;
@@ -236,10 +230,7 @@ export async function parseCommandCodeIncremental(
       continue;
     }
 
-    const project =
-      sameInode && prev.project
-        ? prev.project
-        : await resolveCommandCodeProject(filePath);
+    const project = sameInode && prev.project ? prev.project : await resolveCommandCodeProject(filePath);
 
     const reader = createJsonlLineReader(filePath, startOffset);
     const keyedRows = new Map<string, PendingCommandCodeRow>();

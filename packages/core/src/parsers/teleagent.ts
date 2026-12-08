@@ -31,12 +31,7 @@ import { createJsonlLineReader } from './jsonl-tail.js';
 
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  computeTotalTokens,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, computeTotalTokens, type BucketAccumulator } from './shared.js';
 
 export const TELEAGENT_COLLECTOR = 'teleagent';
 
@@ -47,10 +42,7 @@ const MAX_SEEN_HASHES = 50_000;
 
 type TeleagentExtCursors = CursorsFile & {
   teleagent?: {
-    files?: Record<
-      string,
-      { inode: number; size: number; mtimeMs: number; offset: number }
-    >;
+    files?: Record<string, { inode: number; size: number; mtimeMs: number; offset: number }>;
     seenHashes?: string[];
     lastModels?: Record<string, string>;
   };
@@ -83,20 +75,12 @@ export function teleagentLogRoots(env: NodeJS.ProcessEnv = process.env): string[
   if (plat === 'win32') {
     const local = env.LOCALAPPDATA?.trim() || join(home, 'AppData', 'Local');
     return Array.from(
-      new Set([
-        join(home, '.local', 'share', 'TeleAgent', 'users'),
-        join(local, 'TeleAgent', 'users'),
-      ]),
+      new Set([join(home, '.local', 'share', 'TeleAgent', 'users'), join(local, 'TeleAgent', 'users')]),
     );
   }
 
   const xdg = env.XDG_DATA_HOME?.trim() || join(home, '.local', 'share');
-  return Array.from(
-    new Set([
-      join(home, '.local', 'share', 'TeleAgent', 'users'),
-      join(xdg, 'TeleAgent', 'users'),
-    ]),
-  );
+  return Array.from(new Set([join(home, '.local', 'share', 'TeleAgent', 'users'), join(xdg, 'TeleAgent', 'users')]));
 }
 
 function walkLogFiles(dir: string, depth: number, out: Set<string>): void {
@@ -128,19 +112,10 @@ export function findTeleagentLogFiles(): string[] {
 
 /** `2026/09/21 09:49:46.820855`（本地时间）→ epoch ms。 */
 function parseLogTime(line: string): number | null {
-  const m =
-    /^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2}):(\d{2})\.(\d+)/.exec(line);
+  const m = /^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2}):(\d{2})\.(\d+)/.exec(line);
   if (!m) return null;
   const ms = Number((m[7]! + '000').slice(0, 3));
-  const d = new Date(
-    Number(m[1]),
-    Number(m[2]) - 1,
-    Number(m[3]),
-    Number(m[4]),
-    Number(m[5]),
-    Number(m[6]),
-    ms,
-  );
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6]), ms);
   const t = d.getTime();
   return Number.isNaN(t) ? null : t;
 }
@@ -156,8 +131,7 @@ function extractModel(line: string): string | null {
   return m ? m[1] : null;
 }
 
-const COST_LINE_RE =
-  /\[cost\] provider=\S+\s+tokens\(in=(\d+)\s+out=(\d+)\s+cacheRead=(\d+)\)\s+cost=\$\S+/;
+const COST_LINE_RE = /\[cost\] provider=\S+\s+tokens\(in=(\d+)\s+out=(\d+)\s+cacheRead=(\d+)\)\s+cost=\$\S+/;
 
 function nonNeg(value: string): number {
   const n = Number(value);
@@ -254,9 +228,7 @@ export async function parseTeleagentIncremental(
       if (new Date(hourStart).getTime() < sinceMs) continue;
 
       // 去重：同一物理行（路径 + 字节起点 + 内容）不会重复入账
-      const dedup = createHash('sha256')
-        .update(`${filePath}|${lineStart}|${line}`)
-        .digest('hex');
+      const dedup = createHash('sha256').update(`${filePath}|${lineStart}|${line}`).digest('hex');
       if (seenHashes.has(dedup)) continue;
       seenHashes.add(dedup);
 

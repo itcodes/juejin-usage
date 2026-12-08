@@ -3,18 +3,10 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
-import {
-  opencodeDataDir,
-  opencodeDbPath,
-  opencodeMessagesDir,
-} from '../paths.js';
+import { opencodeDataDir, opencodeDbPath, opencodeMessagesDir } from '../paths.js';
 import { resolveProjectName } from '../project-name.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, type BucketAccumulator } from './shared.js';
 import { queryDbJson } from './sqlite.js';
 import { diffGeminiTotals, sameGeminiTotals } from './gemini.js';
 
@@ -22,9 +14,7 @@ export const OPENCODE_COLLECTOR = 'opencode';
 
 type OpencodeTotals = Omit<TokenTotals, 'conversation_count'>;
 
-export function normalizeOpencodeTokens(
-  tokens: Record<string, unknown> | null | undefined,
-): OpencodeTotals | null {
+export function normalizeOpencodeTokens(tokens: Record<string, unknown> | null | undefined): OpencodeTotals | null {
   if (!tokens || typeof tokens !== 'object') return null;
   const input = Math.max(0, Math.floor(Number(tokens.input) || 0));
   const output = Math.max(0, Math.floor(Number(tokens.output) || 0));
@@ -86,8 +76,7 @@ function stringField(value: unknown): string | null {
 
 /** V1 stores a model id string. V2 stores `{ id, providerID, variant }` on `$.model`. */
 export function opencodeModelName(row: Record<string, unknown>): string {
-  const direct =
-    stringField(row.modelID) || stringField(row.modelObjectId) || stringField(row.modelId);
+  const direct = stringField(row.modelID) || stringField(row.modelObjectId) || stringField(row.modelId);
   if (direct) return direct;
 
   const model = row.model;
@@ -106,28 +95,17 @@ export function opencodeModelName(row: Record<string, unknown>): string {
   }
 }
 
-function ingestMessage(
-  opts: {
-    messageKey: string | null;
-    currentTotals: OpencodeTotals;
-    model: string;
-    project: string;
-    timestampMs: number | null;
-    sinceMs: number;
-    messageIndex: Record<string, { lastTotals: OpencodeTotals }>;
-    bucketState: BucketAccumulator;
-  },
-): number {
-  const {
-    messageKey,
-    currentTotals,
-    model,
-    project,
-    timestampMs,
-    sinceMs,
-    messageIndex,
-    bucketState,
-  } = opts;
+function ingestMessage(opts: {
+  messageKey: string | null;
+  currentTotals: OpencodeTotals;
+  model: string;
+  project: string;
+  timestampMs: number | null;
+  sinceMs: number;
+  messageIndex: Record<string, { lastTotals: OpencodeTotals }>;
+  bucketState: BucketAccumulator;
+}): number {
+  const { messageKey, currentTotals, model, project, timestampMs, sinceMs, messageIndex, bucketState } = opts;
 
   const prev = messageKey ? messageIndex[messageKey]?.lastTotals : undefined;
   const delta = diffGeminiTotals(currentTotals, prev);
@@ -253,12 +231,7 @@ function ingestSqliteRows(
     const sessionId = typeof row.sessionID === 'string' ? row.sessionID : null;
     const msgId = typeof row.id === 'string' ? row.id : null;
     const messageKey = deriveOpencodeMessageKey(sessionId, msgId);
-    const project = projectFromRoot(
-      row.rootPath,
-      row.cwdPath,
-      row.sessionDirectory,
-      row.sessionPath,
-    );
+    const project = projectFromRoot(row.rootPath, row.cwdPath, row.sessionDirectory, row.sessionPath);
     const timestampMs = coerceEpochMs(row.completed) || coerceEpochMs(row.created);
 
     eventsParsed += ingestMessage({
@@ -287,9 +260,7 @@ function parseFromSqlite(
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     if (/ENOENT|sqlite3 CLI not found/i.test(msg)) {
-      throw new Error(
-        'sqlite3 CLI not found. Install sqlite3 (or use Node >= 22.5) to sync opencode data.',
-      );
+      throw new Error('sqlite3 CLI not found. Install sqlite3 (or use Node >= 22.5) to sync opencode data.');
     }
     throw err;
   }
@@ -344,17 +315,14 @@ function parseFromJson(
     filesProcessed += 1;
 
     if (data.role !== 'assistant') continue;
-    const currentTotals = normalizeOpencodeTokens(
-      data.tokens as Record<string, unknown> | undefined,
-    );
+    const currentTotals = normalizeOpencodeTokens(data.tokens as Record<string, unknown> | undefined);
     if (!currentTotals) continue;
 
     const sessionId =
       (typeof data.sessionID === 'string' && data.sessionID) ||
       (typeof data.sessionId === 'string' && data.sessionId) ||
       basename(join(filePath, '..'));
-    const msgId =
-      (typeof data.id === 'string' && data.id) || basename(filePath, '.json');
+    const msgId = (typeof data.id === 'string' && data.id) || basename(filePath, '.json');
     const messageKey = deriveOpencodeMessageKey(sessionId, msgId);
     const model =
       (typeof data.modelID === 'string' && data.modelID) ||

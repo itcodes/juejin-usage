@@ -8,9 +8,7 @@ const source = join(cliRoot, '../dashboard/dist');
 const target = join(cliRoot, 'dist/dashboard');
 
 if (!existsSync(source)) {
-  console.error(
-    'Dashboard not built. Run: pnpm --filter @juejin-opensource/jusage-dashboard build',
-  );
+  console.error('Dashboard not built. Run: pnpm --filter @juejin-opensource/jusage-dashboard build');
   process.exit(1);
 }
 

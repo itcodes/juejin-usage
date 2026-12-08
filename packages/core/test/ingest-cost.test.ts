@@ -5,9 +5,7 @@ import { aggregateForIngest } from '../src/aggregate.js';
 import { bucketToIngestEvent } from '../src/upload/events.js';
 import type { QueueBucket } from '../src/types.js';
 
-function makeRow(
-  partial: Partial<QueueBucket> & Pick<QueueBucket, 'source' | 'model'>,
-): QueueBucket {
+function makeRow(partial: Partial<QueueBucket> & Pick<QueueBucket, 'source' | 'model'>): QueueBucket {
   return {
     hour_start: '2026-07-09T10:00:00.000Z',
     project: 'unknown',
@@ -61,18 +59,14 @@ test('bucketToIngestEvent includes reported_cost_usd when present', () => {
 
 test('bucketToIngestEvent omits reported_cost_usd when absent', () => {
   const deviceId = '550e8400-e29b-41d4-a716-446655440000';
-  const [bucket] = aggregateForIngest([
-    makeRow({ source: 'claude', model: 'claude-opus-4-6' }),
-  ]);
+  const [bucket] = aggregateForIngest([makeRow({ source: 'claude', model: 'claude-opus-4-6' })]);
   const event = bucketToIngestEvent(bucket!, deviceId);
   assert.ok(event);
   assert.equal(event.reported_cost_usd, undefined);
 });
 
 test('bucketToIngestEvent event_id differs per deviceId', () => {
-  const [bucket] = aggregateForIngest([
-    makeRow({ source: 'claude', model: 'claude-opus-4-6' }),
-  ]);
+  const [bucket] = aggregateForIngest([makeRow({ source: 'claude', model: 'claude-opus-4-6' })]);
   const a = bucketToIngestEvent(bucket!, '550e8400-e29b-41d4-a716-446655440000');
   const b = bucketToIngestEvent(bucket!, '550e8400-e29b-41d4-a716-446655440001');
   assert.ok(a && b);
@@ -103,10 +97,7 @@ test('aggregateForIngest merges across projects and omits project from ingest', 
   assert.equal(buckets[0]!.total_tokens, 450);
   assert.equal('project' in buckets[0]!, false);
 
-  const event = bucketToIngestEvent(
-    buckets[0]!,
-    '550e8400-e29b-41d4-a716-446655440000',
-  );
+  const event = bucketToIngestEvent(buckets[0]!, '550e8400-e29b-41d4-a716-446655440000');
   assert.ok(event);
   assert.equal('project' in event, false);
   assert.equal('hostname' in event, false);

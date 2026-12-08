@@ -1,32 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Card } from '@heroui/react';
-import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, XAxis, YAxis } from 'recharts';
 import type { DailyUsageRow, ModelBreakdownRow } from '@/lib/api';
-import {
-  buildModelColorMap,
-  buildModelRanking,
-  buildStackedByModel,
-} from '@/lib/chart-data';
+import { buildModelColorMap, buildModelRanking, buildStackedByModel } from '@/lib/chart-data';
 import { formatPct, formatTokens, formatUsd } from '@/lib/format';
 import { sourceLabel } from '@/lib/tokens';
 import { cn } from '@/lib/utils';
 import { ProviderIcon } from '@/components/ProviderIcon';
-import {
-  ChartContainer,
-  ChartLegend,
-  ChartTooltip,
-  ChartTooltipContent,
-  useChart,
-} from '@/components/ChartPrimitives';
+import { ChartContainer, ChartLegend, ChartTooltip, ChartTooltipContent, useChart } from '@/components/ChartPrimitives';
 
 interface ModelUsageCardProps {
   daily: DailyUsageRow[];
@@ -44,20 +25,11 @@ const TOP_N = 8;
 export function ModelUsageCard({ daily, models }: ModelUsageCardProps) {
   const colorMap = useMemo(() => buildModelColorMap(models), [models]);
 
-  const stacked = useMemo(
-    () => buildStackedByModel(daily, models, TOP_K, colorMap),
-    [daily, models, colorMap],
-  );
+  const stacked = useMemo(() => buildStackedByModel(daily, models, TOP_K, colorMap), [daily, models, colorMap]);
 
-  const ranking = useMemo(
-    () => buildModelRanking(models, TOP_N, colorMap),
-    [models, colorMap],
-  );
+  const ranking = useMemo(() => buildModelRanking(models, TOP_N, colorMap), [models, colorMap]);
 
-  const allSeriesKeys = useMemo(
-    () => Object.keys(stacked.config),
-    [stacked.config],
-  );
+  const allSeriesKeys = useMemo(() => Object.keys(stacked.config), [stacked.config]);
 
   const [hiddenKeys, setHiddenKeys] = useState<Set<string>>(() => new Set());
 
@@ -83,19 +55,12 @@ export function ModelUsageCard({ daily, models }: ModelUsageCardProps) {
       <Card.Content className="flex flex-col gap-5">
         {/* —— Daily stacked distribution —— */}
         <div>
-          <h3 className="mb-3 text-sm font-medium text-muted">
-            每日分布 · Top {TOP_K}
-          </h3>
+          <h3 className="mb-3 text-sm font-medium text-muted">每日分布 · Top {TOP_K}</h3>
           {stacked.rows.length === 0 ? (
-            <p className="py-10 text-center text-sm text-muted">
-              暂无数据
-            </p>
+            <p className="py-10 text-center text-sm text-muted">暂无数据</p>
           ) : (
             <ChartContainer config={stacked.config} className="h-[280px] w-full">
-              <AreaChart
-                data={stacked.rows}
-                margin={{ top: 8, right: 16, left: 8, bottom: 0 }}
-              >
+              <AreaChart data={stacked.rows} margin={{ top: 8, right: 16, left: 8, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="date"
@@ -129,14 +94,8 @@ export function ModelUsageCard({ daily, models }: ModelUsageCardProps) {
                             <span className="text-muted">其他</span>
                           ) : (
                             <span className="flex min-w-0 items-center gap-1.5">
-                              {source && (
-                                <ProviderIcon provider={source} size={14} />
-                              )}
-                              <span className="truncate">
-                                {source
-                                  ? `${sourceLabel(source)} · ${model}`
-                                  : model}
-                              </span>
+                              {source && <ProviderIcon provider={source} size={14} />}
+                              <span className="truncate">{source ? `${sourceLabel(source)} · ${model}` : model}</span>
                             </span>
                           );
                         return (
@@ -178,12 +137,7 @@ export function ModelUsageCard({ daily, models }: ModelUsageCardProps) {
                     isAnimationActive={false}
                     dot={(props) => {
                       const { cx, cy, value, index } = props;
-                      if (
-                        cx == null ||
-                        cy == null ||
-                        value == null ||
-                        Number(value) <= 0
-                      ) {
+                      if (cx == null || cy == null || value == null || Number(value) <= 0) {
                         return <g key={`dot-empty-${model}-${index}`} />;
                       }
                       return (
@@ -212,20 +166,12 @@ export function ModelUsageCard({ daily, models }: ModelUsageCardProps) {
 
         {/* —— Usage ranking —— */}
         <div className="border-t border-border pt-5">
-          <h3 className="mb-3 text-sm font-medium text-muted">
-            使用排行 · Top {TOP_N}
-          </h3>
+          <h3 className="mb-3 text-sm font-medium text-muted">使用排行 · Top {TOP_N}</h3>
           {ranking.rows.length === 0 ? (
-            <p className="py-10 text-center text-sm text-muted">
-              暂无模型数据
-            </p>
+            <p className="py-10 text-center text-sm text-muted">暂无模型数据</p>
           ) : (
             <ChartContainer config={ranking.config} className="h-[260px] w-full">
-              <BarChart
-                data={ranking.rows}
-                layout="vertical"
-                margin={{ top: 8, right: 24, left: 8, bottom: 0 }}
-              >
+              <BarChart data={ranking.rows} layout="vertical" margin={{ top: 8, right: 24, left: 8, bottom: 0 }}>
                 <XAxis
                   type="number"
                   tickLine={false}
@@ -265,13 +211,9 @@ export function ModelUsageCard({ daily, models }: ModelUsageCardProps) {
                         return (
                           <div className="flex w-full flex-col gap-1">
                             <span className="flex min-w-0 items-center gap-1.5">
-                              {source && (
-                                <ProviderIcon provider={source} size={14} />
-                              )}
+                              {source && <ProviderIcon provider={source} size={14} />}
                               <span className="truncate font-medium text-foreground">
-                                {source
-                                  ? `${sourceLabel(source)} · ${model}`
-                                  : model}
+                                {source ? `${sourceLabel(source)} · ${model}` : model}
                               </span>
                             </span>
                             <span className="text-xs font-medium text-muted">
@@ -291,12 +233,7 @@ export function ModelUsageCard({ daily, models }: ModelUsageCardProps) {
                       fill?: string;
                       _seriesKey: string;
                     };
-                    return (
-                      <Cell
-                        key={row._seriesKey}
-                        fill={row.fill ?? `var(--color-${row._seriesKey})`}
-                      />
-                    );
+                    return <Cell key={row._seriesKey} fill={row.fill ?? `var(--color-${row._seriesKey})`} />;
                   })}
                 </Bar>
               </BarChart>
@@ -329,11 +266,7 @@ function ModelSeriesLegend({
   if (!seriesKeys.length) return null;
 
   return (
-    <div
-      className="pt-3"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-    >
+    <div className="pt-3" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
       {/* Fixed slot: invisible when idle so legend items never shift */}
       <div
         className={cn(
@@ -379,18 +312,14 @@ function ModelSeriesLegend({
               onClick={() => onToggle(key)}
               className={cn(
                 'flex items-center gap-1.5 rounded-md px-1 py-0.5 text-xs transition-opacity',
-                hidden
-                  ? 'opacity-40 line-through text-muted'
-                  : 'text-foreground hover:opacity-80',
+                hidden ? 'opacity-40 line-through text-muted' : 'text-foreground hover:opacity-80',
               )}
               title={hidden ? `显示 ${label}` : `隐藏 ${label}`}
             >
               <div
                 className="h-2 w-2 shrink-0 rounded-full"
                 style={{
-                  backgroundColor: hidden
-                    ? 'var(--muted)'
-                    : color,
+                  backgroundColor: hidden ? 'var(--muted)' : color,
                 }}
               />
               <span className="max-w-[140px] truncate">{label}</span>

@@ -56,7 +56,7 @@ function stripReasoningSuffix(model: string): string {
 
 function normalizeClaudeModel(model: string): string {
   const base = model.includes('/') ? model.slice(model.lastIndexOf('/') + 1) : model;
-  let m = base
+  const m = base
     .trim()
     .replace(/\([^)]*\)/g, ' ')
     .toLowerCase()
@@ -88,10 +88,7 @@ function buildDotRestoredModel(model: string): string {
   return restored === lower ? '' : restored;
 }
 
-function lookupExactCaseInsensitive(
-  table: Record<string, ModelPricingRates>,
-  model: string,
-): ModelPricingRates | null {
+function lookupExactCaseInsensitive(table: Record<string, ModelPricingRates>, model: string): ModelPricingRates | null {
   if (!table || !model) return null;
   if (table[model]) return table[model];
   const lower = model.toLowerCase();
@@ -258,9 +255,6 @@ export function lookupPricingStacked(
 export function hasNonZeroPricing(rates: ModelPricingRates | null): boolean {
   if (!rates) return false;
   return (
-    (rates.input ?? 0) > 0 ||
-    (rates.output ?? 0) > 0 ||
-    (rates.cache_read ?? 0) > 0 ||
-    (rates.cache_write ?? 0) > 0
+    (rates.input ?? 0) > 0 || (rates.output ?? 0) > 0 || (rates.cache_read ?? 0) > 0 || (rates.cache_write ?? 0) > 0
   );
 }

@@ -27,18 +27,18 @@ export interface QoderSubscriptionSnapshot {
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown>
-    : null;
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }
 
 function usedPercent(value: unknown): number | null {
   const row = asRecord(value);
   const total = nonNegativeNumber(row?.total ?? row?.cap);
   const remaining = nonNegativeNumber(row?.remaining);
-  const used = nonNegativeNumber(row?.used) ?? (total !== null && remaining !== null && remaining <= total ? total - remaining : null);
+  const used =
+    nonNegativeNumber(row?.used) ??
+    (total !== null && remaining !== null && remaining <= total ? total - remaining : null);
   if (total === 0) return 0;
-  if (total !== null && used !== null) return Math.min(100, Math.max(0, used / total * 100));
+  if (total !== null && used !== null) return Math.min(100, Math.max(0, (used / total) * 100));
   const percentage = nonNegativeNumber(row?.percentage ?? row?.used_percentage ?? row?.usedPercentage);
   if (percentage !== null) {
     const normalized = percentage >= 0 && percentage <= 1 ? percentage * 100 : percentage;
@@ -90,12 +90,28 @@ export function mapQoderQuota(value: unknown, plan: unknown): Pick<QoderSubscrip
     ['shared', 'Shared Credits', data.org_resource_package ?? data.orgResourcePackage],
   ];
   const dedicated = data.dedicated_resource_packages ?? data.dedicatedResourcePackages;
-  if (Array.isArray(dedicated)) dedicated.forEach((item, index) => rows.push([`dedicated-${index}`, 'Dedicated Credits', item]));
+  if (Array.isArray(dedicated))
+    dedicated.forEach((item, index) => rows.push([`dedicated-${index}`, 'Dedicated Credits', item]));
   const limits = rows.flatMap(([id, label, quota]) => {
     const usage = usedPercent(quota);
     const row = asRecord(quota);
-    const amounts = subscriptionAmounts(row?.total ?? row?.cap, row?.used, row?.remaining, typeof row?.unit === 'string' ? row.unit : 'Credits');
-    return usage === null ? [] : [{ id, label: typeof row?.name === 'string' && row.name.trim() ? row.name.trim() : label, usedPercent: usage, resetsAt, ...(amounts ? { amounts } : {}) }];
+    const amounts = subscriptionAmounts(
+      row?.total ?? row?.cap,
+      row?.used,
+      row?.remaining,
+      typeof row?.unit === 'string' ? row.unit : 'Credits',
+    );
+    return usage === null
+      ? []
+      : [
+          {
+            id,
+            label: typeof row?.name === 'string' && row.name.trim() ? row.name.trim() : label,
+            usedPercent: usage,
+            resetsAt,
+            ...(amounts ? { amounts } : {}),
+          },
+        ];
   });
   // Prefer the dedicated plan endpoint, then fall back to the quota response
   // persisted by the official CLI.

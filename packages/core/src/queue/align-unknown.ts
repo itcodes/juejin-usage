@@ -19,10 +19,8 @@ function addBucketTotals(a: QueueBucket, b: QueueBucket): QueueBucket {
     input_tokens: a.input_tokens + b.input_tokens,
     output_tokens: a.output_tokens + b.output_tokens,
     cached_input_tokens: a.cached_input_tokens + b.cached_input_tokens,
-    cache_creation_input_tokens:
-      a.cache_creation_input_tokens + b.cache_creation_input_tokens,
-    reasoning_output_tokens:
-      a.reasoning_output_tokens + b.reasoning_output_tokens,
+    cache_creation_input_tokens: a.cache_creation_input_tokens + b.cache_creation_input_tokens,
+    reasoning_output_tokens: a.reasoning_output_tokens + b.reasoning_output_tokens,
     total_tokens: a.total_tokens + b.total_tokens,
     conversation_count: a.conversation_count + b.conversation_count,
     ...(a.local_metrics || b.local_metrics
@@ -30,8 +28,7 @@ function addBucketTotals(a: QueueBucket, b: QueueBucket): QueueBucket {
       : {}),
     ...(a.reported_cost_usd != null || b.reported_cost_usd != null
       ? {
-          reported_cost_usd:
-            (a.reported_cost_usd ?? 0) + (b.reported_cost_usd ?? 0),
+          reported_cost_usd: (a.reported_cost_usd ?? 0) + (b.reported_cost_usd ?? 0),
         }
       : {}),
   };
@@ -65,9 +62,7 @@ function pickDominant(known: QueueBucket[]): QueueBucket {
   return dominant;
 }
 
-export function collectCodexDominantModels(
-  buckets: QueueBucket[],
-): { hourStart: string; model: string }[] {
+export function collectCodexDominantModels(buckets: QueueBucket[]): { hourStart: string; model: string }[] {
   const byHour = new Map<string, Map<string, number>>();
   for (const row of buckets) {
     if (row.source !== 'codex' || row.model === UNKNOWN_MODEL) continue;
@@ -161,9 +156,7 @@ export function alignUnknownIntoDominant(
   options?: { retractUnknown?: boolean; contextBuckets?: QueueBucket[] },
 ): QueueBucket[] {
   const retractUnknown = options?.retractUnknown === true;
-  const codexDominants = collectCodexDominantModels(
-    options?.contextBuckets ?? buckets,
-  );
+  const codexDominants = collectCodexDominantModels(options?.contextBuckets ?? buckets);
 
   const groups = new Map<string, QueueBucket[]>();
   for (const bucket of buckets) {
@@ -177,9 +170,7 @@ export function alignUnknownIntoDominant(
   for (const group of groups.values()) {
     const unknownRows = group.filter((row) => row.model === UNKNOWN_MODEL);
     const knownRows = group.filter((row) => row.model !== UNKNOWN_MODEL);
-    const unknownHasUsage = unknownRows.some(
-      (row) => row.total_tokens > 0 || row.conversation_count > 0,
-    );
+    const unknownHasUsage = unknownRows.some((row) => row.total_tokens > 0 || row.conversation_count > 0);
 
     if (!unknownHasUsage) {
       out.push(...group);

@@ -4,11 +4,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import test from 'node:test';
 
-import {
-  estimateQwenworkTokens,
-  isQwenCjkCodePoint,
-  parseQwenworkIncremental,
-} from '../src/parsers/qwenwork.js';
+import { estimateQwenworkTokens, isQwenCjkCodePoint, parseQwenworkIncremental } from '../src/parsers/qwenwork.js';
 import { computeTotalTokens } from '../src/parsers/shared.js';
 import type { CursorsFile } from '../src/types.js';
 
@@ -141,10 +137,18 @@ test('input equals the full rebuilt context and grows with each turn', async () 
   await withQwenworkHome(async (_home, { writeSession }) => {
     await writeSession('s-ctx', [
       userText('first question'),
-      assistantFragment('m1', { type: 'text', text: 'first answer' }, { ts: '2026-08-03T12:51:20.000Z', stop: 'end_turn' }),
+      assistantFragment(
+        'm1',
+        { type: 'text', text: 'first answer' },
+        { ts: '2026-08-03T12:51:20.000Z', stop: 'end_turn' },
+      ),
       // Different half-hour so the two turns land in separate buckets.
       userText('second question', '2026-08-03T13:01:00.000Z'),
-      assistantFragment('m2', { type: 'text', text: 'second answer' }, { ts: '2026-08-03T13:02:00.000Z', stop: 'end_turn' }),
+      assistantFragment(
+        'm2',
+        { type: 'text', text: 'second answer' },
+        { ts: '2026-08-03T13:02:00.000Z', stop: 'end_turn' },
+      ),
     ]);
 
     const { result } = await parseQwenworkIncremental(emptyCursors(), SINCE);
@@ -164,7 +168,11 @@ test('compact_boundary resets context to postTokens and never bills preTokens', 
   await withQwenworkHome(async (_home, { writeSession }) => {
     await writeSession('s-compact', [
       userText('a rather long question '.repeat(50)),
-      assistantFragment('m1', { type: 'text', text: 'answer '.repeat(50) }, { ts: '2026-08-03T12:51:20.000Z', stop: 'end_turn' }),
+      assistantFragment(
+        'm1',
+        { type: 'text', text: 'answer '.repeat(50) },
+        { ts: '2026-08-03T12:51:20.000Z', stop: 'end_turn' },
+      ),
       {
         type: 'system',
         uuid: 'sys-1',
@@ -180,7 +188,11 @@ test('compact_boundary resets context to postTokens and never bills preTokens', 
         },
       },
       userText('next question', '2026-08-03T13:01:00.000Z'),
-      assistantFragment('m2', { type: 'text', text: 'next answer' }, { ts: '2026-08-03T13:02:00.000Z', stop: 'end_turn' }),
+      assistantFragment(
+        'm2',
+        { type: 'text', text: 'next answer' },
+        { ts: '2026-08-03T13:02:00.000Z', stop: 'end_turn' },
+      ),
     ]);
 
     const { result } = await parseQwenworkIncremental(emptyCursors(), SINCE);
@@ -285,10 +297,7 @@ test('ignores isSidechain records', async () => {
 
 test('truncated file rebuilds the context instead of resuming', async () => {
   await withQwenworkHome(async (_home, { writeSession }) => {
-    const file = await writeSession('s-trunc', [
-      userText('q1'),
-      assistantFragment('m1', { type: 'text', text: 'a1' }),
-    ]);
+    const file = await writeSession('s-trunc', [userText('q1'), assistantFragment('m1', { type: 'text', text: 'a1' })]);
 
     const cursors = emptyCursors();
     await parseQwenworkIncremental(cursors, SINCE);

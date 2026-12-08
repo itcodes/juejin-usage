@@ -1,12 +1,4 @@
-import {
-  Loader2Icon,
-  MoonIcon,
-  RefreshCwIcon,
-  SettingsIcon,
-  SunIcon,
-  SunMoonIcon,
-  XIcon,
-} from 'lucide-react';
+import { Loader2Icon, MoonIcon, RefreshCwIcon, SettingsIcon, SunIcon, SunMoonIcon, XIcon } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
 import type { ThemeMode } from '@/lib/theme';
 import { cn } from '@/lib/utils';
@@ -32,13 +24,7 @@ interface ActionRailProps {
 }
 
 /** Vertical glass rail: refresh → theme → settings. */
-export function ActionRail({
-  settingsOpen,
-  onToggleSettings,
-  onRefresh,
-  refreshing,
-  refreshLabel,
-}: ActionRailProps) {
+export function ActionRail({ settingsOpen, onToggleSettings, onRefresh, refreshing, refreshLabel }: ActionRailProps) {
   const { themeMode, toggleTheme } = useTheme();
   const { icon: ThemeModeIcon, label: modeLabel } = THEME_MODE_META[themeMode];
 
@@ -52,11 +38,7 @@ export function ActionRail({
         title={refreshLabel}
         className={fabBtn}
       >
-        {refreshing ? (
-          <Loader2Icon className="size-4 animate-spin" />
-        ) : (
-          <RefreshCwIcon className="size-4" />
-        )}
+        {refreshing ? <Loader2Icon className="size-4 animate-spin" /> : <RefreshCwIcon className="size-4" />}
       </button>
 
       <button

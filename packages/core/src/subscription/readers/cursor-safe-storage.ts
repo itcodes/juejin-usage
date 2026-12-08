@@ -33,7 +33,10 @@ export type CursorSafeStorageErrorKind =
   | 'malformed';
 
 export class CursorSafeStorageError extends Error {
-  constructor(readonly kind: CursorSafeStorageErrorKind, message: string) {
+  constructor(
+    readonly kind: CursorSafeStorageErrorKind,
+    message: string,
+  ) {
     super(message);
     this.name = 'CursorSafeStorageError';
   }
@@ -190,10 +193,7 @@ export function cursorLocalStatePath(platform: NodeJS.Platform = process.platfor
 }
 
 /** Chromium/Electron os_crypt key derivation (macOS=1003 iters, Linux=1). */
-export function deriveCursorOsCryptKey(
-  keychainPassword: string,
-  iterations: number = MAC_PBKDF2_ITERATIONS,
-): Buffer {
+export function deriveCursorOsCryptKey(keychainPassword: string, iterations: number = MAC_PBKDF2_ITERATIONS): Buffer {
   return pbkdf2Sync(keychainPassword, PBKDF2_SALT, iterations, PBKDF2_KEY_LENGTH, 'sha1');
 }
 
@@ -265,10 +265,7 @@ export function decryptCursorWindowsAes256Gcm(ciphertext: Buffer, key32: Buffer)
   }
   const nonce = ciphertext.subarray(V10_PREFIX.length, V10_PREFIX.length + WIN_NONCE_LENGTH);
   const tag = ciphertext.subarray(ciphertext.length - WIN_TAG_LENGTH);
-  const body = ciphertext.subarray(
-    V10_PREFIX.length + WIN_NONCE_LENGTH,
-    ciphertext.length - WIN_TAG_LENGTH,
-  );
+  const body = ciphertext.subarray(V10_PREFIX.length + WIN_NONCE_LENGTH, ciphertext.length - WIN_TAG_LENGTH);
   try {
     const decipher = createDecipheriv('aes-256-gcm', key32, nonce);
     decipher.setAuthTag(tag);
@@ -353,11 +350,12 @@ async function dpapiUnprotectBuffer(blob: Buffer): Promise<Buffer> {
     '$dec=[System.Security.Cryptography.ProtectedData]::Unprotect($bytes,$null,[System.Security.Cryptography.DataProtectionScope]::CurrentUser)',
     '[Convert]::ToBase64String($dec)',
   ].join(';');
-  const { stdout } = await execFileAsync(
-    'powershell.exe',
-    ['-NoProfile', '-NonInteractive', '-Command', script],
-    { encoding: 'utf8', timeout: 30_000, maxBuffer: 64 * 1024, windowsHide: true },
-  );
+  const { stdout } = await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
+    encoding: 'utf8',
+    timeout: 30_000,
+    maxBuffer: 64 * 1024,
+    windowsHide: true,
+  });
   const out = stdout.replace(/\r?\n/g, '').trim();
   if (!out) throw new Error('DPAPI returned empty key');
   return Buffer.from(out, 'base64');
@@ -371,10 +369,7 @@ export async function loadWindowsOsCryptKeyFromLocalState(
   try {
     raw = await readFile(localStatePath, 'utf8');
   } catch {
-    throw new CursorSafeStorageError(
-      'decrypt-failed',
-      '找不到 Cursor Local State，请先打开一次 Cursor',
-    );
+    throw new CursorSafeStorageError('decrypt-failed', '找不到 Cursor Local State，请先打开一次 Cursor');
   }
   let parsed: { os_crypt?: { encrypted_key?: unknown } };
   try {
@@ -384,17 +379,11 @@ export async function loadWindowsOsCryptKeyFromLocalState(
   }
   const encKeyB64 = parsed.os_crypt?.encrypted_key;
   if (typeof encKeyB64 !== 'string' || !encKeyB64) {
-    throw new CursorSafeStorageError(
-      'decrypt-failed',
-      'Cursor Local State 缺少加密密钥，请打开一次 Cursor 后重试',
-    );
+    throw new CursorSafeStorageError('decrypt-failed', 'Cursor Local State 缺少加密密钥，请打开一次 Cursor 后重试');
   }
   const encKey = Buffer.from(encKeyB64, 'base64');
   if (encKey.subarray(0, DPAPI_PREFIX.length).toString('latin1') !== DPAPI_PREFIX) {
-    throw new CursorSafeStorageError(
-      'unsupported-platform',
-      'Cursor 启用了无法在本机解密的 App-Bound 加密',
-    );
+    throw new CursorSafeStorageError('unsupported-platform', 'Cursor 启用了无法在本机解密的 App-Bound 加密');
   }
   const key = await unprotect(encKey.subarray(DPAPI_PREFIX.length));
   if (key.length !== WIN_KEY_LENGTH) {
@@ -419,20 +408,10 @@ async function secretToolLookup(attrs: string[]): Promise<string> {
 
 async function readLinuxMasterPassword(): Promise<string> {
   for (const application of ['cursor', 'Cursor']) {
-    const fromSchema = await secretToolLookup([
-      'xdg:schema',
-      LINUX_OSCRYPT_V2_SCHEMA,
-      'application',
-      application,
-    ]);
+    const fromSchema = await secretToolLookup(['xdg:schema', LINUX_OSCRYPT_V2_SCHEMA, 'application', application]);
     if (fromSchema) return fromSchema;
   }
-  const legacy = await secretToolLookup([
-    'service',
-    KEYCHAIN_SERVICE,
-    'account',
-    'Cursor',
-  ]);
+  const legacy = await secretToolLookup(['service', KEYCHAIN_SERVICE, 'account', 'Cursor']);
   if (legacy) return legacy;
   return '';
 }
@@ -444,10 +423,10 @@ async function resolveWindowsKey(options: CursorSafeStorageOptions): Promise<Buf
   }
   if (cachedWindowsKey) return cachedWindowsKey;
   try {
-    windowsKeyInFlight ??= (options.readWindowsOsCryptKey
-      ?? (() => loadWindowsOsCryptKeyFromLocalState(
-        options.localStatePath ?? cursorLocalStatePath('win32'),
-      )))();
+    windowsKeyInFlight ??= (
+      options.readWindowsOsCryptKey ??
+      (() => loadWindowsOsCryptKeyFromLocalState(options.localStatePath ?? cursorLocalStatePath('win32')))
+    )();
     const key = await windowsKeyInFlight;
     if (!key || key.length !== WIN_KEY_LENGTH) throw new Error('invalid Windows OSCrypt key');
     cachedWindowsKey = Buffer.from(key);
@@ -496,10 +475,7 @@ async function resolveLinuxKeyringPassword(options: CursorSafeStorageOptions): P
  * Resolve a Cursor accessToken cell to a usable JWT.
  * Plaintext JWTs from older builds pass through unchanged.
  */
-export async function unwrapCursorAccessToken(
-  value: string,
-  options: CursorSafeStorageOptions = {},
-): Promise<string> {
+export async function unwrapCursorAccessToken(value: string, options: CursorSafeStorageOptions = {}): Promise<string> {
   const trimmed = value.trim();
   if (!trimmed) throw new CursorSafeStorageError('malformed', 'Cursor access token is empty');
   if (!isSealedCursorAccessToken(trimmed)) {
@@ -606,8 +582,5 @@ export async function unwrapCursorAccessToken(
     }
   }
 
-  throw new CursorSafeStorageError(
-    'unsupported-platform',
-    '当前系统暂不支持读取 Cursor 的加密登录信息',
-  );
+  throw new CursorSafeStorageError('unsupported-platform', '当前系统暂不支持读取 Cursor 的加密登录信息');
 }

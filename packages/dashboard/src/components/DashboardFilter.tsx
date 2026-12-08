@@ -2,15 +2,7 @@ import { PanelHeaderPortal } from './PanelHeaderSlotContext';
 import { PanelTabs } from './PanelTabs';
 import { type ComponentType, startTransition, useMemo, useOptimistic, useState } from 'react';
 import { Check, ChevronDown, Magnifier, Xmark } from '@gravity-ui/icons';
-import {
-  Button,
-  ButtonGroup,
-  Label,
-  ListBox,
-  Popover,
-  Select,
-  Tabs,
-} from '@heroui/react';
+import { Button, ButtonGroup, Label, ListBox, Popover, Select, Tabs } from '@heroui/react';
 import { FilterChromeActions } from '@/components/FilterChromeActions';
 import { ProviderIcon } from '@/components/ProviderIcon';
 import type { DashboardToolUsageRow } from '@/lib/dashboard-mock-data';
@@ -73,10 +65,7 @@ export function DashboardFilter({
     });
   };
 
-  const availableTools = useMemo(
-    () => tools.filter((tool) => tool.tokens > 0),
-    [tools],
-  );
+  const availableTools = useMemo(() => tools.filter((tool) => tool.tokens > 0), [tools]);
 
   const controls = (
     <>
@@ -124,11 +113,7 @@ function DefaultRangeControl({ disabled, value, onChange }: DashboardRangeContro
   return (
     <>
       <div className="shrink-0 sm:hidden">
-        <RangeSelect
-          disabled={disabled}
-          value={value}
-          onChange={onChange}
-        />
+        <RangeSelect disabled={disabled} value={value} onChange={onChange} />
       </div>
       <Tabs
         className="hidden w-fit shrink-0 text-center sm:block"
@@ -208,18 +193,14 @@ export function ToolChannelSelect({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
 
-  const availableSources = useMemo(
-    () => new Set(tools.map((tool) => tool.source)),
-    [tools],
-  );
+  const availableSources = useMemo(() => new Set(tools.map((tool) => tool.source)), [tools]);
   const value = useMemo(
     () => selectedTools.filter((source) => availableSources.has(source)),
     [availableSources, selectedTools],
   );
   const selectedSet = useMemo(() => new Set(value), [value]);
   const hasSelection = value.length > 0;
-  const singleSelectedTool =
-    value.length === 1 ? tools.find((tool) => tool.source === value[0]) : undefined;
+  const singleSelectedTool = value.length === 1 ? tools.find((tool) => tool.source === value[0]) : undefined;
 
   const trimmedQuery = query.trim().toLowerCase();
   const filteredTools = useMemo(() => {
@@ -269,10 +250,7 @@ export function ToolChannelSelect({
           {!hasSelection && (
             <ChevronDown
               aria-hidden="true"
-              className={cn(
-                'size-3.5 shrink-0 text-muted transition-transform duration-150',
-                open && 'rotate-180',
-              )}
+              className={cn('size-3.5 shrink-0 text-muted transition-transform duration-150', open && 'rotate-180')}
             />
           )}
         </Button>
@@ -340,12 +318,8 @@ export function ToolChannelSelect({
                       onClick={() => toggleSource(tool.source)}
                     >
                       <ProviderIcon className="shrink-0" provider={tool.source} size={16} />
-                      <span className="min-w-0 flex-1 truncate">
-                        {sourceLabel(tool.source)}
-                      </span>
-                      {isSelected ? (
-                        <Check aria-hidden="true" className="size-3.5 shrink-0 text-accent" />
-                      ) : null}
+                      <span className="min-w-0 flex-1 truncate">{sourceLabel(tool.source)}</span>
+                      {isSelected ? <Check aria-hidden="true" className="size-3.5 shrink-0 text-accent" /> : null}
                     </button>
                   );
                 })

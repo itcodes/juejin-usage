@@ -25,9 +25,7 @@ export function UsageReceiptModal() {
             }}
           >
             <Modal.CloseTrigger aria-label="关闭小票" className="z-30 cursor-pointer" />
-            <Modal.Body className="min-h-0 flex-1 overflow-hidden p-0">
-              {open ? <UsageReceipt /> : null}
-            </Modal.Body>
+            <Modal.Body className="min-h-0 flex-1 overflow-hidden p-0">{open ? <UsageReceipt /> : null}</Modal.Body>
           </Modal.Dialog>
         </Modal.Container>
       </Modal.Backdrop>

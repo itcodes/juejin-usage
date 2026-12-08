@@ -12,7 +12,12 @@ interface SegmentedProps<Value extends string> {
 }
 
 export function Segmented<Value extends string>({
-  label, options, value, onChange, disabled, appearance = 'compact',
+  label,
+  options,
+  value,
+  onChange,
+  disabled,
+  appearance = 'compact',
 }: SegmentedProps<Value>) {
   return (
     <Tabs

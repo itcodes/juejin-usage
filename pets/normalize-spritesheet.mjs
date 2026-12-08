@@ -83,9 +83,7 @@ function parseArgs(argv) {
   const resolvedInput = resolve(input);
   const ext = extname(resolvedInput);
   const defaultOutput =
-    ext.toLowerCase() === '.webp'
-      ? resolvedInput
-      : `${ext ? resolvedInput.slice(0, -ext.length) : resolvedInput}.webp`;
+    ext.toLowerCase() === '.webp' ? resolvedInput : `${ext ? resolvedInput.slice(0, -ext.length) : resolvedInput}.webp`;
   return {
     input: resolvedInput,
     output: resolve(output ?? defaultOutput),
@@ -102,14 +100,7 @@ function run(command, args) {
 }
 
 function convertWithMagick(input, tempOut) {
-  run('magick', [
-    input,
-    '-resize',
-    `${TARGET_WIDTH}x${TARGET_HEIGHT}!`,
-    '-quality',
-    '85',
-    tempOut,
-  ]);
+  run('magick', [input, '-resize', `${TARGET_WIDTH}x${TARGET_HEIGHT}!`, '-quality', '85', tempOut]);
 }
 
 function convertWithFfmpegWebp(input, tempOut) {
@@ -131,27 +122,11 @@ function convertWithFfmpegWebp(input, tempOut) {
 
 function resizeToPng(input, tempPng) {
   if (which('ffmpeg')) {
-    run('ffmpeg', [
-      '-y',
-      '-i',
-      input,
-      '-vf',
-      `scale=${TARGET_WIDTH}:${TARGET_HEIGHT}`,
-      '-frames:v',
-      '1',
-      tempPng,
-    ]);
+    run('ffmpeg', ['-y', '-i', input, '-vf', `scale=${TARGET_WIDTH}:${TARGET_HEIGHT}`, '-frames:v', '1', tempPng]);
     return;
   }
   if (process.platform === 'darwin' && which('sips')) {
-    run('sips', [
-      '-z',
-      String(TARGET_HEIGHT),
-      String(TARGET_WIDTH),
-      input,
-      '--out',
-      tempPng,
-    ]);
+    run('sips', ['-z', String(TARGET_HEIGHT), String(TARGET_WIDTH), input, '--out', tempPng]);
     return;
   }
   throw new Error('Need ffmpeg or macOS sips to resize before cwebp');
@@ -197,10 +172,7 @@ function main() {
     process.exit(1);
   }
 
-  const tempOut = join(
-    tmpdir(),
-    `jusage-pet-${randomBytes(8).toString('hex')}.webp`,
-  );
+  const tempOut = join(tmpdir(), `jusage-pet-${randomBytes(8).toString('hex')}.webp`);
 
   try {
     converter.convert(input, tempOut);
@@ -238,9 +210,7 @@ function main() {
     process.exit(1);
   }
 
-  console.log(
-    `Wrote ${TARGET_WIDTH}×${TARGET_HEIGHT} WebP → ${output} (${converter.name})`,
-  );
+  console.log(`Wrote ${TARGET_WIDTH}×${TARGET_HEIGHT} WebP → ${output} (${converter.name})`);
   console.log(
     'If this was not an 8×11 / 192×208 atlas, re-export the sheet properly; stretch only passes size validation.',
   );

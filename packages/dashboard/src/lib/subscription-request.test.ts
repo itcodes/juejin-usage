@@ -4,7 +4,7 @@ import { createSubscriptionClient } from './subscription-request.ts';
 
 test('requests a channel and unwraps the local envelope', async () => {
   const calls: string[] = [];
-  const read = createSubscriptionClient(true, async input => {
+  const read = createSubscriptionClient(true, async (input) => {
     calls.push(String(input));
     return Response.json({ success: true, message: 'ok', data: { planLabel: 'Plus' } });
   });
@@ -13,7 +13,9 @@ test('requests a channel and unwraps the local envelope', async () => {
   assert.deepEqual(calls, ['/functions/tud-subscription/codex', '/functions/tud-subscription/cursor?forceRefresh=1']);
 });
 test('server mode never calls a local subscription endpoint', async () => {
-  const read = createSubscriptionClient(false, async () => { assert.fail('must not fetch'); });
+  const read = createSubscriptionClient(false, async () => {
+    assert.fail('must not fetch');
+  });
   await assert.rejects(read('codex'), /LOCAL_SUBSCRIPTIONS_UNAVAILABLE/);
 });
 test('rejects HTTP failures, failed envelopes, null data and malformed responses', async () => {
@@ -21,7 +23,8 @@ test('rejects HTTP failures, failed envelopes, null data and malformed responses
     Response.json({ success: false, message: 'FAILED', data: null }),
     Response.json({ success: true, message: 'FAILED', data: {} }, { status: 500 }),
     Response.json({ success: true, message: 'FAILED', data: null }),
-    Response.json({}), new Response('not json'),
+    Response.json({}),
+    new Response('not json'),
   ]) {
     const read = createSubscriptionClient(true, async () => response);
     await assert.rejects(read('codex'));

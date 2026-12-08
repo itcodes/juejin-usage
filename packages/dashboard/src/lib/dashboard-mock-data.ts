@@ -1,26 +1,14 @@
 import { normalizeProjectName } from '@juejin-opensource/jusage-core/project-label';
 import type { DailyUsageRow, HourlyUsageRow, ModelBreakdownRow } from './api.ts';
 
-export const DASHBOARD_WEEKDAYS = [
-  '周一',
-  '周二',
-  '周三',
-  '周四',
-  '周五',
-  '周六',
-  '周日',
-] as const;
+export const DASHBOARD_WEEKDAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'] as const;
 
-export const DASHBOARD_HOURS = Array.from({ length: 24 }, (_, hour) =>
-  String(hour).padStart(2, '0'),
-);
+export const DASHBOARD_HOURS = Array.from({ length: 24 }, (_, hour) => String(hour).padStart(2, '0'));
 
 /** Recent calendar dates ending today (UTC), used by the 7-day sample week. */
 function buildRecentSampleDates(count: number): string[] {
   const end = new Date();
-  const endUtc = new Date(
-    Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate()),
-  );
+  const endUtc = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate()));
   return Array.from({ length: count }, (_, index) => {
     const date = new Date(endUtc);
     date.setUTCDate(endUtc.getUTCDate() - (count - 1 - index));
@@ -109,10 +97,7 @@ const SAMPLE_PROFILES = [
 ] as const;
 
 export type DashboardChartMetric = 'tokens' | 'cost' | 'duration';
-export type DashboardDistributionMetric = Exclude<
-  DashboardChartMetric,
-  'duration'
->;
+export type DashboardDistributionMetric = Exclude<DashboardChartMetric, 'duration'>;
 
 export interface DashboardHourlyUsageRow {
   day: (typeof DASHBOARD_WEEKDAYS)[number];
@@ -176,10 +161,7 @@ export function mergeRequestCount(
 }
 
 /** Sum known request evidence; skips undefined. */
-export function mergeKnownRequestCount(
-  a: number | undefined,
-  b: number | undefined,
-): number | undefined {
+export function mergeKnownRequestCount(a: number | undefined, b: number | undefined): number | undefined {
   if (a === undefined) return b;
   if (b === undefined) return a;
   return a + b;
@@ -310,8 +292,7 @@ interface DashboardUsageSample extends DashboardHourlyUsageRow {
 
 const usageSamples = buildUsageSamples();
 
-export const dashboardMockData: DashboardMockData =
-  buildDashboardMockData(usageSamples);
+export const dashboardMockData: DashboardMockData = buildDashboardMockData(usageSamples);
 
 /** Zeroed dashboard model for loading / API-empty states when mock is off. */
 export const emptyDashboardData: DashboardMockData = {
@@ -361,35 +342,19 @@ function buildUsageSamples(): DashboardUsageSample[] {
       const isWeekend = dayIndex >= 5;
       const morningPeak = Math.max(0, 1 - Math.abs(hour - 10) / 5);
       const eveningPeak = Math.max(0, 1 - Math.abs(hour - 20) / 5);
-      const wave =
-        (Math.sin((dayIndex + 1) * (hour + 3) * 0.77) + 1) / 2;
+      const wave = (Math.sin((dayIndex + 1) * (hour + 3) * 0.77) + 1) / 2;
       const dayWeight = isWeekend ? 0.62 : 1;
-      const intensity = Math.min(
-        1,
-        0.03 +
-          dayWeight * (morningPeak * 0.4 + eveningPeak * 0.57) +
-          wave * 0.14,
-      );
-      const totalTokens = Math.round(
-        (500 + intensity * 38_000) * profile.scale,
-      );
+      const intensity = Math.min(1, 0.03 + dayWeight * (morningPeak * 0.4 + eveningPeak * 0.57) + wave * 0.14);
+      const totalTokens = Math.round((500 + intensity * 38_000) * profile.scale);
       const inputRatio = 0.72 + wave * 0.12;
       const grossInputTokens = Math.round(totalTokens * inputRatio);
       const outputTokens = totalTokens - grossInputTokens;
       const cachedInputRatio =
-        profile.model.includes('MiniMax') ||
-        profile.model.includes('fable')
-          ? 0.42 + wave * 0.28
-          : 0.08 + wave * 0.18;
-      const cachedInputTokens = Math.min(
-        grossInputTokens,
-        Math.round(grossInputTokens * cachedInputRatio),
-      );
+        profile.model.includes('MiniMax') || profile.model.includes('fable') ? 0.42 + wave * 0.28 : 0.08 + wave * 0.18;
+      const cachedInputTokens = Math.min(grossInputTokens, Math.round(grossInputTokens * cachedInputRatio));
       // Match the local API: inputTokens is uncached; cache is separate.
       const inputTokens = Math.max(0, grossInputTokens - cachedInputTokens);
-      const costUsd = roundCurrency(
-        inputTokens * 0.000004 + outputTokens * 0.000016,
-      );
+      const costUsd = roundCurrency(inputTokens * 0.000004 + outputTokens * 0.000016);
 
       return {
         day,
@@ -410,9 +375,7 @@ function buildUsageSamples(): DashboardUsageSample[] {
   );
 }
 
-function buildDashboardMockData(
-  samples: DashboardUsageSample[],
-): DashboardMockData {
+function buildDashboardMockData(samples: DashboardUsageSample[]): DashboardMockData {
   const summary = aggregateUsage(samples);
   const dailyUsage = aggregateDailyUsage(samples);
 
@@ -428,9 +391,7 @@ function buildDashboardMockData(
     durationMinutes: row.durationMinutes,
   }));
   const lastDay = dailyUsage.at(-1)?.day;
-  const todayHourlyUsage = lastDay
-    ? hourlyUsage.filter((row) => row.day === lastDay)
-    : [];
+  const todayHourlyUsage = lastDay ? hourlyUsage.filter((row) => row.day === lastDay) : [];
   const heatmapDailyUsage = buildHeatmapSampleUsage(dailyUsage);
   const heatmapDays = toHeatmapDaysFromDashboard(heatmapDailyUsage);
   const modelRows = buildSampleModelRows(samples, summary.totalTokens);
@@ -521,10 +482,7 @@ function buildDashboardMockData(
  * percentages deliberately use their parent tool so the two percentages
  * cannot be confused in the UI.
  */
-export function buildToolModelUsage(
-  rows: DashboardToolUsageInput[],
-  totalTokens?: number,
-): DashboardToolUsageRow[] {
+export function buildToolModelUsage(rows: DashboardToolUsageInput[], totalTokens?: number): DashboardToolUsageRow[] {
   const tools = new Map<
     string,
     {
@@ -559,13 +517,9 @@ export function buildToolModelUsage(
     tools.set(row.source, tool);
   }
 
-  const aggregated = [...tools.entries()].sort(
-    ([, a], [, b]) => b.tokens - a.tokens,
-  );
+  const aggregated = [...tools.entries()].sort(([, a], [, b]) => b.tokens - a.tokens);
   const toolTokenTotal =
-    totalTokens && totalTokens > 0
-      ? totalTokens
-      : aggregated.reduce((sum, [, tool]) => sum + tool.tokens, 0);
+    totalTokens && totalTokens > 0 ? totalTokens : aggregated.reduce((sum, [, tool]) => sum + tool.tokens, 0);
 
   return aggregated.map(([source, tool]) => ({
     source,
@@ -605,10 +559,7 @@ export function buildProjectModelUsage(
       project: string;
       tokens: number;
       costUsd: number;
-      models: Map<
-        string,
-        { model: string; source: string; tokens: number; costUsd: number }
-      >;
+      models: Map<string, { model: string; source: string; tokens: number; costUsd: number }>;
     }
   >();
 
@@ -640,10 +591,7 @@ export function buildProjectModelUsage(
   }
 
   const merged = Array.from(byProject.values());
-  const tokenTotal =
-    totalTokens > 0
-      ? totalTokens
-      : merged.reduce((sum, row) => sum + row.tokens, 0);
+  const tokenTotal = totalTokens > 0 ? totalTokens : merged.reduce((sum, row) => sum + row.tokens, 0);
 
   return merged
     .map((row) => ({
@@ -666,10 +614,7 @@ export function buildProjectModelUsage(
 }
 
 function pickProfile(dayIndex: number, hour: number) {
-  const totalWeight = SAMPLE_PROFILES.reduce(
-    (total, profile) => total + profile.weight,
-    0,
-  );
+  const totalWeight = SAMPLE_PROFILES.reduce((total, profile) => total + profile.weight, 0);
   let cursor = (dayIndex * 31 + hour * 17) % totalWeight;
 
   for (const profile of SAMPLE_PROFILES) {
@@ -680,9 +625,7 @@ function pickProfile(dayIndex: number, hour: number) {
   return SAMPLE_PROFILES[0];
 }
 
-export function aggregateUsage(
-  rows: DashboardHourlyUsageRow[],
-): DashboardUsageSummary {
+export function aggregateUsage(rows: DashboardHourlyUsageRow[]): DashboardUsageSummary {
   const totals = rows.reduce<DashboardUsageSummary>(
     (current, row) => ({
       inputTokens: current.inputTokens + row.inputTokens,
@@ -691,13 +634,9 @@ export function aggregateUsage(
       cacheCreationInputTokens: current.cacheCreationInputTokens,
       totalTokens: current.totalTokens + row.totalTokens,
       totalCostUsd: current.totalCostUsd + row.costUsd,
-      totalDurationMinutes:
-        current.totalDurationMinutes + row.durationMinutes,
+      totalDurationMinutes: current.totalDurationMinutes + row.durationMinutes,
       requestCount: mergeRequestCount(current.requestCount, row.requestCount),
-      knownRequestCount: mergeKnownRequestCount(
-        current.knownRequestCount,
-        row.knownRequestCount,
-      ),
+      knownRequestCount: mergeKnownRequestCount(current.knownRequestCount, row.knownRequestCount),
     }),
     {
       inputTokens: 0,
@@ -716,19 +655,14 @@ export function aggregateUsage(
   };
 }
 
-function aggregateDailyUsage(
-  rows: DashboardHourlyUsageRow[],
-): DashboardDailyUsageRow[] {
+function aggregateDailyUsage(rows: DashboardHourlyUsageRow[]): DashboardDailyUsageRow[] {
   const sampleDates = buildRecentSampleDates(DASHBOARD_WEEKDAYS.length);
 
   return sampleDates.map((date) => {
     const day = weekdayLabelForDate(date);
     const dayRows = rows.filter((row) => row.day === day);
     const usage = aggregateUsage(dayRows);
-    const cachedInputTokens = dayRows.reduce(
-      (total, row) => total + row.cachedInputTokens,
-      0,
-    );
+    const cachedInputTokens = dayRows.reduce((total, row) => total + row.cachedInputTokens, 0);
 
     return {
       day,
@@ -747,9 +681,7 @@ function aggregateDailyUsage(
 }
 
 /** Expand the 7-day sample week across ~1 year ending today for the heatmap. */
-function buildHeatmapSampleUsage(
-  weekRows: DashboardDailyUsageRow[],
-): DashboardDailyUsageRow[] {
+function buildHeatmapSampleUsage(weekRows: DashboardDailyUsageRow[]): DashboardDailyUsageRow[] {
   if (weekRows.length === 0) return [];
 
   const dates = buildRecentSampleDates(HEATMAP_LOOKBACK_DAYS);
@@ -768,9 +700,7 @@ function buildHeatmapSampleUsage(
       dateLabel: formatSampleDateLabel(date),
       inputTokens: Math.round(template.inputTokens * factor),
       cachedInputTokens: Math.round(template.cachedInputTokens * factor),
-      cacheCreationInputTokens: Math.round(
-        template.cacheCreationInputTokens * factor,
-      ),
+      cacheCreationInputTokens: Math.round(template.cacheCreationInputTokens * factor),
       uncachedInputTokens: Math.round(template.uncachedInputTokens * factor),
       outputTokens: Math.round(template.outputTokens * factor),
       totalTokens: Math.round(template.totalTokens * factor),
@@ -780,9 +710,7 @@ function buildHeatmapSampleUsage(
   });
 }
 
-export function toHeatmapDaysFromDashboard(
-  rows: DashboardDailyUsageRow[],
-): DailyUsageRow[] {
+export function toHeatmapDaysFromDashboard(rows: DashboardDailyUsageRow[]): DailyUsageRow[] {
   return rows.map((row) => ({
     date: row.date,
     tokens: row.totalTokens,
@@ -791,14 +719,8 @@ export function toHeatmapDaysFromDashboard(
   }));
 }
 
-function buildSampleModelRows(
-  samples: DashboardUsageSample[],
-  totalTokens: number,
-): ModelBreakdownRow[] {
-  const byKey = new Map<
-    string,
-    { model: string; source: string; tokens: number; costUsd: number }
-  >();
+function buildSampleModelRows(samples: DashboardUsageSample[], totalTokens: number): ModelBreakdownRow[] {
+  const byKey = new Map<string, { model: string; source: string; tokens: number; costUsd: number }>();
 
   for (const row of samples) {
     const key = `${row.source}:${row.model}`;
@@ -829,9 +751,7 @@ function weekdayLabelForDate(isoDate: string) {
   return DASHBOARD_WEEKDAYS[mondayIndex];
 }
 
-export function buildMetricChanges(
-  rows: DashboardDailyUsageRow[],
-): DashboardMetricChanges {
+export function buildMetricChanges(rows: DashboardDailyUsageRow[]): DashboardMetricChanges {
   if (rows.length < 2) {
     return {
       totalCostUsd: 0,
@@ -846,34 +766,24 @@ export function buildMetricChanges(
   const current = aggregateDailyAverage(rows.slice(splitIndex));
 
   return {
-    totalCostUsd: percentChange(
-      current.totalCostUsd,
-      previous.totalCostUsd,
-    ),
+    totalCostUsd: percentChange(current.totalCostUsd, previous.totalCostUsd),
     totalTokens: percentChange(current.totalTokens, previous.totalTokens),
     inputTokens: percentChange(current.inputTokens, previous.inputTokens),
-    outputTokens: percentChange(
-      current.outputTokens,
-      previous.outputTokens,
-    ),
+    outputTokens: percentChange(current.outputTokens, previous.outputTokens),
   };
 }
 
-function aggregateDailyAverage(
-  rows: DashboardDailyUsageRow[],
-): DashboardUsageSummary {
+function aggregateDailyAverage(rows: DashboardDailyUsageRow[]): DashboardUsageSummary {
   const divisor = Math.max(1, rows.length);
   const totals = rows.reduce<DashboardUsageSummary>(
     (current, row) => ({
       inputTokens: current.inputTokens + row.inputTokens,
       outputTokens: current.outputTokens + row.outputTokens,
       cachedInputTokens: current.cachedInputTokens + row.cachedInputTokens,
-      cacheCreationInputTokens:
-        current.cacheCreationInputTokens + row.cacheCreationInputTokens,
+      cacheCreationInputTokens: current.cacheCreationInputTokens + row.cacheCreationInputTokens,
       totalTokens: current.totalTokens + row.totalTokens,
       totalCostUsd: current.totalCostUsd + row.costUsd,
-      totalDurationMinutes:
-        current.totalDurationMinutes + row.durationMinutes,
+      totalDurationMinutes: current.totalDurationMinutes + row.durationMinutes,
     }),
     {
       inputTokens: 0,
@@ -901,13 +811,7 @@ function aggregateDistribution(
   rows: DashboardUsageSample[],
   getKey: (row: DashboardUsageSample) => string,
 ): DashboardDistributionRow[] {
-  const groups = new Map<
-    string,
-    Pick<
-      DashboardDistributionRow,
-      'tokens' | 'costUsd' | 'durationMinutes'
-    >
-  >();
+  const groups = new Map<string, Pick<DashboardDistributionRow, 'tokens' | 'costUsd' | 'durationMinutes'>>();
 
   for (const row of rows) {
     const key = getKey(row);

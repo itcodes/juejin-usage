@@ -39,16 +39,12 @@ function basenameFallback(dir: string): string {
 function gitToplevel(dir: string): string | null {
   if (gitUnavailable === true) return null;
   try {
-    const out = execFileSync(
-      'git',
-      ['-C', dir, 'rev-parse', '--show-toplevel'],
-      {
-        encoding: 'utf-8',
-        timeout: GIT_TIMEOUT_MS,
-        stdio: ['ignore', 'pipe', 'pipe'],
-        windowsHide: true,
-      },
-    );
+    const out = execFileSync('git', ['-C', dir, 'rev-parse', '--show-toplevel'], {
+      encoding: 'utf-8',
+      timeout: GIT_TIMEOUT_MS,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
+    });
     gitUnavailable = false;
     const toplevel = out.trim();
     return toplevel || null;
@@ -80,9 +76,7 @@ export function resolveProjectName(dir: string): string {
   if (cached) return cached;
 
   const toplevel = gitToplevel(normalized);
-  const name = toplevel
-    ? basenameFallback(toplevel)
-    : basenameFallback(normalized);
+  const name = toplevel ? basenameFallback(toplevel) : basenameFallback(normalized);
 
   pathCache.set(normalized, name);
   return name;

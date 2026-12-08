@@ -4,12 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import {
-  loadCursors,
-  resetCursorsCache,
-  saveCursors,
-  syncMutatedCursors,
-} from '../src/queue/index.js';
+import { loadCursors, resetCursorsCache, saveCursors, syncMutatedCursors } from '../src/queue/index.js';
 
 test('saveCursors skips rewrite when serialized content is unchanged', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'tud-cursors-'));
@@ -70,8 +65,5 @@ test('syncMutatedCursors is false for skipped or empty rounds', () => {
     ]),
     false,
   );
-  assert.equal(
-    syncMutatedCursors([{ filesProcessed: 1, bucketsWritten: 0 }]),
-    true,
-  );
+  assert.equal(syncMutatedCursors([{ filesProcessed: 1, bucketsWritten: 0 }]), true);
 });

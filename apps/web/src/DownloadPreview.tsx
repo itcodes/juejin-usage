@@ -11,7 +11,12 @@ const views = [
 
 const viewOptions = views.map(({ id, label, icon: Icon }) => ({
   id,
-  label: <><Icon size={15} aria-hidden="true" />{label}</>,
+  label: (
+    <>
+      <Icon size={15} aria-hidden="true" />
+      {label}
+    </>
+  ),
 }));
 
 type ViewId = (typeof views)[number]['id'];
@@ -33,22 +38,64 @@ export function DownloadPreview() {
     );
 
   return (
-    <section aria-label="产品预览" className="download-preview relative isolate min-w-0 overflow-hidden rounded-[22px] p-[clamp(12px,2vw,30px)]">
+    <section
+      aria-label="产品预览"
+      className="download-preview relative isolate min-w-0 overflow-hidden rounded-[22px] p-[clamp(12px,2vw,30px)]"
+    >
       <div className="mb-4 flex justify-center">
-        <Segmented appearance="pill" label="选择预览视图" options={viewOptions} value={activeView} onChange={setActiveView} />
+        <Segmented
+          appearance="pill"
+          label="选择预览视图"
+          options={viewOptions}
+          value={activeView}
+          onChange={setActiveView}
+        />
       </div>
       <div className="relative overflow-hidden rounded-xl border border-white/40 bg-white/30 p-1">
         <div className="relative grid aspect-[2048/1560] overflow-hidden rounded-lg bg-surface">
           <div inert={activeView !== 'overview'} className={panelClass(0)}>
-            <img src={assets + 'e2.png'} alt="用量总览，展示 Token 消耗、预估费用、订阅额度和活动热力图" width={2048} height={1560} fetchPriority="high" loading="eager" decoding="async" className="block size-full rounded-lg object-cover" />
+            <img
+              src={assets + 'e2.png'}
+              alt="用量总览，展示 Token 消耗、预估费用、订阅额度和活动热力图"
+              width={2048}
+              height={1560}
+              fetchPriority="high"
+              loading="eager"
+              decoding="async"
+              className="block size-full rounded-lg object-cover"
+            />
           </div>
           <div inert={activeView !== 'trends'} className={panelClass(1)}>
-            <img src={assets + 'e3.png'} alt="按天查看 Token 和费用趋势，以及工具、模型和项目的用量分布" width={2048} height={1560} loading="eager" decoding="async" className="block size-full rounded-lg object-cover" />
+            <img
+              src={assets + 'e3.png'}
+              alt="按天查看 Token 和费用趋势，以及工具、模型和项目的用量分布"
+              width={2048}
+              height={1560}
+              loading="eager"
+              decoding="async"
+              className="block size-full rounded-lg object-cover"
+            />
           </div>
           <div inert={activeView !== 'menu-bar'} className={panelClass(2)}>
             <div className="flex size-full items-center justify-center gap-[4%] rounded-lg bg-surface">
-              <img src={assets + 'e4.png'} alt="菜单栏中的订阅剩余额度" width={850} height={1460} loading="eager" decoding="async" className="w-[39%] max-w-sm rounded-lg" />
-              <img src={assets + 'e5.png'} alt="菜单栏中的今日用量趋势" width={860} height={1460} loading="eager" decoding="async" className="w-[39%] max-w-sm rounded-lg" />
+              <img
+                src={assets + 'e4.png'}
+                alt="菜单栏中的订阅剩余额度"
+                width={850}
+                height={1460}
+                loading="eager"
+                decoding="async"
+                className="w-[39%] max-w-sm rounded-lg"
+              />
+              <img
+                src={assets + 'e5.png'}
+                alt="菜单栏中的今日用量趋势"
+                width={860}
+                height={1460}
+                loading="eager"
+                decoding="async"
+                className="w-[39%] max-w-sm rounded-lg"
+              />
             </div>
           </div>
         </div>

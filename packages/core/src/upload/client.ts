@@ -1,10 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { aggregateForIngest } from '../aggregate.js';
-import {
-  resolveLinkedUserId,
-  setLastUploadAt,
-} from '../config.js';
+import { resolveLinkedUserId, setLastUploadAt } from '../config.js';
 import { appendJsonLog } from '../debug-log.js';
 import { uploadLogPath } from '../paths.js';
 import { dedupeBuckets, loadBucketsForRange } from '../queue/index.js';
@@ -135,8 +132,7 @@ export async function postBatch(
     const text = await res.text();
     if (res.status === 429 && attempt < 3) {
       const retryAfter = Number(res.headers.get('Retry-After'));
-      const waitMs =
-        Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 2000;
+      const waitMs = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 2000;
       await sleep(waitMs);
       continue;
     }
@@ -209,10 +205,7 @@ export async function fetchRemoteUploadWatermark(
   }
 }
 
-function uploadTarget(
-  config: TudConfig,
-  force?: boolean,
-): { apiUrl: string; token: string; deviceId: string } | null {
+function uploadTarget(config: TudConfig, force?: boolean): { apiUrl: string; token: string; deviceId: string } | null {
   if (!force && !config.juejin.enabled) return null;
   const apiUrl = normalizeApiUrl(config.juejin.apiUrl ?? '');
   const token = config.juejin.token?.trim();
@@ -233,23 +226,12 @@ function loadSinceIso(config: TudConfig, nowMs = Date.now()): string {
  * queue so an incremental upload sends whole-bucket totals instead of
  * overwriting the server copy with only the projects this sync rewrote.
  */
-async function loadTouchedIngestBuckets(
-  dataDir: string,
-  recentBuckets: QueueBucket[],
-): Promise<IngestBucket[]> {
+async function loadTouchedIngestBuckets(dataDir: string, recentBuckets: QueueBucket[]): Promise<IngestBucket[]> {
   const keys = new Set(recentBuckets.map((row) => ingestBucketKey(row)));
-  const months = [
-    ...new Set(recentBuckets.map((row) => monthFromHourStart(row.hour_start))),
-  ].sort();
-  const queued = await loadBucketsForRange(
-    dataDir,
-    new Date(0).toISOString(),
-    months,
-  );
+  const months = [...new Set(recentBuckets.map((row) => monthFromHourStart(row.hour_start)))].sort();
+  const queued = await loadBucketsForRange(dataDir, new Date(0).toISOString(), months);
   // recentBuckets were appended last, so they win any key they share.
-  const rows = dedupeBuckets([...queued, ...recentBuckets]).filter((row) =>
-    keys.has(ingestBucketKey(row)),
-  );
+  const rows = dedupeBuckets([...queued, ...recentBuckets]).filter((row) => keys.has(ingestBucketKey(row)));
   return aggregateForIngest(rows);
 }
 
@@ -321,15 +303,10 @@ export async function uploadToServer(
     }
 
     const enqueuedSince = slot.backfill?.enqueuedSince ?? null;
-    const windowExpanded =
-      !enqueuedSince || Date.parse(loadSince) < Date.parse(enqueuedSince);
+    const windowExpanded = !enqueuedSince || Date.parse(loadSince) < Date.parse(enqueuedSince);
     const forceFullScan = Boolean(options?.fullScan || slot.needsFullScan);
 
-    let useIncremental =
-      !forceFullScan &&
-      !windowExpanded &&
-      hasPriorUpload &&
-      options?.recentBuckets !== undefined;
+    const useIncremental = !forceFullScan && !windowExpanded && hasPriorUpload && options?.recentBuckets !== undefined;
 
     // Empty array means this sync wrote nothing — skip ingest entirely.
     // (undefined recentBuckets still means "caller doesn't know", so full scan.)
@@ -358,9 +335,7 @@ export async function uploadToServer(
 
     const delta = findUploadDelta(loaded, slot);
     const { live, backfill } = splitLiveAndBackfill(delta, slot, nowMs);
-    const pendingKeys = new Set(
-      (slot.backfill?.items ?? []).map((item) => item.key),
-    );
+    const pendingKeys = new Set((slot.backfill?.items ?? []).map((item) => item.key));
     const liveNow = live.filter((bucket) => !pendingKeys.has(ingestBucketKey(bucket)));
 
     let enqueued = 0;
@@ -427,9 +402,7 @@ export async function uploadToServer(
       });
 
       const enqueueFailedLive = async (reason: string) => {
-        const remaining = liveNow.filter(
-          (bucket) => slot.buckets[ingestBucketKey(bucket)] !== bucketHash(bucket),
-        );
+        const remaining = liveNow.filter((bucket) => slot.buckets[ingestBucketKey(bucket)] !== bucketHash(bucket));
         if (remaining.length === 0) return;
         const queued = enqueueBackfillKeys(
           slot,
@@ -493,11 +466,7 @@ export async function uploadToServer(
         throw err;
       }
 
-      if (
-        requestCount > 0 &&
-        acceptedTotal === 0 &&
-        duplicateTotal === 0
-      ) {
+      if (requestCount > 0 && acceptedTotal === 0 && duplicateTotal === 0) {
         await appendJsonLog(logPath, {
           event: 'error',
           error: 'server rejected all events (accepted=0)',
@@ -603,11 +572,7 @@ export async function drainBackfillRound(
       nowMs,
     });
 
-    const items = [
-      ...selected.send,
-      ...applyIngestHold(selected.hold, nowMs),
-      ...selected.rest,
-    ].sort((a, b) => {
+    const items = [...selected.send, ...applyIngestHold(selected.hold, nowMs), ...selected.rest].sort((a, b) => {
       const ah = hourStartFromIngestKey(a.key) ?? a.key;
       const bh = hourStartFromIngestKey(b.key) ?? b.key;
       return ah.localeCompare(bh);
@@ -650,8 +615,7 @@ export async function drainBackfillRound(
     return { idle: false, waitMs, posted: 0, held: prepared.held };
   }
 
-  const hydrateSince =
-    hourStartFromIngestKey(prepared.send[0]!.key) ?? productSince;
+  const hydrateSince = hourStartFromIngestKey(prepared.send[0]!.key) ?? productSince;
   const rows = aggregateForIngest(await loadBucketsForRange(dataDir, hydrateSince));
   const byKey = new Map(rows.map((bucket) => [ingestBucketKey(bucket), bucket]));
   const toSend: IngestBucket[] = [];
@@ -766,10 +730,7 @@ async function runDrainLoop(handle: DrainHandle): Promise<void> {
 }
 
 /** Start / continue background backfill drain for this dataDir. */
-export function kickBackfillDrain(
-  dataDir: string,
-  getConfig: () => TudConfig,
-): void {
+export function kickBackfillDrain(dataDir: string, getConfig: () => TudConfig): void {
   if (drainHandle && drainHandle.dataDir === dataDir && drainHandle.loop) {
     return;
   }

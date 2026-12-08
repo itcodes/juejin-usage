@@ -2,24 +2,9 @@ import { access, constants, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { createConnection } from 'node:net';
 
-import {
-  DEFAULT_JUEJIN_API_URL,
-  loadConfig,
-  resolveLinkedUserId,
-} from './config.js';
-import {
-  DEFAULT_DATA_DIR,
-  DEFAULT_PORT,
-  cursorsPath,
-  logsDir as resolveLogsDir,
-} from './paths.js';
-import {
-  clearPid,
-  isStillSameRuntimeProcess,
-  pidFilePath,
-  readRuntimeOwner,
-  runtimeKindLabel,
-} from './runtime-pid.js';
+import { DEFAULT_JUEJIN_API_URL, loadConfig, resolveLinkedUserId } from './config.js';
+import { DEFAULT_DATA_DIR, DEFAULT_PORT, cursorsPath, logsDir as resolveLogsDir } from './paths.js';
+import { clearPid, isStillSameRuntimeProcess, pidFilePath, readRuntimeOwner, runtimeKindLabel } from './runtime-pid.js';
 import { getHookStatus } from './server/state.js';
 import { SYNC_SOURCE_IDS } from './sync/index.js';
 import { isSyncSourcePresent } from './sync/source-presence.js';
@@ -180,9 +165,7 @@ function rememberSuggestion(suggestions: string[], item: DoctorCheckItem): void 
   if (item.suggestion) suggestions.push(item.suggestion);
 }
 
-export async function runDoctorDiagnostics(
-  options: RunDoctorOptions = {},
-): Promise<DoctorReport> {
+export async function runDoctorDiagnostics(options: RunDoctorOptions = {}): Promise<DoctorReport> {
   const dataDir = options.dataDir ?? DEFAULT_DATA_DIR;
   let config: TudConfig;
   let configError: string | null = null;
@@ -275,9 +258,7 @@ export async function runDoctorDiagnostics(
         id: 'runtime-pid',
         name: '服务进程锁',
         status: 'info',
-        message: owner
-          ? `已清理失效的锁文件 (原 PID: ${owner.pid})`
-          : '已清理无法识别的 tud.pid 文件',
+        message: owner ? `已清理失效的锁文件 (原 PID: ${owner.pid})` : '已清理无法识别的 tud.pid 文件',
         detail: `原路径: ${pidFile}`,
       });
     }
@@ -491,8 +472,7 @@ export async function runDoctorDiagnostics(
       name: '已探测工具',
       status: 'warn',
       message: '未在系统中检测到任何支持的 AI 工具日志或数据库',
-      suggestion:
-        '请确认是否已使用过支持的 AI 工具（如 Cursor、Claude Code、Codex、Trae 等）并产生过对话用量。',
+      suggestion: '请确认是否已使用过支持的 AI 工具（如 Cursor、Claude Code、Codex、Trae 等）并产生过对话用量。',
     };
     toolCheckItems.push(item);
     rememberSuggestion(suggestions, item);
@@ -596,8 +576,7 @@ export async function runDoctorDiagnostics(
     }
   }
 
-  const overallStatus: DoctorStatus =
-    errorCount > 0 ? 'error' : warnCount > 0 ? 'warn' : 'ok';
+  const overallStatus: DoctorStatus = errorCount > 0 ? 'error' : warnCount > 0 ? 'warn' : 'ok';
 
   return {
     timestamp: new Date().toISOString(),

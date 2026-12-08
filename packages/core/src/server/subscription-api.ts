@@ -3,8 +3,12 @@ import { isSubscriptionChannelId } from '../subscription/index.js';
 import { readSubscription } from '../subscription/read.js';
 
 function loopback(url: URL): boolean {
-  return url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
-    && !url.username && !url.password;
+  return (
+    url.protocol === 'http:' &&
+    ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) &&
+    !url.username &&
+    !url.password
+  );
 }
 
 /** Account snapshots are available only to the local CLI panel and its dev server. */
@@ -20,8 +24,9 @@ function allowedRequest(request: Request): boolean {
     if (rawOrigin === null) return true;
     const origin = new URL(rawOrigin);
     if (!loopback(origin) || rawOrigin !== origin.origin) return false;
-    return origin.origin === target.origin
-      || ['http://localhost:5194', 'http://127.0.0.1:5194'].includes(origin.origin);
+    return (
+      origin.origin === target.origin || ['http://localhost:5194', 'http://127.0.0.1:5194'].includes(origin.origin)
+    );
   } catch {
     return false;
   }
@@ -35,7 +40,7 @@ export function createSubscriptionApi(reader: typeof readSubscription = readSubs
     }
     await next();
   });
-  app.get('/:channel', async c => {
+  app.get('/:channel', async (c) => {
     const requestedChannel = c.req.param('channel');
     const channel = requestedChannel === 'trae' ? 'trae-global' : requestedChannel;
     if (!isSubscriptionChannelId(channel)) {

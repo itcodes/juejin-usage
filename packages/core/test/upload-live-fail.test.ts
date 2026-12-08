@@ -6,12 +6,7 @@ import test from 'node:test';
 
 import { appendBuckets } from '../src/queue/index.js';
 import { uploadToServer } from '../src/upload/client.js';
-import {
-  getUploadSlot,
-  loadUploadStateFile,
-  saveUploadStateFile,
-  setUploadSlot,
-} from '../src/upload/state.js';
+import { getUploadSlot, loadUploadStateFile, saveUploadStateFile, setUploadSlot } from '../src/upload/state.js';
 import { uploadLogPath } from '../src/paths.js';
 import type { QueueBucket, TudConfig } from '../src/types.js';
 
@@ -84,17 +79,12 @@ test('live post failure enqueues backfill and sets needsFullScan', async () => {
     await appendBuckets(dir, [bucket]);
     await saveUploadStateFile(
       dir,
-      setUploadSlot(
-        { version: 2, remotes: {} },
-        API_URL,
-        DEVICE_ID,
-        {
-          buckets: {
-            'claude||other|2026-08-01T00:00:00.000Z': 'deadbeefdeadbeef',
-          },
-          backfill: { items: [], enqueuedSince: '2026-01-01T00:00:00.000Z' },
+      setUploadSlot({ version: 2, remotes: {} }, API_URL, DEVICE_ID, {
+        buckets: {
+          'claude||other|2026-08-01T00:00:00.000Z': 'deadbeefdeadbeef',
         },
-      ),
+        backfill: { items: [], enqueuedSince: '2026-01-01T00:00:00.000Z' },
+      }),
     );
 
     await assert.rejects(
@@ -109,9 +99,7 @@ test('live post failure enqueues backfill and sets needsFullScan', async () => {
     const slot = getUploadSlot(await loadUploadStateFile(dir), API_URL, DEVICE_ID);
     assert.equal(slot.needsFullScan, true);
     assert.ok((slot.backfill?.items.length ?? 0) >= 1);
-    assert.ok(
-      slot.backfill?.items.some((item) => item.key.includes(hour.slice(0, 13))),
-    );
+    assert.ok(slot.backfill?.items.some((item) => item.key.includes(hour.slice(0, 13))));
 
     const log = await readFile(uploadLogPath(dir), 'utf8');
     assert.match(log, /live_failed_enqueued_backfill/);
@@ -161,18 +149,13 @@ test('needsFullScan forces full scan even when recentBuckets is empty', async ()
     await appendBuckets(dir, [bucket]);
     await saveUploadStateFile(
       dir,
-      setUploadSlot(
-        { version: 2, remotes: {} },
-        API_URL,
-        DEVICE_ID,
-        {
-          buckets: {
-            'claude||other|2026-08-01T00:00:00.000Z': 'deadbeefdeadbeef',
-          },
-          backfill: { items: [], enqueuedSince: '2026-01-01T00:00:00.000Z' },
-          needsFullScan: true,
+      setUploadSlot({ version: 2, remotes: {} }, API_URL, DEVICE_ID, {
+        buckets: {
+          'claude||other|2026-08-01T00:00:00.000Z': 'deadbeefdeadbeef',
         },
-      ),
+        backfill: { items: [], enqueuedSince: '2026-01-01T00:00:00.000Z' },
+        needsFullScan: true,
+      }),
     );
 
     const result = await uploadToServer(dir, configFor(dir), {

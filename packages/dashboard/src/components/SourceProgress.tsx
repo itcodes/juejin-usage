@@ -17,10 +17,7 @@ export function SourceProgress({ source, pct, hasData }: SourceProgressProps) {
   const width = `${Math.max(pct, hasData ? 0.5 : 0)}%`;
   return (
     <div className="h-1 overflow-hidden rounded-full bg-surface-tertiary">
-      <div
-        className="h-full rounded-full opacity-85"
-        style={{ width, background: sourceColor(source) }}
-      />
+      <div className="h-full rounded-full opacity-85" style={{ width, background: sourceColor(source) }} />
     </div>
   );
 }

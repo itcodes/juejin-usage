@@ -23,10 +23,12 @@ export function prependGuiNodePaths(currentPath: string | undefined, home = home
   ];
   const addVersionBins = (root: string, suffix: readonly string[]) => {
     try {
-      candidates.push(...readdirSync(root)
-        .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
-        .map((version) => path.join(root, version, ...suffix))
-        .filter((directory) => existsSync(path.join(directory, 'node'))));
+      candidates.push(
+        ...readdirSync(root)
+          .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
+          .map((version) => path.join(root, version, ...suffix))
+          .filter((directory) => existsSync(path.join(directory, 'node'))),
+      );
     } catch {
       // The corresponding Node version manager is not installed.
     }

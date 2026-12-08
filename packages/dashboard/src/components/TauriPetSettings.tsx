@@ -6,51 +6,88 @@ import { StatusBanner } from './StatusBanner';
 import { TauriPetSelectPreview as PetSelectPreview } from './TauriPetSelectPreview';
 import { petRequest, type PetCatalog, type PetDefinition as DesktopPetDefinition } from '@/lib/tauri-pets';
 
-const CUSTOM_PET_DOCS_URL = 'https://gitee.com/juejin-cn/juejin-usage/blob/main/README.md#%E6%A1%8C%E9%9D%A2%E5%AE%A0%E7%89%A9%E5%8F%AF%E9%80%89';
+const CUSTOM_PET_DOCS_URL =
+  'https://gitee.com/juejin-cn/juejin-usage/blob/main/README.md#%E6%A1%8C%E9%9D%A2%E5%AE%A0%E7%89%A9%E5%8F%AF%E9%80%89';
 const BUILTINS: DesktopPetDefinition[] = [
-  {id:'hawking',displayName:'Hawking',description:'橙色、锐眼的土星伙伴',source:'builtin'},
-  {id:'yoyo',displayName:'Yoyo',description:'蓝色、胸前带星标的伙伴',source:'builtin'},
-  {id:'click',displayName:'Click',description:'青绿色、亮眼的克里克伙伴',source:'builtin'},
+  { id: 'hawking', displayName: 'Hawking', description: '橙色、锐眼的土星伙伴', source: 'builtin' },
+  { id: 'yoyo', displayName: 'Yoyo', description: '蓝色、胸前带星标的伙伴', source: 'builtin' },
+  { id: 'click', displayName: 'Click', description: '青绿色、亮眼的克里克伙伴', source: 'builtin' },
 ];
 
 export function TauriPetSettings() {
   const bridge = getTauriDesktopBridge();
-  const [catalog,setCatalog] = useState<PetCatalog>({pets:BUILTINS});
-  const [remote,setRemote] = useState<DesktopPetDefinition[]>([]);
-  const [error,setError] = useState<string|null>(null);
-  const [refreshing,setRefreshing] = useState(false);
-  const [installing,setInstalling] = useState<string|null>(null);
+  const [catalog, setCatalog] = useState<PetCatalog>({ pets: BUILTINS });
+  const [remote, setRemote] = useState<DesktopPetDefinition[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [installing, setInstalling] = useState<string | null>(null);
   const alive = useRef(false);
   const refreshBusy = useRef(false);
   const installBusy = useRef(false);
   const refresh = useCallback(async () => {
-    if(refreshBusy.current)return;
-    refreshBusy.current=true;
-    if(alive.current){setRefreshing(true);setError(null);}
+    if (refreshBusy.current) return;
+    refreshBusy.current = true;
+    if (alive.current) {
+      setRefreshing(true);
+      setError(null);
+    }
     try {
       const local = await petRequest<PetCatalog>();
-      if(alive.current)setCatalog(local);
-      const community = await petRequest<PetCatalog>('/remote',{});
-      if(alive.current){setRemote(community.pets);setError(community.error??null);}
-    } catch(reason) {if(alive.current)setError(reason instanceof Error?reason.message:'读取宠物目录失败');}
-    finally {refreshBusy.current=false;if(alive.current)setRefreshing(false);}
-  },[]);
-  useEffect(()=>{alive.current=true;if(bridge)void refresh();return()=>{alive.current=false;};},[bridge,refresh]);
-  const install = async (id:string) => {
-    if(installBusy.current)return;
-    installBusy.current=true;setInstalling(id);setError(null);
+      if (alive.current) setCatalog(local);
+      const community = await petRequest<PetCatalog>('/remote', {});
+      if (alive.current) {
+        setRemote(community.pets);
+        setError(community.error ?? null);
+      }
+    } catch (reason) {
+      if (alive.current) setError(reason instanceof Error ? reason.message : '读取宠物目录失败');
+    } finally {
+      refreshBusy.current = false;
+      if (alive.current) setRefreshing(false);
+    }
+  }, []);
+  useEffect(() => {
+    alive.current = true;
+    if (bridge) void refresh();
+    return () => {
+      alive.current = false;
+    };
+  }, [bridge, refresh]);
+  const install = async (id: string) => {
+    if (installBusy.current) return;
+    installBusy.current = true;
+    setInstalling(id);
+    setError(null);
     try {
-      await petRequest('/install',{id});
-      const local=await petRequest<PetCatalog>();
-      if(alive.current)setCatalog(local);
-    } catch(reason){if(alive.current)setError(reason instanceof Error?reason.message:'下载宠物失败');}
-    finally {installBusy.current=false;if(alive.current)setInstalling(null);}
+      await petRequest('/install', { id });
+      const local = await petRequest<PetCatalog>();
+      if (alive.current) setCatalog(local);
+    } catch (reason) {
+      if (alive.current) setError(reason instanceof Error ? reason.message : '下载宠物失败');
+    } finally {
+      installBusy.current = false;
+      if (alive.current) setInstalling(null);
+    }
   };
-  if(!bridge)return null;
-  const pets=[...catalog.pets.map(p=>({...p,description:p.description??BUILTINS.find(b=>b.id===p.id)?.description??'本地宠物'})),...remote.filter(p=>!catalog.pets.some(local=>local.id===p.id))];
-  return <PetSettingsPanel pets={pets} invalidPets={catalog.invalidPets??[]} catalogError={error}
-    installingPetId={installing} refreshingPets={refreshing}
-    onInstallRemotePet={id=>void install(id)} onRefreshPets={()=>void refresh()} />;
+  if (!bridge) return null;
+  const pets = [
+    ...catalog.pets.map((p) => ({
+      ...p,
+      description: p.description ?? BUILTINS.find((b) => b.id === p.id)?.description ?? '本地宠物',
+    })),
+    ...remote.filter((p) => !catalog.pets.some((local) => local.id === p.id)),
+  ];
+  return (
+    <PetSettingsPanel
+      pets={pets}
+      invalidPets={catalog.invalidPets ?? []}
+      catalogError={error}
+      installingPetId={installing}
+      refreshingPets={refreshing}
+      onInstallRemotePet={(id) => void install(id)}
+      onRefreshPets={() => void refresh()}
+    />
+  );
 }
 
 function PetSettingsPanel({
@@ -89,19 +126,21 @@ function PetSettingsPanel({
   const [petMenuOpen, setPetMenuOpen] = useState(false);
   const keepPetMenuOpen = useRef(false);
   const latestCatalogSelectedPetId = useRef(catalogSelectedPetId);
-  const [preferenceSaver] = useState(() => createPetPreferenceSaver(
-    (changes) => bridge.setPetPreferences(changes),
-    (saved) => {
-      setScale(Math.round(saved.scale * 100));
-      setFrameIntervalMs(saved.frameIntervalMs);
-      setAutoMoveEnabled(saved.autoMoveEnabled);
-      setAutoMoveIntervalMinutes(saved.autoMoveIntervalMinutes);
-      setSyncFeedbackEnabled(saved.syncFeedbackEnabled);
-      setSyncFeedbackDurationSec(saved.syncFeedbackDurationSec);
-    },
-    (reason) => setError(reason instanceof Error ? reason.message : '更新桌面宠物设置失败'),
-    () => editingSlider.current || saveTimer.current !== null,
-  ));
+  const [preferenceSaver] = useState(() =>
+    createPetPreferenceSaver(
+      (changes) => bridge.setPetPreferences(changes),
+      (saved) => {
+        setScale(Math.round(saved.scale * 100));
+        setFrameIntervalMs(saved.frameIntervalMs);
+        setAutoMoveEnabled(saved.autoMoveEnabled);
+        setAutoMoveIntervalMinutes(saved.autoMoveIntervalMinutes);
+        setSyncFeedbackEnabled(saved.syncFeedbackEnabled);
+        setSyncFeedbackDurationSec(saved.syncFeedbackDurationSec);
+      },
+      (reason) => setError(reason instanceof Error ? reason.message : '更新桌面宠物设置失败'),
+      () => editingSlider.current || saveTimer.current !== null,
+    ),
+  );
 
   useEffect(() => {
     latestCatalogSelectedPetId.current = catalogSelectedPetId;
@@ -159,9 +198,7 @@ function PetSettingsPanel({
       })
       .catch((reason) => {
         if (!cancelled) {
-          setError(
-            reason instanceof Error ? reason.message : '加载桌面宠物设置失败',
-          );
+          setError(reason instanceof Error ? reason.message : '加载桌面宠物设置失败');
         }
       })
       .finally(() => {
@@ -182,12 +219,10 @@ function PetSettingsPanel({
     setEnabled(next);
     setError(null);
     try {
-      await bridge.setPetPreferences({enabled:next});
+      await bridge.setPetPreferences({ enabled: next });
     } catch (reason) {
       setEnabled(previous);
-      setError(
-        reason instanceof Error ? reason.message : '更新桌面宠物设置失败',
-      );
+      setError(reason instanceof Error ? reason.message : '更新桌面宠物设置失败');
     }
   };
 
@@ -201,12 +236,10 @@ function PetSettingsPanel({
     setSelectedPetId(next);
     setError(null);
     try {
-      await bridge.setPetPreferences({selectedPetId:next});
+      await bridge.setPetPreferences({ selectedPetId: next });
     } catch (reason) {
       setSelectedPetId(previous);
-      setError(
-        reason instanceof Error ? reason.message : '切换桌面宠物失败',
-      );
+      setError(reason instanceof Error ? reason.message : '切换桌面宠物失败');
     }
   };
 
@@ -266,9 +299,7 @@ function PetSettingsPanel({
 
   return (
     <div className="flex flex-col gap-3">
-      {(error ?? catalogError) && (
-        <StatusBanner tone="error" title={error ?? catalogError ?? ''} />
-      )}
+      {(error ?? catalogError) && <StatusBanner tone="error" title={error ?? catalogError ?? ''} />}
 
       {/* 基础与形象 */}
       <Surface className="rounded-xl p-4" variant="secondary">
@@ -277,9 +308,7 @@ function PetSettingsPanel({
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
               <span className="text-sm text-foreground">显示桌面宠物</span>
-              <p className="mt-0.5 text-xs text-muted">
-                拖动可移动位置，右键可打开菜单
-              </p>
+              <p className="mt-0.5 text-xs text-muted">拖动可移动位置，右键可打开菜单</p>
             </div>
             <Switch
               aria-label="显示桌面宠物"
@@ -352,29 +381,19 @@ function PetSettingsPanel({
                 <span className="flex min-w-0 flex-1 items-center gap-2">
                   <PetSelectPreview petId={selectedPetId} />
                   {/* textValue only — default Value clones the whole ListBox.Item (incl. preview). */}
-                  <Select.Value>
-                    {({ selectedText }) => selectedText}
-                  </Select.Value>
+                  <Select.Value>{({ selectedText }) => selectedText}</Select.Value>
                 </span>
                 <Select.Indicator />
               </Select.Trigger>
-              <Select.Popover
-                shouldCloseOnInteractOutside={() => !keepPetMenuOpen.current}
-              >
+              <Select.Popover shouldCloseOnInteractOutside={() => !keepPetMenuOpen.current}>
                 <ListBox aria-label="桌面宠物列表">
                   {selectablePets.map((pet) => (
-                    <ListBox.Item
-                      id={pet.id}
-                      key={pet.id}
-                      textValue={pet.displayName}
-                    >
+                    <ListBox.Item id={pet.id} key={pet.id} textValue={pet.displayName}>
                       <div className="flex min-w-0 items-center gap-2">
                         <PetSelectPreview petId={pet.id} />
                         <div className="flex min-w-0 flex-col gap-0.5">
                           <span>{pet.displayName}</span>
-                          <span className="text-xs text-muted">
-                            {pet.description}
-                          </span>
+                          <span className="text-xs text-muted">{pet.description}</span>
                         </div>
                       </div>
                       <ListBox.ItemIndicator />
@@ -403,21 +422,11 @@ function PetSettingsPanel({
                     {remotePets.map((pet) => {
                       const installing = installingPetId === pet.id;
                       return (
-                        <div
-                          className="flex items-center gap-2 px-2 py-1.5 opacity-55"
-                          key={pet.id}
-                        >
-                          <PetSelectPreview
-                            petId={pet.id}
-                            spritesheetUrl={pet.previewUrl}
-                          />
+                        <div className="flex items-center gap-2 px-2 py-1.5 opacity-55" key={pet.id}>
+                          <PetSelectPreview petId={pet.id} spritesheetUrl={pet.previewUrl} />
                           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                            <span className="truncate text-sm text-muted">
-                              {pet.displayName}
-                            </span>
-                            <span className="truncate text-xs text-muted">
-                              {pet.description || '下载后即可选用'}
-                            </span>
+                            <span className="truncate text-sm text-muted">{pet.displayName}</span>
+                            <span className="truncate text-xs text-muted">{pet.description || '下载后即可选用'}</span>
                           </div>
                           <Button
                             className="shrink-0"
@@ -481,9 +490,7 @@ function PetSettingsPanel({
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
               <span className="text-sm text-foreground">自动跑动</span>
-              <p className="mt-0.5 text-xs text-muted">
-                空闲 {autoMoveIntervalMinutes} 分钟后在当前屏幕内随机自然跑动
-              </p>
+              <p className="mt-0.5 text-xs text-muted">空闲 {autoMoveIntervalMinutes} 分钟后在当前屏幕内随机自然跑动</p>
             </div>
             <Switch
               aria-label="自动跑动"
@@ -535,9 +542,7 @@ function PetSettingsPanel({
             maxValue={320}
             minValue={120}
             onChange={(value) => {
-              const next = Array.isArray(value)
-                ? (value[0] ?? frameIntervalMs)
-                : value;
+              const next = Array.isArray(value) ? (value[0] ?? frameIntervalMs) : value;
               editingSlider.current = true;
               preferenceSaver.invalidate();
               setFrameIntervalMs(next);

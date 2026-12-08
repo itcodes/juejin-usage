@@ -53,12 +53,8 @@ export function PlatformFilterSelect({
         size="sm"
         variant="ghost"
       >
-        {!allSelected && value.length === 1 && value[0] ? (
-          <ProviderIcon provider={value[0]} size={12} />
-        ) : null}
-        <span className="min-w-0 max-w-28 truncate whitespace-nowrap">
-          {label}
-        </span>
+        {!allSelected && value.length === 1 && value[0] ? <ProviderIcon provider={value[0]} size={12} /> : null}
+        <span className="min-w-0 max-w-28 truncate whitespace-nowrap">{label}</span>
         <ChevronDown className="size-3.5 shrink-0 opacity-70" />
       </Button>
 
@@ -68,9 +64,7 @@ export function PlatformFilterSelect({
       >
         <Popover.Dialog className="p-0 outline-none">
           <div className="flex items-center justify-between gap-2 px-3 py-2">
-            <Popover.Heading className="text-xs font-semibold tracking-wider text-muted">
-              选择平台
-            </Popover.Heading>
+            <Popover.Heading className="text-xs font-semibold tracking-wider text-muted">选择平台</Popover.Heading>
             <div className="flex items-center gap-1">
               <button
                 className="rounded-md px-1.5 py-0.5 text-xs text-muted transition-colors hover:bg-surface-secondary hover:text-foreground"
@@ -89,11 +83,7 @@ export function PlatformFilterSelect({
             </div>
           </div>
 
-          <ul
-            aria-multiselectable="true"
-            className="max-h-64 overflow-y-auto p-1.5"
-            role="listbox"
-          >
+          <ul aria-multiselectable="true" className="max-h-64 overflow-y-auto p-1.5" role="listbox">
             {allSources.map((source) => {
               const isSelected = selected.has(source);
               return (
@@ -111,23 +101,15 @@ export function PlatformFilterSelect({
                       aria-hidden="true"
                       className={cn(
                         'flex size-4 shrink-0 items-center justify-center rounded-[4px] border transition-colors',
-                        isSelected
-                          ? 'border-accent bg-accent text-accent-foreground'
-                          : 'border-border bg-surface',
+                        isSelected ? 'border-accent bg-accent text-accent-foreground' : 'border-border bg-surface',
                       )}
                     >
                       {isSelected ? <Check className="size-2.5" /> : null}
                     </span>
                     <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-white">
-                      <ProviderIcon
-                        onLightBackground
-                        provider={source}
-                        size={14}
-                      />
+                      <ProviderIcon onLightBackground provider={source} size={14} />
                     </span>
-                    <span className="min-w-0 flex-1 truncate font-medium text-foreground">
-                      {sourceLabel(source)}
-                    </span>
+                    <span className="min-w-0 flex-1 truncate font-medium text-foreground">{sourceLabel(source)}</span>
                   </button>
                 </li>
               );
@@ -149,10 +131,7 @@ export function applyPlatformFilterChange(
     setSelected([]);
     return;
   }
-  if (
-    keys.length === allSources.length &&
-    allSources.every((source) => keys.includes(source))
-  ) {
+  if (keys.length === allSources.length && allSources.every((source) => keys.includes(source))) {
     setSelected(null);
     return;
   }
@@ -186,9 +165,7 @@ export function KeyFilterSelect({
   const selected = new Set(value);
   const allSelected = value.length === allKeys.length;
   const isFiltered = !allSelected && value.length > 0;
-  const label =
-    triggerLabel(value, allSelected) ||
-    (allSelected ? fullLabel : emptyLabel);
+  const label = triggerLabel(value, allSelected) || (allSelected ? fullLabel : emptyLabel);
 
   const toggleKey = (key: string) => {
     const next = new Set(selected);
@@ -212,9 +189,7 @@ export function KeyFilterSelect({
         variant="ghost"
       >
         {triggerIcon?.(value)}
-        <span className="min-w-0 max-w-28 truncate whitespace-nowrap">
-          {label}
-        </span>
+        <span className="min-w-0 max-w-28 truncate whitespace-nowrap">{label}</span>
         <ChevronDown className="size-3.5 shrink-0 opacity-70" />
       </Button>
 
@@ -224,9 +199,7 @@ export function KeyFilterSelect({
       >
         <Popover.Dialog className="p-0 outline-none">
           <div className="flex items-center justify-between gap-2 px-3 py-2">
-            <Popover.Heading className="text-xs font-semibold tracking-wider text-muted">
-              {heading}
-            </Popover.Heading>
+            <Popover.Heading className="text-xs font-semibold tracking-wider text-muted">{heading}</Popover.Heading>
             <div className="flex items-center gap-1">
               <button
                 className="rounded-md px-1.5 py-0.5 text-xs text-muted transition-colors hover:bg-surface-secondary hover:text-foreground"
@@ -245,11 +218,7 @@ export function KeyFilterSelect({
             </div>
           </div>
 
-          <ul
-            aria-multiselectable="true"
-            className="max-h-64 overflow-y-auto p-1.5"
-            role="listbox"
-          >
+          <ul aria-multiselectable="true" className="max-h-64 overflow-y-auto p-1.5" role="listbox">
             {allKeys.map((key) => {
               const isSelected = selected.has(key);
               return (
@@ -267,9 +236,7 @@ export function KeyFilterSelect({
                       aria-hidden="true"
                       className={cn(
                         'flex size-4 shrink-0 items-center justify-center rounded-[4px] border transition-colors',
-                        isSelected
-                          ? 'border-accent bg-accent text-accent-foreground'
-                          : 'border-border bg-surface',
+                        isSelected ? 'border-accent bg-accent text-accent-foreground' : 'border-border bg-surface',
                       )}
                     >
                       {isSelected ? <Check className="size-2.5" /> : null}

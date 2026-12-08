@@ -18,9 +18,7 @@ export const TRAY_OVERVIEW_STORAGE_KEY = 'jusage:tray-overview';
 
 /** A fresh object also lets callers restore defaults without shared mutation. */
 export function defaultTrayOverviewVisibility(): TrayOverviewVisibility {
-  return Object.fromEntries(
-    TRAY_OVERVIEW_MODULES.map(({ id }) => [id, true]),
-  ) as TrayOverviewVisibility;
+  return Object.fromEntries(TRAY_OVERVIEW_MODULES.map(({ id }) => [id, true])) as TrayOverviewVisibility;
 }
 
 function localStorageOrNull(): TrayOverviewStorage | null {
@@ -67,10 +65,7 @@ export function writeTrayOverviewVisibility(
     for (const { id } of TRAY_OVERVIEW_MODULES) {
       if (typeof visibility[id] === 'boolean') normalized[id] = visibility[id];
     }
-    storage.setItem(
-      TRAY_OVERVIEW_STORAGE_KEY,
-      JSON.stringify({ version: 1, visibility: normalized }),
-    );
+    storage.setItem(TRAY_OVERVIEW_STORAGE_KEY, JSON.stringify({ version: 1, visibility: normalized }));
     return true;
   } catch {
     return false;

@@ -4,10 +4,7 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import {
-  loadConfig,
-  salvageIdentityFromCorruptConfig,
-} from '../src/config.js';
+import { loadConfig, salvageIdentityFromCorruptConfig } from '../src/config.js';
 import { configPath } from '../src/paths.js';
 
 async function withIsolatedConfigHome<T>(fn: () => Promise<T>): Promise<T> {

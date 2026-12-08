@@ -28,9 +28,7 @@ export interface GrokSubscriptionSnapshot {
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object'
-    ? value as Record<string, unknown>
-    : null;
+  return value && typeof value === 'object' ? (value as Record<string, unknown>) : null;
 }
 
 function finiteNumber(value: unknown): number | null {
@@ -89,19 +87,15 @@ function planLabel(value: unknown): string | null {
 }
 
 function readPercent(config: Record<string, unknown>): number | null {
-  const explicit = boundedPercent(
-    config.creditUsagePercent ?? config.usagePercent ?? config.creditsUsedPercent,
-  );
+  const explicit = boundedPercent(config.creditUsagePercent ?? config.usagePercent ?? config.creditsUsedPercent);
   if (explicit !== null) return explicit;
-  const credits = asRecord(
-    config.usage ?? config.credits ?? config.latestHistory ?? config.billingCycle,
-  );
+  const credits = asRecord(config.usage ?? config.credits ?? config.latestHistory ?? config.billingCycle);
   const monthlyLimit = finiteNumber(config.monthlyLimit ?? credits?.monthlyLimit ?? credits?.limit);
   const used = finiteNumber(
     config.totalUsed ?? config.includedUsed ?? credits?.totalUsed ?? credits?.includedUsed ?? credits?.used,
   );
   if (monthlyLimit === null || monthlyLimit <= 0 || used === null) return null;
-  return Math.min(100, Math.max(0, used / monthlyLimit * 100));
+  return Math.min(100, Math.max(0, (used / monthlyLimit) * 100));
 }
 
 interface NormalizedPeriod {
@@ -117,9 +111,7 @@ function normalizePeriod(value: unknown): NormalizedPeriod | null {
   if (!record) return null;
   const start = parseDate(record.start ?? record.startDate ?? record.startTime ?? record.periodStart);
   const end = parseDate(record.end ?? record.endDate ?? record.endTime ?? record.periodEnd);
-  const durationSeconds = start && end && end > start
-    ? (end.getTime() - start.getTime()) / 1_000
-    : null;
+  const durationSeconds = start && end && end > start ? (end.getTime() - start.getTime()) / 1_000 : null;
   return {
     kind: periodKind(record.type ?? record.periodType ?? record.kind, durationSeconds),
     durationSeconds,
@@ -132,10 +124,7 @@ function normalizePeriod(value: unknown): NormalizedPeriod | null {
 }
 
 /** Normalize the Grok Build ACP billing payload without retaining credential data. */
-export function mapGrokBilling(value: unknown): Pick<
-  GrokSubscriptionSnapshot,
-  'planLabel' | 'limits'
-> {
+export function mapGrokBilling(value: unknown): Pick<GrokSubscriptionSnapshot, 'planLabel' | 'limits'> {
   const root = asRecord(value);
   if (!root) return { planLabel: null, limits: [] };
   const namedConfig = asRecord(root.config ?? root.billingConfig ?? root.billing);
@@ -150,17 +139,16 @@ export function mapGrokBilling(value: unknown): Pick<
           ? config.rateLimits
           : [];
   const reportedPercent = readPercent(config);
-  const hasBillingShape = rawPeriods.length > 0
-    || asRecord(config.currentPeriod ?? config.period) !== null
-    || config.billingPeriodStart != null
-    || config.billingPeriodEnd != null
-    || config.isUnifiedBillingUser != null;
+  const hasBillingShape =
+    rawPeriods.length > 0 ||
+    asRecord(config.currentPeriod ?? config.period) !== null ||
+    config.billingPeriodStart != null ||
+    config.billingPeriodEnd != null ||
+    config.isUnifiedBillingUser != null;
   // Proto3 omits scalar zeroes. Only a named/populated billing config is strong
   // enough evidence to interpret a missing percentage as a real 0% reading.
   const accountPercent = reportedPercent ?? (namedConfig && hasBillingShape ? 0 : null);
-  const periods = rawPeriods
-    .map(normalizePeriod)
-    .filter((period): period is NormalizedPeriod => period !== null);
+  const periods = rawPeriods.map(normalizePeriod).filter((period): period is NormalizedPeriod => period !== null);
 
   if (periods.length === 0) {
     const current = normalizePeriod(config.currentPeriod ?? config.period);
@@ -177,20 +165,25 @@ export function mapGrokBilling(value: unknown): Pick<
 
   const seenKinds = new Set<string>();
   const limits = periods
-    .sort((left, right) => (left.durationSeconds ?? Number.MAX_SAFE_INTEGER) - (right.durationSeconds ?? Number.MAX_SAFE_INTEGER))
+    .sort(
+      (left, right) =>
+        (left.durationSeconds ?? Number.MAX_SAFE_INTEGER) - (right.durationSeconds ?? Number.MAX_SAFE_INTEGER),
+    )
     .flatMap((period) => {
       if (seenKinds.has(period.kind)) return [];
       const canUseAccountPercent = period.kind !== 'session' && period.kind !== 'daily';
       const usedPercent = period.usedPercent ?? (canUseAccountPercent ? accountPercent : null);
       if (usedPercent === null) return [];
       seenKinds.add(period.kind);
-      return [{
-        id: period.kind,
-        label: periodLabel(period.kind, period.durationSeconds),
-        usedPercent,
-        ...(period.start ? { startsAt: Math.floor(period.start.getTime() / 1_000) } : {}),
-        resetsAt: period.end ? Math.floor(period.end.getTime() / 1_000) : null,
-      }];
+      return [
+        {
+          id: period.kind,
+          label: periodLabel(period.kind, period.durationSeconds),
+          usedPercent,
+          ...(period.start ? { startsAt: Math.floor(period.start.getTime() / 1_000) } : {}),
+          resetsAt: period.end ? Math.floor(period.end.getTime() / 1_000) : null,
+        },
+      ];
     });
 
   return {

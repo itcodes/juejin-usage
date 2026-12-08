@@ -13,5 +13,7 @@ export function optimizeNodeBinary(binary) {
   execFileSync('codesign', ['--force', '--sign', '-', binary], { stdio: 'pipe' });
   execFileSync(binary, ['--version'], { stdio: 'pipe' });
   const after = statSync(binary).size;
-  console.log(`Staged Node symbols removed: ${(before / 1024 ** 2).toFixed(2)} → ${(after / 1024 ** 2).toFixed(2)} MiB`);
+  console.log(
+    `Staged Node symbols removed: ${(before / 1024 ** 2).toFixed(2)} → ${(after / 1024 ** 2).toFixed(2)} MiB`,
+  );
 }

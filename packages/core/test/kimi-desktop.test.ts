@@ -38,7 +38,8 @@ function step(uuid: string, inputOther = 80) {
     type: 'context.append_loop_event',
     time: TIME,
     event: {
-      type: 'step.end', uuid,
+      type: 'step.end',
+      uuid,
       usage: { inputOther, inputCacheRead: 20, inputCacheCreation: 5, output: 30 },
     },
   };
@@ -48,25 +49,40 @@ async function wire(home: string, session: string, uuid: string, project: string
   const sessionDir = join(home, 'sessions', 'wd_fallback_abc', session);
   const path = join(sessionDir, 'agents', 'main', 'wire.jsonl');
   await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, [
-    { type: 'config.update', time: TIME, modelAlias: 'kimi-code/kimi-k2' },
-    step(uuid),
-    { type: 'usage.record', time: TIME, usage: step(uuid).event.usage },
-  ].map((line) => JSON.stringify(line)).join('\n') + '\n');
-  await appendFile(join(home, 'session_index.jsonl'), JSON.stringify({ sessionDir, sessionId: session, workDir: join(home, project) }) + '\n');
+  await writeFile(
+    path,
+    [
+      { type: 'config.update', time: TIME, modelAlias: 'kimi-code/kimi-k2' },
+      step(uuid),
+      { type: 'usage.record', time: TIME, usage: step(uuid).event.usage },
+    ]
+      .map((line) => JSON.stringify(line))
+      .join('\n') + '\n',
+  );
+  await appendFile(
+    join(home, 'session_index.jsonl'),
+    JSON.stringify({ sessionDir, sessionId: session, workDir: join(home, project) }) + '\n',
+  );
   return path;
 }
 
 async function legacyWire(home: string) {
   const path = join(home, 'sessions', 'workspace', 'legacy-session', 'wire.jsonl');
   await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, JSON.stringify({
-    timestamp: TIME / 1000,
-    message: { type: 'StatusUpdate', payload: {
-      message_id: 'legacy-event', model: 'kimi-for-coding',
-      token_usage: { input_other: 10, output: 5 },
-    } },
-  }) + '\n');
+  await writeFile(
+    path,
+    JSON.stringify({
+      timestamp: TIME / 1000,
+      message: {
+        type: 'StatusUpdate',
+        payload: {
+          message_id: 'legacy-event',
+          model: 'kimi-for-coding',
+          token_usage: { input_other: 10, output: 5 },
+        },
+      },
+    }) + '\n',
+  );
 }
 
 test('Kimi Desktop reads real step usage, resolves its project, and resumes incrementally', async (t) => {
@@ -98,9 +114,13 @@ test('Kimi CLI and Desktop coexist, deduplicate copied events, and retain CLI le
   const { result } = await parseKimiIncremental({}, SINCE);
   assert.equal(result.eventsParsed, 2);
   assert.deepEqual(result.buckets.map((bucket) => [bucket.collector, bucket.project]).sort(), [
-    ['kimi-code', 'cli-project'], ['kimi-desktop', 'desktop-project'],
+    ['kimi-code', 'cli-project'],
+    ['kimi-desktop', 'desktop-project'],
   ]);
-  assert.equal(result.buckets.reduce((sum, bucket) => sum + bucket.total_tokens, 0), 270);
+  assert.equal(
+    result.buckets.reduce((sum, bucket) => sum + bucket.total_tokens, 0),
+    270,
+  );
 });
 
 test('Kimi Desktop does not suppress usage from a legacy-only CLI', async (t) => {
@@ -116,10 +136,19 @@ test('Kimi Desktop context snapshots never become accumulated token usage', asyn
   const dirs = await homes(t);
   const agentDir = join(dirs.KIMI_DESKTOP_HOME, 'kimi-agent');
   await mkdir(agentDir, { recursive: true });
-  await writeFile(join(agentDir, 'conversation-context-usage.json'), JSON.stringify({ conversation: {
-    contextUsage: 0.5, contextTokens: 100_000, maxContextTokens: 200_000,
-    remainingContextTokens: 100_000, model: 'kimi-k2', updatedAt: new Date(TIME).toISOString(),
-  } }));
+  await writeFile(
+    join(agentDir, 'conversation-context-usage.json'),
+    JSON.stringify({
+      conversation: {
+        contextUsage: 0.5,
+        contextTokens: 100_000,
+        maxContextTokens: 200_000,
+        remainingContextTokens: 100_000,
+        model: 'kimi-k2',
+        updatedAt: new Date(TIME).toISOString(),
+      },
+    }),
+  );
   assert.deepEqual((await parseKimiIncremental({}, SINCE)).result.buckets, []);
 });
 
@@ -127,7 +156,10 @@ test('Kimi Desktop home override supports tilde expansion', async (t) => {
   await homes(t);
   process.env.KIMI_DESKTOP_HOME = '~/kimi-desktop-fixture';
   assert.equal(kimiDesktopDataDir(), join(homedir(), 'kimi-desktop-fixture'));
-  assert.equal(kimiDesktopCodeHome(), join(homedir(), 'kimi-desktop-fixture', 'daimon-share', 'daimon', 'runtime', 'kimi-code', 'home'));
+  assert.equal(
+    kimiDesktopCodeHome(),
+    join(homedir(), 'kimi-desktop-fixture', 'daimon-share', 'daimon', 'runtime', 'kimi-code', 'home'),
+  );
 });
 
 test('Kimi Desktop follows an explicitly migrated absolute share directory', async (t) => {

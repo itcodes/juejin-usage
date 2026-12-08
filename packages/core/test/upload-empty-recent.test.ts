@@ -40,15 +40,10 @@ test('uploadToServer skips ingest when recentBuckets is an empty array', async (
   try {
     await saveUploadStateFile(
       dir,
-      setUploadSlot(
-        { version: 2, remotes: {} },
-        API_URL,
-        DEVICE_ID,
-        {
-          buckets: { 'claude||opus|2026-08-01T00:00:00.000Z': 'deadbeefdeadbeef' },
-          backfill: { items: [], enqueuedSince: '2026-01-01T00:00:00.000Z' },
-        },
-      ),
+      setUploadSlot({ version: 2, remotes: {} }, API_URL, DEVICE_ID, {
+        buckets: { 'claude||opus|2026-08-01T00:00:00.000Z': 'deadbeefdeadbeef' },
+        backfill: { items: [], enqueuedSince: '2026-01-01T00:00:00.000Z' },
+      }),
     );
 
     const result = await uploadToServer(dir, configFor(dir), {

@@ -54,10 +54,7 @@ async function readLivePid(dataDir: string): Promise<number | null> {
 }
 
 /** True when local-api `/health` returns `{ ok: true }`. */
-export async function probeLocalHealth(
-  port: number,
-  host = DEFAULT_HOST,
-): Promise<boolean> {
+export async function probeLocalHealth(port: number, host = DEFAULT_HOST): Promise<boolean> {
   try {
     const res = await fetch(`${formatListenUrl(host, port)}/health`, {
       signal: AbortSignal.timeout(400),
@@ -88,11 +85,10 @@ function readListeningPid(port: number): number | null {
       const pid = Number((result.stdout ?? '').trim());
       return Number.isInteger(pid) && pid > 0 ? pid : null;
     }
-    const result = spawnSync(
-      'lsof',
-      ['-nP', `-iTCP:${port}`, '-sTCP:LISTEN', '-t'],
-      { encoding: 'utf8', timeout: 2_000 },
-    );
+    const result = spawnSync('lsof', ['-nP', `-iTCP:${port}`, '-sTCP:LISTEN', '-t'], {
+      encoding: 'utf8',
+      timeout: 2_000,
+    });
     const pid = Number((result.stdout ?? '').trim().split('\n')[0]);
     return Number.isInteger(pid) && pid > 0 ? pid : null;
   } catch {
@@ -104,20 +100,13 @@ async function recoverPidFromHealth(dataDir: string, port: number): Promise<numb
   const listenPid = readListeningPid(port);
   if (listenPid == null || !isPidAlive(listenPid)) return null;
   const args = readProcessArgs(listenPid) ?? '';
-  const kind = argsMatchRuntimeKind(args, 'desktop')
-    ? 'desktop'
-    : argsMatchRuntimeKind(args, 'cli')
-      ? 'cli'
-      : null;
+  const kind = argsMatchRuntimeKind(args, 'desktop') ? 'desktop' : argsMatchRuntimeKind(args, 'cli') ? 'cli' : null;
   if (!kind) return null;
   await writePid(listenPid, dataDir, kind);
   return listenPid;
 }
 
-export async function waitForPid(
-  dataDir = DEFAULT_DATA_DIR,
-  timeoutMs = 15_000,
-): Promise<number | null> {
+export async function waitForPid(dataDir = DEFAULT_DATA_DIR, timeoutMs = 15_000): Promise<number | null> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const pid = await readLivePid(dataDir);
@@ -156,10 +145,7 @@ export async function waitForServiceReady(
   return { pid: null, health: false };
 }
 
-export async function readDaemonLogTail(
-  dataDir = DEFAULT_DATA_DIR,
-  maxChars = 2000,
-): Promise<string> {
+export async function readDaemonLogTail(dataDir = DEFAULT_DATA_DIR, maxChars = 2000): Promise<string> {
   try {
     const raw = await readFile(daemonLogPath(dataDir), 'utf8');
     const trimmed = raw.trimEnd();

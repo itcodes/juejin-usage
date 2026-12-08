@@ -87,16 +87,17 @@ let lastPublishedDay = '';
 function readPetUsageSnapshot(): PetUsageSnapshot | null {
   if (!runtime) return null;
   const slim = runtime.aggregateCache.getSlimDayTokens(
-    runtime.bucketStore.getRows(), resolveLocalCollectSince(runtime.config),
+    runtime.bucketStore.getRows(),
+    resolveLocalCollectSince(runtime.config),
   );
   return { totalTokens: slim.totalTokens, dailyRows: slim.days };
 }
 function notifySynced(celebrate = true): void {
-  const current = readPetUsageSnapshot(), previous = petUsageBaseline;
+  const current = readPetUsageSnapshot(),
+    previous = petUsageBaseline;
   petUsageBaseline = current;
   lastPublishedDay = localDateNow();
-  const feedback = celebrate && previous && current
-    ? buildPetSyncFeedback(previous, current, lastPublishedDay) : null;
+  const feedback = celebrate && previous && current ? buildPetSyncFeedback(previous, current, lastPublishedDay) : null;
   process.stdout.write(`SYNCED=${JSON.stringify(feedback)}\n`);
 }
 
@@ -130,26 +131,28 @@ function startPricingOverlayRefresh(dir: string, config: TudConfig): Promise<voi
     onUpdate: () => {
       const current = runtime;
       if (!current) return;
-      void updateReadSnapshot(() => current.aggregateCache
-        .rebuildFromRows(current.bucketStore.getRows()))
+      void updateReadSnapshot(() => current.aggregateCache.rebuildFromRows(current.bucketStore.getRows()))
         .then(() => notifySynced(false))
         .catch((err) => {
-          console.warn(
-            '定价覆盖层刷新后重建缓存失败:',
-            err instanceof Error ? err.message : err,
-          );
+          console.warn('定价覆盖层刷新后重建缓存失败:', err instanceof Error ? err.message : err);
         });
     },
     onError: (err) => {
-      console.error(`[pricing][DEBUG] ⚠️ Pull failed after ${Date.now() - startedAt}ms; using ${getPricingStatus().hasOverlay ? 'cached overlay' : 'bundled pricing'}:`,
-        err instanceof Error ? err.message : err);
+      console.error(
+        `[pricing][DEBUG] ⚠️ Pull failed after ${Date.now() - startedAt}ms; using ${getPricingStatus().hasOverlay ? 'cached overlay' : 'bundled pricing'}:`,
+        err instanceof Error ? err.message : err,
+      );
     },
     onFetched: ({ changed, status }) => {
-      console.error(`[pricing][DEBUG] ✅ Pull succeeded in ${Date.now() - startedAt}ms; ${changed ? 'overlay updated' : 'overlay unchanged'}; active=${status.hasOverlay ? 'remote overlay' : 'bundled pricing'}`);
+      console.error(
+        `[pricing][DEBUG] ✅ Pull succeeded in ${Date.now() - startedAt}ms; ${changed ? 'overlay updated' : 'overlay unchanged'}; active=${status.hasOverlay ? 'remote overlay' : 'bundled pricing'}`,
+      );
     },
   });
   pricingRefreshStop = handle;
-  console.error(`[pricing][DEBUG] ${getPricingStatus().hasOverlay ? '📦 Cached overlay loaded' : '📋 Using bundled pricing while pull runs'}`);
+  console.error(
+    `[pricing][DEBUG] ${getPricingStatus().hasOverlay ? '📦 Cached overlay loaded' : '📋 Using bundled pricing while pull runs'}`,
+  );
   return handle.ready
     .then(() => {
       /* non-fatal */
@@ -207,15 +210,22 @@ export async function boot(options: BootOptions = {}): Promise<void> {
     throw new Error('无法抢占本地 runtime（desktop owner）');
   }
   ownedDir = dir;
-  if (process.platform === 'darwin') configureCursorKeychainPasswordStore(createSecurityCliCursorKeychainPasswordStore());
+  if (process.platform === 'darwin')
+    configureCursorKeychainPasswordStore(createSecurityCliCursorKeychainPasswordStore());
   // Heartbeats are independent of sync backoff (which can reach 5 minutes).
   await touchRuntimeHeartbeat({ kind: 'desktop', pid: process.pid }, dir);
 
   heartbeatTimer = setInterval(() => {
-    void isRuntimeOwner(dir).then(async (owner) => {
-      if (!owner) { process.stdout.write('RUNTIME_BLOCKED\n'); await shutdown(); process.exit(0); }
-      await touchRuntimeHeartbeat({ kind: 'desktop', pid: process.pid }, dir);
-    }).catch((err) => console.error('[desktop-tauri] heartbeat:', err));
+    void isRuntimeOwner(dir)
+      .then(async (owner) => {
+        if (!owner) {
+          process.stdout.write('RUNTIME_BLOCKED\n');
+          await shutdown();
+          process.exit(0);
+        }
+        await touchRuntimeHeartbeat({ kind: 'desktop', pid: process.pid }, dir);
+      })
+      .catch((err) => console.error('[desktop-tauri] heartbeat:', err));
   }, HEARTBEAT_INTERVAL_MS);
 
   const { hookOk: claudeHookOk } = options.registerHooks === false ? { hookOk: true } : await setupClaudeHook(dir);
@@ -247,8 +257,9 @@ export async function boot(options: BootOptions = {}): Promise<void> {
     readPublisher.publish();
     // Rollover also seals yesterday before making a new-day snapshot visible.
     readTimer = setInterval(() => {
-      void updateReadSnapshot(() => aggregateCache.onBucketsChanged(bucketStore.getRows()))
-        .catch(error => console.warn('[desktop-tauri] read snapshot:', error));
+      void updateReadSnapshot(() => aggregateCache.onBucketsChanged(bucketStore.getRows())).catch((error) =>
+        console.warn('[desktop-tauri] read snapshot:', error),
+      );
     }, 30_000);
   }
 
@@ -279,9 +290,15 @@ export async function boot(options: BootOptions = {}): Promise<void> {
         return;
       }
       await measureCpuPhase(syncLogPath(dir), 'apply_after_sync', {}, () =>
-        updateReadSnapshot(() => applyAfterSync(results, opts)));
+        updateReadSnapshot(() => applyAfterSync(results, opts)),
+      );
       // Native readers must see the committed snapshot before UI refresh.
-      if (readPublisher && !opts?.quiet && (opts?.forceNotify || results.some(result => result.writtenBuckets.length > 0))) notifySynced();
+      if (
+        readPublisher &&
+        !opts?.quiet &&
+        (opts?.forceNotify || results.some((result) => result.writtenBuckets.length > 0))
+      )
+        notifySynced();
     },
     isOwner: () => !closing,
     loadConfig,
@@ -311,12 +328,16 @@ export async function boot(options: BootOptions = {}): Promise<void> {
     hostKey: options.hostKey ?? process.env.TUD_HOST_KEY ?? '',
     apply: async (payload) => {
       const response = await app.request('/functions/tud-config', {
-        method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload),
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload),
       });
-      const result = await response.json() as { success?: boolean };
+      const result = (await response.json()) as { success?: boolean };
       if (!response.ok || result.success !== true) throw new Error('LOGIN_WRITE_FAILED');
     },
-    linked: () => { process.stdout.write('JUEJIN_LINKED\n'); },
+    linked: () => {
+      process.stdout.write('JUEJIN_LINKED\n');
+    },
   });
   const pets = createPetHandler(join(dir, 'pets'), options.hostKey ?? process.env.TUD_HOST_KEY ?? '');
   const router = new DesktopAgentRouter(dir, options.hostKey ?? process.env.TUD_HOST_KEY ?? '', options.vaultKey);
@@ -325,9 +346,17 @@ export async function boot(options: BootOptions = {}): Promise<void> {
   const serve = httpServer.listeners('request')[0] as RequestListener;
   httpServer.removeListener('request', serve);
   httpServer.on('request', (req, res) => {
-    void router.handle(req, res).then(handled => handled || pets(req, res)).then(handled => handled || login(req, res)).then(handled => { if (!handled) serve(req, res); }).catch(() => {
-      res.statusCode = 500; res.end('Desktop request failed');
-    });
+    void router
+      .handle(req, res)
+      .then((handled) => handled || pets(req, res))
+      .then((handled) => handled || login(req, res))
+      .then((handled) => {
+        if (!handled) serve(req, res);
+      })
+      .catch(() => {
+        res.statusCode = 500;
+        res.end('Desktop request failed');
+      });
   });
 
   // Bind; if the default port is taken, ask the OS for one.
@@ -368,10 +397,7 @@ export async function boot(options: BootOptions = {}): Promise<void> {
       const wroteAny = results.some((r) => r.writtenBuckets.length > 0);
       nextDelayMs = pollBackoff.noteRound(wroteAny);
     } catch (err) {
-      console.error(
-        '[jusage desktop-host] poll sync failed:',
-        err instanceof Error ? err.message : err,
-      );
+      console.error('[jusage desktop-host] poll sync failed:', err instanceof Error ? err.message : err);
     } finally {
       scheduleNextPoll(nextDelayMs);
     }
@@ -381,10 +407,7 @@ export async function boot(options: BootOptions = {}): Promise<void> {
   kickBackfillDrain(dir, () => runtime!.config);
   void runSync('startup')
     .catch((err) => {
-      console.error(
-        '[jusage desktop-host] startup sync failed:',
-        err instanceof Error ? err.message : err,
-      );
+      console.error('[jusage desktop-host] startup sync failed:', err instanceof Error ? err.message : err);
     })
     .finally(scheduleNextPoll);
 }
@@ -396,10 +419,7 @@ async function refreshFromDisk(): Promise<void> {
     if (!runtime) return;
     const { config } = await loadConfig(runtime.dir);
     runtime.config = config;
-    await runtime.bucketStore.refresh(
-      runtime.dir,
-      resolveLocalCollectSince(config),
-    );
+    await runtime.bucketStore.refresh(runtime.dir, resolveLocalCollectSince(config));
     await runtime.aggregateCache.rebuildFromRows(runtime.bucketStore.getRows());
   });
   notifySynced(true);

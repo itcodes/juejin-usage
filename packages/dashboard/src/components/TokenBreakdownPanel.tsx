@@ -17,15 +17,8 @@ export function TokenBreakdownPanel({
   exact?: boolean;
   summary: DashboardUsageSummary;
 }) {
-  const {
-    totalTokens,
-    inputTokens,
-    outputTokens,
-    cachedInputTokens,
-    cacheCreationInputTokens,
-  } = summary;
-  const knownTokens =
-    inputTokens + outputTokens + cachedInputTokens + cacheCreationInputTokens;
+  const { totalTokens, inputTokens, outputTokens, cachedInputTokens, cacheCreationInputTokens } = summary;
+  const knownTokens = inputTokens + outputTokens + cachedInputTokens + cacheCreationInputTokens;
   const parts: CompositionTableRow[] = [
     { key: 'input', label: '输入', count: inputTokens, color: COMPOSITION_COLORS[0] },
     { key: 'output', label: '输出', count: outputTokens, color: COMPOSITION_COLORS[1] },
@@ -39,10 +32,7 @@ export function TokenBreakdownPanel({
     },
   ];
   const hasShares = totalTokens > 0 && knownTokens <= totalTokens;
-  const requestIncomplete =
-    showRequestHelp &&
-    summary.requestCount == null &&
-    (summary.knownRequestCount ?? 0) > 0;
+  const requestIncomplete = showRequestHelp && summary.requestCount == null && (summary.knownRequestCount ?? 0) > 0;
 
   return (
     <div className="w-[22rem] max-w-[calc(100vw-3rem)] text-left text-sm/5">
@@ -73,8 +63,7 @@ export function TokenBreakdownPanel({
       {showRequestHelp ? (
         <p className="mt-1.5 text-xs/4 text-muted">
           请求数优先用本地请求证据；无证据时按 conversation 累计
-          {requestIncomplete ? '，不完整时可能偏低' : ''}
-          。
+          {requestIncomplete ? '，不完整时可能偏低' : ''}。
         </p>
       ) : null}
     </div>

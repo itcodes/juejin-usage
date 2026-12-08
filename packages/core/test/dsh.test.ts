@@ -17,15 +17,12 @@ function zstdJsonl(lines: unknown[]): Buffer {
 
 /** 多帧压缩（每行一个独立 zstd 帧拼接）。 */
 function zstdJsonlMultiFrameSync(lines: unknown[]): Buffer {
-  return Buffer.concat(
-    lines.map((l) => zlib.zstdCompressSync(Buffer.from(JSON.stringify(l) + '\n'))),
-  );
+  return Buffer.concat(lines.map((l) => zlib.zstdCompressSync(Buffer.from(JSON.stringify(l) + '\n'))));
 }
 
 // zstd 流式压缩 API 仅 Node >= 22.15 提供。
-const createZstdCompress = (
-  zlib as typeof zlib & { createZstdCompress?: typeof zlib.createZstdCompress }
-).createZstdCompress;
+const createZstdCompress = (zlib as typeof zlib & { createZstdCompress?: typeof zlib.createZstdCompress })
+  .createZstdCompress;
 
 /**
  * 模拟 DSH 流式追加写入的真实文件：每行经流式压缩器独立成一帧，
@@ -131,11 +128,12 @@ async function writeSession(
     time: 1787830861600,
     data: { usage: { inputTokens: 1, outputTokens: 1, cacheReadTokens: 1 } },
   });
-  const defaultName = opts.version !== undefined
-    ? `session.v${opts.version}.jsonl${opts.plain ? '' : '.zstd'}`
-    : opts.plain
-      ? 'session.jsonl'
-      : 'session.jsonl.zstd';
+  const defaultName =
+    opts.version !== undefined
+      ? `session.v${opts.version}.jsonl${opts.plain ? '' : '.zstd'}`
+      : opts.plain
+        ? 'session.jsonl'
+        : 'session.jsonl.zstd';
   const file = join(dir, opts.filename ?? defaultName);
   const contents = file.endsWith('.zstd')
     ? opts.multiFrame
@@ -220,13 +218,18 @@ test('parseDshIncremental reads plain JSONL and falls back to request/header mod
   const prev = process.env.DSH_HOME;
   process.env.DSH_HOME = home;
   try {
-    await writeSession(home, 'ws-a', 's1', '/tmp/proj/plain', [
-      { model: '', input: 10, output: 5, cacheRead: 2, id: 'm1', time: 1787830861590 },
-    ], {
-      plain: true,
-      requestModel: 'deepseek-v4-pro',
-      omitMessageModel: true,
-    });
+    await writeSession(
+      home,
+      'ws-a',
+      's1',
+      '/tmp/proj/plain',
+      [{ model: '', input: 10, output: 5, cacheRead: 2, id: 'm1', time: 1787830861590 }],
+      {
+        plain: true,
+        requestModel: 'deepseek-v4-pro',
+        omitMessageModel: true,
+      },
+    );
 
     const { result } = await parseDshIncremental(emptyCursors(), SINCE);
     assert.equal(result.eventsParsed, 1);
@@ -305,11 +308,18 @@ test('parseDshIncremental decodes multi-frame zstd (streamed session files)', as
   process.env.DSH_HOME = home;
   try {
     // 多点消息，模拟真实流式追加的会话文件。
-    await writeSession(home, 'ws-a', 's1', '/tmp/proj/multi', [
-      { model: 'deepseek-v4-pro', input: 10, output: 5, cacheRead: 20, id: 'm1', time: 1787830861590 },
-      { model: 'glm-5.2', input: 7, output: 3, cacheRead: 11, id: 'm2', time: 1787830862590 },
-      { model: 'deepseek-v4-pro', input: 8, output: 2, cacheRead: 9, id: 'm3', time: 1787830863590 },
-    ], { multiFrame: true });
+    await writeSession(
+      home,
+      'ws-a',
+      's1',
+      '/tmp/proj/multi',
+      [
+        { model: 'deepseek-v4-pro', input: 10, output: 5, cacheRead: 20, id: 'm1', time: 1787830861590 },
+        { model: 'glm-5.2', input: 7, output: 3, cacheRead: 11, id: 'm2', time: 1787830862590 },
+        { model: 'deepseek-v4-pro', input: 8, output: 2, cacheRead: 9, id: 'm3', time: 1787830863590 },
+      ],
+      { multiFrame: true },
+    );
 
     const { result } = await parseDshIncremental(emptyCursors(), SINCE);
 
@@ -404,11 +414,18 @@ test('parseDshIncremental keeps completed frames when the trailing frame is trun
   const prev = process.env.DSH_HOME;
   process.env.DSH_HOME = home;
   try {
-    const file = await writeSession(home, 'ws-a', 's1', '/tmp/proj/trunc', [
-      { model: 'deepseek-v4-pro', input: 10, output: 5, cacheRead: 20, id: 'm1', time: 1787830861590 },
-      { model: 'deepseek-v4-pro', input: 7, output: 3, cacheRead: 11, id: 'm2', time: 1787830862590 },
-      { model: 'glm-5.2', input: 8, output: 2, cacheRead: 9, id: 'm3', time: 1787830863590 },
-    ], { multiFrame: true });
+    const file = await writeSession(
+      home,
+      'ws-a',
+      's1',
+      '/tmp/proj/trunc',
+      [
+        { model: 'deepseek-v4-pro', input: 10, output: 5, cacheRead: 20, id: 'm1', time: 1787830861590 },
+        { model: 'deepseek-v4-pro', input: 7, output: 3, cacheRead: 11, id: 'm2', time: 1787830862590 },
+        { model: 'glm-5.2', input: 8, output: 2, cacheRead: 9, id: 'm3', time: 1787830863590 },
+      ],
+      { multiFrame: true },
+    );
 
     const intact = readFileSync(file);
     // Append half a new frame; do not use native bytesWritten to locate frames,
@@ -449,13 +466,21 @@ for (const platform of ['darwin', 'win32', 'linux'] as const) {
       for (const product of ['DSH Desktop', 'DSH Desktop Beta']) {
         const stateDir = join(config, product, 'data-directory');
         mkdirSync(stateDir, { recursive: true });
-        writeFileSync(join(stateDir, 'state.json'), JSON.stringify({
-          version: 1, activeHome: customHome, previousHome: join(home, 'old-dsh'),
-          generation: 1, updatedAt: '2026-11-07T00:00:00.000Z',
-        }));
+        writeFileSync(
+          join(stateDir, 'state.json'),
+          JSON.stringify({
+            version: 1,
+            activeHome: customHome,
+            previousHome: join(home, 'old-dsh'),
+            generation: 1,
+            updatedAt: '2026-11-07T00:00:00.000Z',
+          }),
+        );
       }
       assert.deepEqual(dshHomes(env, home, platform), [join(home, '.dsh'), join(home, '.dsh-beta'), customHome]);
-      assert.deepEqual(dshHomes({ ...env, DSH_HOME: '~/only-this-home' }, home, platform), [join(home, 'only-this-home')]);
+      assert.deepEqual(dshHomes({ ...env, DSH_HOME: '~/only-this-home' }, home, platform), [
+        join(home, 'only-this-home'),
+      ]);
     } finally {
       rmSync(home, { recursive: true, force: true });
     }
@@ -467,7 +492,12 @@ test('dshHomes ignores broken, unsupported and relative Desktop locators', () =>
   try {
     const stateDir = join(home, '.config', 'DSH Desktop', 'data-directory');
     mkdirSync(stateDir, { recursive: true });
-    for (const contents of ['{', 'null', JSON.stringify({ version: 2, activeHome: '/unsupported' }), JSON.stringify({ version: 1, activeHome: '../relative' })]) {
+    for (const contents of [
+      '{',
+      'null',
+      JSON.stringify({ version: 2, activeHome: '/unsupported' }),
+      JSON.stringify({ version: 1, activeHome: '../relative' }),
+    ]) {
       writeFileSync(join(stateDir, 'state.json'), contents);
       assert.deepEqual(dshHomes({}, home, 'linux'), [join(home, '.dsh'), join(home, '.dsh-beta')]);
     }
@@ -479,19 +509,31 @@ test('dshHomes ignores broken, unsupported and relative Desktop locators', () =>
   }
 });
 
-test('parseDshIncremental collects CLI, Beta and Desktop v4 custom homes without double counting', { skip: process.platform === 'win32' }, async () => {
+test('parseDshIncremental collects CLI, Beta and Desktop v4 custom homes without double counting', {
+  skip: process.platform === 'win32',
+}, async () => {
   const home = mkdtempSync(join(tmpdir(), 'tud-dsh-all-homes-'));
-  const previous = { HOME: process.env.HOME, DSH_HOME: process.env.DSH_HOME, XDG_CONFIG_HOME: process.env.XDG_CONFIG_HOME };
+  const previous = {
+    HOME: process.env.HOME,
+    DSH_HOME: process.env.DSH_HOME,
+    XDG_CONFIG_HOME: process.env.XDG_CONFIG_HOME,
+  };
   process.env.HOME = home;
   delete process.env.DSH_HOME;
   delete process.env.XDG_CONFIG_HOME;
   try {
     const custom = join(home, 'desktop-data');
     const homes = [join(home, '.dsh'), join(home, '.dsh-beta'), custom];
-    await writeSession(custom, 'workspace', 'session-1', '/tmp/project', [
-      { model: 'deepseek-v4-pro', input: 10, output: 5, cacheRead: 2, id: 'm1', time: 1787830861590 },
-    ], { version: 4, multiFrame: true });
-    const appData = process.platform === 'darwin' ? join(home, 'Library', 'Application Support') : join(home, '.config');
+    await writeSession(
+      custom,
+      'workspace',
+      'session-1',
+      '/tmp/project',
+      [{ model: 'deepseek-v4-pro', input: 10, output: 5, cacheRead: 2, id: 'm1', time: 1787830861590 }],
+      { version: 4, multiFrame: true },
+    );
+    const appData =
+      process.platform === 'darwin' ? join(home, 'Library', 'Application Support') : join(home, '.config');
     for (const product of ['DSH Desktop', 'DSH Desktop Beta']) {
       const dir = join(appData, product, 'data-directory');
       mkdirSync(dir, { recursive: true });
@@ -500,14 +542,22 @@ test('parseDshIncremental collects CLI, Beta and Desktop v4 custom homes without
     assert.equal(isSyncSourcePresent('dsh'), true, 'custom Desktop home alone must enable sync');
     assert.equal(listDshSessionFiles().length, 1);
     for (const root of homes.slice(0, 2)) {
-      await writeSession(root, 'workspace', 'session-1', '/tmp/project', [
-        { model: 'deepseek-v4-pro', input: 10, output: 5, cacheRead: 2, id: 'm1', time: 1787830861590 },
-      ], { version: 4, multiFrame: true });
+      await writeSession(
+        root,
+        'workspace',
+        'session-1',
+        '/tmp/project',
+        [{ model: 'deepseek-v4-pro', input: 10, output: 5, cacheRead: 2, id: 'm1', time: 1787830861590 }],
+        { version: 4, multiFrame: true },
+      );
     }
     assert.equal(listDshSessionFiles().length, 3);
     const first = await parseDshIncremental({}, SINCE);
     assert.equal(first.result.eventsParsed, 3);
-    assert.equal(first.result.buckets.reduce((sum, b) => sum + b.total_tokens, 0), 51);
+    assert.equal(
+      first.result.buckets.reduce((sum, b) => sum + b.total_tokens, 0),
+      51,
+    );
     const second = await parseDshIncremental(first.cursors, SINCE);
     assert.equal(second.result.eventsParsed, 0);
     assert.equal(second.result.buckets.length, 0);

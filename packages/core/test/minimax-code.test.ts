@@ -26,11 +26,29 @@ test('MiniMax Code reads shared mcode/desktop usage projection incrementally', a
         INSERT INTO local_runtime_token_usage VALUES (1, 's1', 'minimax/MiniMax-M3', 1785578161917, 100, 20, 3, 40, 5);`);
       const first = await parseMiniMaxCodeIncremental({}, SINCE);
       assert.equal(first.result.eventsParsed, 1);
-      assert.deepEqual(first.result.buckets.map((row) => ({ source: row.source, model: row.model, project: row.project, total: row.total_tokens, collector: row.collector })),
-        [{ source: 'minimax-code', model: 'minimax/MiniMax-M3', project: 'alpha', total: 168, collector: 'minimax-code' }]);
+      assert.deepEqual(
+        first.result.buckets.map((row) => ({
+          source: row.source,
+          model: row.model,
+          project: row.project,
+          total: row.total_tokens,
+          collector: row.collector,
+        })),
+        [
+          {
+            source: 'minimax-code',
+            model: 'minimax/MiniMax-M3',
+            project: 'alpha',
+            total: 168,
+            collector: 'minimax-code',
+          },
+        ],
+      );
       assert.equal((await parseMiniMaxCodeIncremental(first.cursors, SINCE)).result.eventsParsed, 0);
 
-      db.exec(`INSERT INTO local_runtime_token_usage VALUES (2, 's1', 'deepseek/deepseek-v4', 1785578162917, 11, 7, 0, 2, 0);`);
+      db.exec(
+        `INSERT INTO local_runtime_token_usage VALUES (2, 's1', 'deepseek/deepseek-v4', 1785578162917, 11, 7, 0, 2, 0);`,
+      );
       const next = await parseMiniMaxCodeIncremental(first.cursors, SINCE);
       assert.equal(next.result.eventsParsed, 1);
       assert.equal(next.result.buckets[0]?.model, 'deepseek/deepseek-v4');
@@ -99,13 +117,32 @@ test('MiniMax Code falls back to legacy message usage without a projection table
     const sessionDir = join(home, '.minimax', 'v2', 'sessions', '2026', '08', '19', 'session-1');
     await mkdir(sessionDir, { recursive: true });
     const file = join(sessionDir, 'messages.jsonl');
-    const firstMessage = JSON.stringify({ message_id: 'm1', message: { role: 'assistant', model: 'MiniMax-M3', timestamp: '2026-08-19T01:00:00.000Z', usage: { input: 10, output: 4, cacheRead: 6 } } });
+    const firstMessage = JSON.stringify({
+      message_id: 'm1',
+      message: {
+        role: 'assistant',
+        model: 'MiniMax-M3',
+        timestamp: '2026-08-19T01:00:00.000Z',
+        usage: { input: 10, output: 4, cacheRead: 6 },
+      },
+    });
     await writeFile(file, `${firstMessage}\n${firstMessage}\n`);
     const first = await parseMiniMaxCodeIncremental({}, SINCE);
     assert.equal(first.result.eventsParsed, 1);
     assert.equal(first.result.buckets[0]?.total_tokens, 20);
     assert.equal((await parseMiniMaxCodeIncremental(first.cursors, SINCE)).result.eventsParsed, 0);
-    await appendFile(file, JSON.stringify({ message_id: 'm2', message: { role: 'assistant', model: 'MiniMax-M3', timestamp: '2026-08-19T01:01:00.000Z', usage: { input: 5, output: 2 } } }) + '\n');
+    await appendFile(
+      file,
+      JSON.stringify({
+        message_id: 'm2',
+        message: {
+          role: 'assistant',
+          model: 'MiniMax-M3',
+          timestamp: '2026-08-19T01:01:00.000Z',
+          usage: { input: 5, output: 2 },
+        },
+      }) + '\n',
+    );
     const next = await parseMiniMaxCodeIncremental(first.cursors, SINCE);
     assert.equal(next.result.eventsParsed, 1);
     assert.equal(next.result.buckets[0]?.total_tokens, 7);

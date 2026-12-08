@@ -31,13 +31,11 @@ export type EmbedStyle = UsageCardStyle;
  * Start from server (or empty), then overlay local by id — **local wins** on clash.
  * Local-only and server-only ids both appear; preview needs local SVG.
  */
-export function mergeEmbedCatalog(
-  server: ReadonlyArray<EmbedStyleOption> | null | undefined,
-): EmbedStyleOption[] {
+export function mergeEmbedCatalog(server: ReadonlyArray<EmbedStyleOption> | null | undefined): EmbedStyleOption[] {
   const byId = new Map<string, EmbedStyleOption>();
   for (const card of server ?? []) {
     if (!card?.id) continue;
-    const hasLocalTemplate = Object.prototype.hasOwnProperty.call(USAGE_CARD_TEMPLATES, card.id);
+    const hasLocalTemplate = Object.hasOwn(USAGE_CARD_TEMPLATES, card.id);
     byId.set(card.id, { ...card, hasLocalTemplate });
   }
   for (const card of USAGE_CARD_CATALOG) {
@@ -47,14 +45,10 @@ export function mergeEmbedCatalog(
 }
 
 export function hasLocalEmbedTemplate(templateId: string): boolean {
-  return Object.prototype.hasOwnProperty.call(USAGE_CARD_TEMPLATES, templateId);
+  return Object.hasOwn(USAGE_CARD_TEMPLATES, templateId);
 }
 
-export type EmbedCopyFormat =
-  | 'markdown-page'
-  | 'markdown-image'
-  | 'html-page'
-  | 'url';
+export type EmbedCopyFormat = 'markdown-page' | 'markdown-image' | 'html-page' | 'url';
 
 export type EmbedPreviewProfile = {
   userName?: string;
@@ -64,7 +58,8 @@ export type EmbedPreviewProfile = {
 
 const USAGE_PAGE = 'https://juejin.cn/aiusage/?from=embed';
 
-const LOGO_PATH = 'm12 14.316 7.454-5.88-2.022-1.625L12 11.1l-.004.003-5.432-4.288-2.02 1.624 7.452 5.88Zm0-7.247 2.89-2.298L12 2.453l-.004-.005-2.884 2.318 2.884 2.3Zm0 11.266-.005.002-9.975-7.87L0 12.088l.194.156 11.803 9.308 7.463-5.885L24 12.085l-2.023-1.624Z';
+const LOGO_PATH =
+  'm12 14.316 7.454-5.88-2.022-1.625L12 11.1l-.004.003-5.432-4.288-2.02 1.624 7.452 5.88Zm0-7.247 2.89-2.298L12 2.453l-.004-.005-2.884 2.318 2.884 2.3Zm0 11.266-.005.002-9.975-7.87L0 12.088l.194.156 11.803 9.308 7.463-5.885L24 12.085l-2.023-1.624Z';
 
 /** Demo numbers for local modal preview (not live usage). */
 const PREVIEW_DEMO = {
@@ -105,22 +100,16 @@ function isSafeHttpsAvatarUrl(raw: string): boolean {
     // Same CDN families the server allowlists (display-only; not fetched here).
     const host = url.hostname.toLowerCase();
     return (
-      /^p\d+-passport\.byteacctimg\.com$/.test(host)
-      || /^p\d+-passport\.byteimg\.com$/.test(host)
-      || /^p\d+-(jj|juejin)\.byteimg\.com$/.test(host)
+      /^p\d+-passport\.byteacctimg\.com$/.test(host) ||
+      /^p\d+-passport\.byteimg\.com$/.test(host) ||
+      /^p\d+-(jj|juejin)\.byteimg\.com$/.test(host)
     );
   } catch {
     return false;
   }
 }
 
-function avatarMarkup(
-  x: number,
-  y: number,
-  size: number,
-  showAvatar: boolean,
-  avatarUrl?: string,
-): string {
+function avatarMarkup(x: number, y: number, size: number, showAvatar: boolean, avatarUrl?: string): string {
   if (!showAvatar || !size) return '';
   if (avatarUrl && isSafeHttpsAvatarUrl(avatarUrl)) {
     return `<defs><clipPath id="avatar-clip"><circle cx="${x + size / 2}" cy="${y + size / 2}" r="${size / 2}"/></clipPath></defs><image x="${x}" y="${y}" width="${size}" height="${size}" href="${escapeAttribute(avatarUrl)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatar-clip)"/>`;
@@ -152,9 +141,7 @@ export function computeEmbedLayoutPositions(
 
   // Single-line identity (no subtitle): vertically center name with avatar.
   // Compact keeps a top-aligned two-line header when since is on.
-  const twoLineHeader =
-    (templateId === 'compact' && enabled.has('since'))
-    || templateId === 'stats-row';
+  const twoLineHeader = (templateId === 'compact' && enabled.has('since')) || templateId === 'stats-row';
   let nameY = templateId === 'compact' || templateId === 'stats-row' ? 28 : 32;
   if (showAvatar && !twoLineHeader) {
     nameY = avatar.y + avatar.size / 2;
@@ -177,7 +164,7 @@ export function computeEmbedLayoutPositions(
   };
 
   const assignPacked = (keys: string[], slots: number[]) => {
-    const visible = keys.filter(key => enabled.has(key));
+    const visible = keys.filter((key) => enabled.has(key));
     visible.forEach((key, index) => {
       out[`x_${key}`] = String(slots[Math.min(index, slots.length - 1)]!);
     });
@@ -227,9 +214,7 @@ export function applyEmbedConditionals(template: string, enabled: ReadonlySet<st
   let current = template;
   while (current !== previous) {
     previous = current;
-    current = current.replace(pattern, (_match, key: string, inner: string) => (
-      enabled.has(key) ? inner : ''
-    ));
+    current = current.replace(pattern, (_match, key: string, inner: string) => (enabled.has(key) ? inner : ''));
   }
   return current;
 }
@@ -247,7 +232,7 @@ export function renderLocalEmbedPreviewSvg(
   showFields: readonly string[],
   profile?: EmbedPreviewProfile,
 ): string | null {
-  const catalog = USAGE_CARD_CATALOG.find(c => c.id === templateId);
+  const catalog = USAGE_CARD_CATALOG.find((c) => c.id === templateId);
   const template = USAGE_CARD_TEMPLATES[templateId as UsageCardStyle];
   if (!catalog || !template) return null;
 
@@ -297,12 +282,7 @@ export function buildEmbedCardUrl(publicApiBase: string, shareId: string): strin
   return `${base.toString().replace(/\/$/, '')}/embed/v1/cards/${encodeURIComponent(shareId)}.svg`;
 }
 
-
-export function buildEmbedSnippets(
-  publicApiBase: string,
-  shareId: string,
-  dims?: { width: number; height: number },
-) {
+export function buildEmbedSnippets(publicApiBase: string, shareId: string, dims?: { width: number; height: number }) {
   const url = buildEmbedCardUrl(publicApiBase, shareId);
   const page = USAGE_PAGE;
   const w = dims?.width;
@@ -339,11 +319,9 @@ export function defaultShowFieldsForTemplate(
   templateId: string,
   catalog: readonly EmbedStyleOption[] = EMBED_STYLE_OPTIONS,
 ): string[] {
-  const card = catalog.find(c => c.id === templateId);
+  const card = catalog.find((c) => c.id === templateId);
   if (!card) return [];
-  return card.fields
-    .filter(f => f.required || Boolean(f.defaultOn))
-    .map(f => f.key);
+  return card.fields.filter((f) => f.required || Boolean(f.defaultOn)).map((f) => f.key);
 }
 
 export function fieldLabel(key: string): string {

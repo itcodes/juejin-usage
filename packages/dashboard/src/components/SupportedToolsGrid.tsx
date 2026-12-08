@@ -2,11 +2,7 @@ import { useState } from 'react';
 import { ChevronDown } from '@gravity-ui/icons';
 import { Button } from '@heroui/react';
 import { ProviderIcon } from '@/components/ProviderIcon';
-import {
-  SUPPORTED_TOOLS,
-  formatSupportedTool,
-  type SupportedToolLine,
-} from '@/lib/about';
+import { SUPPORTED_TOOLS, formatSupportedTool, type SupportedToolLine } from '@/lib/about';
 import { cn } from '@/lib/utils';
 
 import { SUPPORTED_TOOL_ITEM_CLASS_NAME } from './supported-tool-styles';
@@ -22,23 +18,13 @@ const BRAND_GLYPH_COLOR: Record<string, string> = {
   zed: '#1348DC',
 };
 
-export function SupportedToolsGrid({
-  className,
-  collapsible = false,
-}: {
-  className?: string;
-  collapsible?: boolean;
-}) {
+export function SupportedToolsGrid({ className, collapsible = false }: { className?: string; collapsible?: boolean }) {
   const [expanded, setExpanded] = useState(false);
   const showAll = !collapsible || expanded;
 
   return (
     <div className="flex flex-col items-stretch">
-      {showAll ? (
-        <ToolsList className={className} tools={SUPPORTED_TOOLS} />
-      ) : (
-        <ToolsMarquee />
-      )}
+      {showAll ? <ToolsList className={className} tools={SUPPORTED_TOOLS} /> : <ToolsMarquee />}
       {collapsible ? (
         <Button
           aria-expanded={expanded}
@@ -47,9 +33,7 @@ export function SupportedToolsGrid({
           size="sm"
           variant="tertiary"
         >
-          {expanded
-            ? '收起'
-            : `查看全部（${SUPPORTED_TOOLS.length}）`}
+          {expanded ? '收起' : `查看全部（${SUPPORTED_TOOLS.length}）`}
           <ChevronDown
             aria-hidden="true"
             className={cn(
@@ -63,13 +47,7 @@ export function SupportedToolsGrid({
   );
 }
 
-function ToolsList({
-  className,
-  tools,
-}: {
-  className?: string;
-  tools: readonly SupportedToolLine[];
-}) {
+function ToolsList({ className, tools }: { className?: string; tools: readonly SupportedToolLine[] }) {
   return (
     <ul
       className={cn(
@@ -79,14 +57,9 @@ function ToolsList({
       )}
     >
       {tools.map((tool) => (
-        <li
-          key={tool.source}
-          className={SUPPORTED_TOOL_ITEM_CLASS_NAME}
-        >
+        <li key={tool.source} className={SUPPORTED_TOOL_ITEM_CLASS_NAME}>
           <SupportedToolIcon source={tool.source} />
-          <span className="min-w-0 leading-snug">
-            {formatSupportedTool(tool)}
-          </span>
+          <span className="min-w-0 leading-snug">{formatSupportedTool(tool)}</span>
         </li>
       ))}
     </ul>
@@ -106,9 +79,7 @@ function ToolsMarquee() {
 }
 
 function MarqueeRow({ reverse = false }: { reverse?: boolean }) {
-  const items = reverse
-    ? [...SUPPORTED_TOOLS].reverse()
-    : SUPPORTED_TOOLS;
+  const items = reverse ? [...SUPPORTED_TOOLS].reverse() : SUPPORTED_TOOLS;
 
   return (
     <div className="overflow-hidden">

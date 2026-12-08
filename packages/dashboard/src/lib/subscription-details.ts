@@ -66,7 +66,12 @@ export function subscriptionAbsoluteTime(value?: number | null): string | null {
   const date = new Date(value * 1000);
   if (!Number.isFinite(date.getTime())) return null;
   return new Intl.DateTimeFormat('zh-CN', {
-    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
   }).format(date);
 }
 
@@ -76,14 +81,18 @@ export function subscriptionDetails(
   timeKind: SubscriptionTimeKind = '重置时间',
 ): SubscriptionDetailSection[] {
   const sections: SubscriptionDetailSection[] = [];
-  const windows: DetailWindow[] = snapshot.modelLimits?.length ? [...snapshot.modelLimits] : snapshot.limits ? [...snapshot.limits] : [
-    snapshot.fiveHour && { ...snapshot.fiveHour, label: '5h' },
-    (snapshot.weekly ?? snapshot.sevenDay) && { ...(snapshot.weekly ?? snapshot.sevenDay), label: '7d' },
-    snapshot.cursorModels && { ...snapshot.cursorModels, label: 'Auto' },
-    snapshot.otherModels && { ...snapshot.otherModels, label: 'API' },
-    snapshot.plan && { ...snapshot.plan, label: 'Plan' },
-    snapshot.grokBot && { ...snapshot.grokBot, label: 'Grok Bot', resetKind: '重置时间' as const },
-  ].filter((value): value is DetailWindow & { label: string } => Boolean(value));
+  const windows: DetailWindow[] = snapshot.modelLimits?.length
+    ? [...snapshot.modelLimits]
+    : snapshot.limits
+      ? [...snapshot.limits]
+      : [
+          snapshot.fiveHour && { ...snapshot.fiveHour, label: '5h' },
+          (snapshot.weekly ?? snapshot.sevenDay) && { ...(snapshot.weekly ?? snapshot.sevenDay), label: '7d' },
+          snapshot.cursorModels && { ...snapshot.cursorModels, label: 'Auto' },
+          snapshot.otherModels && { ...snapshot.otherModels, label: 'API' },
+          snapshot.plan && { ...snapshot.plan, label: 'Plan' },
+          snapshot.grokBot && { ...snapshot.grokBot, label: 'Grok Bot', resetKind: '重置时间' as const },
+        ].filter((value): value is DetailWindow & { label: string } => Boolean(value));
   for (const window of windows) {
     const rows: SubscriptionDetailRow[] = [];
     const balance = window.remaining;
@@ -97,21 +106,36 @@ export function subscriptionDetails(
     } else if (window.unlimited) {
       rows.push({ label: '额度状态', value: '无限' });
     } else {
-      const remaining = validNumber(window.remainingPercent) ? window.remainingPercent
-        : validNumber(window.usedPercent) ? 100 - window.usedPercent : null;
+      const remaining = validNumber(window.remainingPercent)
+        ? window.remainingPercent
+        : validNumber(window.usedPercent)
+          ? 100 - window.usedPercent
+          : null;
       const amounts = window.amounts;
       // Unit-bearing counters use absolute amounts; subscription pools keep percentages.
       const showAmounts = amounts && (Boolean(amounts.unit) || remaining === null);
       if (showAmounts) {
         const total = validNumber(amounts.total) && amounts.total >= 0 ? amounts.total : null;
         const left = validNumber(amounts.remaining) && amounts.remaining >= 0 ? amounts.remaining : null;
-        const used = validNumber(amounts.used) && amounts.used >= 0 ? amounts.used
-          : total !== null && left !== null && left <= total ? total - left : null;
+        const used =
+          validNumber(amounts.used) && amounts.used >= 0
+            ? amounts.used
+            : total !== null && left !== null && left <= total
+              ? total - left
+              : null;
         const unit = amounts.unit ? ` ${amounts.unit}` : '';
         if (used !== null) {
-          rows.push({ label: '用量', tag: '已用', value: `${numeric(used)}${total !== null ? `/${numeric(total)}` : ''}${unit}` });
+          rows.push({
+            label: '用量',
+            tag: '已用',
+            value: `${numeric(used)}${total !== null ? `/${numeric(total)}` : ''}${unit}`,
+          });
         } else if (left !== null) {
-          rows.push({ label: '用量', tag: '剩余', value: `${numeric(left)}${total !== null ? `/${numeric(total)}` : ''}${unit}` });
+          rows.push({
+            label: '用量',
+            tag: '剩余',
+            value: `${numeric(left)}${total !== null ? `/${numeric(total)}` : ''}${unit}`,
+          });
         }
       } else if (remaining !== null) {
         const bounded = Math.max(0, Math.min(100, remaining));
@@ -121,15 +145,24 @@ export function subscriptionDetails(
     const reset = subscriptionAbsoluteTime(window.resetsAt);
     if (reset) rows.push({ label: window.resetKind ?? timeKind, value: reset });
     const expires = subscriptionAbsoluteTime(window.expiresAt);
-    if (expires && !(expires === reset && (window.resetKind ?? timeKind) === '到期时间')) rows.push({ label: '到期时间', value: expires });
-    if (rows.length) sections.push({ kind: 'quota', title: [window.modelName, window.label ?? '额度'].filter(Boolean).join(' · '), poolKey: subscriptionPoolKey(source, window), cycle: window.label, rows });
+    if (expires && !(expires === reset && (window.resetKind ?? timeKind) === '到期时间'))
+      rows.push({ label: '到期时间', value: expires });
+    if (rows.length)
+      sections.push({
+        kind: 'quota',
+        title: [window.modelName, window.label ?? '额度'].filter(Boolean).join(' · '),
+        poolKey: subscriptionPoolKey(source, window),
+        cycle: window.label,
+        rows,
+      });
   }
   const credits = snapshot.credits;
   if (credits) {
     const rows: SubscriptionDetailRow[] = [];
     if (credits.unlimited) rows.push({ label: '额度状态', value: '无限' });
     if (validNumber(credits.balance)) rows.push({ label: '余额', value: numeric(credits.balance) });
-    if (credits.hasCredits === false && !credits.unlimited && !validNumber(credits.balance)) rows.push({ label: 'Credits 状态', value: '无可用额度' });
+    if (credits.hasCredits === false && !credits.unlimited && !validNumber(credits.balance))
+      rows.push({ label: 'Credits 状态', value: '无可用额度' });
     if (rows.length) sections.push({ kind: 'quota', title: 'Credits', rows });
   }
   return sections;
@@ -167,15 +200,23 @@ export function flattenedSubscriptionDetails(
         seen.add(identity);
         if (!summary) return true;
         if (['5h', '7d'].includes(section.cycle ?? '') && (row.tag || row.label === '剩余额度')) return false;
-        if (row.label === '剩余额度' && row.value.endsWith('%') && !summary.hideProgress && !summary.valueText) return false;
-        if (row.label === '额度状态' && (row.value === summary.valueText || (row.value === '已用尽' && summary.remainingPercent === 0))) return false;
+        if (row.label === '剩余额度' && row.value.endsWith('%') && !summary.hideProgress && !summary.valueText)
+          return false;
+        if (
+          row.label === '额度状态' &&
+          (row.value === summary.valueText || (row.value === '已用尽' && summary.remainingPercent === 0))
+        )
+          return false;
         if (row.label === '总余额' && summary.hideProgress && summary.valueText === row.value) return false;
         return true;
       })
       .map((row) => ({
         ...row,
-        label: row.tag ? section.title : sections.length === 1 && !['5h', '7d', 'MCP'].includes(section.title)
-          ? row.label : `${prefix}${/^[\u4e00-\u9fff]+$/.test(prefix) ? '' : ' '}${row.label}`,
+        label: row.tag
+          ? section.title
+          : sections.length === 1 && !['5h', '7d', 'MCP'].includes(section.title)
+            ? row.label
+            : `${prefix}${/^[\u4e00-\u9fff]+$/.test(prefix) ? '' : ' '}${row.label}`,
       }));
   });
 }

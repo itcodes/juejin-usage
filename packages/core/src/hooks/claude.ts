@@ -385,9 +385,7 @@ export async function isClaudeHookConfigured(notifyPath: string): Promise<boolea
   return CLAUDE_HOOK_EVENTS.every((event) => hasHook(hooks[event] ?? [], hookCommand));
 }
 
-export async function setupClaudeHook(
-  dataDir: string,
-): Promise<{ notifyPath: string; hookOk: boolean }> {
+export async function setupClaudeHook(dataDir: string): Promise<{ notifyPath: string; hookOk: boolean }> {
   const notifyPath = await writeNotifyScript(dataDir);
   let hookOk = false;
   try {

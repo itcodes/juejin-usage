@@ -22,11 +22,7 @@ import { stat } from 'node:fs/promises';
 
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, type BucketAccumulator } from './shared.js';
 
 export const GROK_COLLECTOR = 'grok-build';
 
@@ -208,10 +204,7 @@ function grokModelFromSignals(signals: Record<string, unknown>): string {
   );
 }
 
-function grokLastActiveFromSignals(
-  signals: Record<string, unknown>,
-  summary: Record<string, unknown> | null,
-): string {
+function grokLastActiveFromSignals(signals: Record<string, unknown>, summary: Record<string, unknown> | null): string {
   return (
     normalizeModel(signals.lastActiveAt) ||
     normalizeModel(signals.updatedAt) ||
@@ -224,10 +217,7 @@ function grokLastActiveFromSignals(
 
 function grokMessageCountFromSignals(signals: Record<string, unknown>): number {
   return toNonNeg(
-    signals.assistantMessageCount ??
-      signals.turnCount ??
-      signals.num_chat_messages ??
-      signals.messageCount,
+    signals.assistantMessageCount ?? signals.turnCount ?? signals.num_chat_messages ?? signals.messageCount,
   );
 }
 
@@ -238,10 +228,7 @@ function grokEffectiveTotalFromSignals(signals: Record<string, unknown>): number
   if (signals.contextTokensUsed == null) {
     return beforeCompaction + totalTokens;
   }
-  return Math.max(
-    totalTokens,
-    beforeCompaction + toNonNeg(signals.contextTokensUsed),
-  );
+  return Math.max(totalTokens, beforeCompaction + toNonNeg(signals.contextTokensUsed));
 }
 
 function grokTimestampToIso(value: unknown): string | null {
@@ -355,16 +342,11 @@ async function readGrokUpdateTokenEvents(
       } catch {
         continue;
       }
-      const params = record.params && typeof record.params === 'object'
-        ? (record.params as Record<string, unknown>)
-        : null;
+      const params =
+        record.params && typeof record.params === 'object' ? (record.params as Record<string, unknown>) : null;
       const meta =
-        (params?._meta && typeof params._meta === 'object'
-          ? (params._meta as Record<string, unknown>)
-          : null) ??
-        (record._meta && typeof record._meta === 'object'
-          ? (record._meta as Record<string, unknown>)
-          : null);
+        (params?._meta && typeof params._meta === 'object' ? (params._meta as Record<string, unknown>) : null) ??
+        (record._meta && typeof record._meta === 'object' ? (record._meta as Record<string, unknown>) : null);
       if (!meta) continue;
       const totalTokens = toNonNeg(meta.totalTokens);
       if (totalTokens <= 0) continue;
@@ -376,7 +358,10 @@ async function readGrokUpdateTokenEvents(
       });
     }
   } catch {
-    return { events, offsetEntry: prevOffsetEntry ? { size: prevOffsetEntry.size ?? 0, mtimeMs: st.mtimeMs, ino: st.ino } : null };
+    return {
+      events,
+      offsetEntry: prevOffsetEntry ? { size: prevOffsetEntry.size ?? 0, mtimeMs: st.mtimeMs, ino: st.ino } : null,
+    };
   }
 
   const trailingPartialBytes = endsWithNewline ? 0 : Buffer.byteLength(lastLine, 'utf8');
@@ -393,9 +378,7 @@ function estimateGrokTokenDelta(
   const inputTokens = Math.round(total * GROK_ESTIMATED_INPUT_RATIO);
   const outputTokens = Math.max(0, total - inputTokens);
   const rawConversations = toNonNeg(conversationCount);
-  const conversations = options.allowZeroConversationCount
-    ? rawConversations
-    : Math.max(1, rawConversations);
+  const conversations = options.allowZeroConversationCount ? rawConversations : Math.max(1, rawConversations);
 
   return {
     input_tokens: inputTokens,
@@ -462,8 +445,7 @@ export async function parseGrokBuildIncremental(
     const pendingTokenDeltas: Array<{ deltaTokens: number; hourStartStr: string }> = [];
 
     const recordTokenDelta = (deltaTokens: number, timestamp: string, deltaSource: string): boolean => {
-      const hourStartStr =
-        toUtcHalfHourStart(timestamp) || toUtcHalfHourStart(new Date().toISOString());
+      const hourStartStr = toUtcHalfHourStart(timestamp) || toUtcHalfHourStart(new Date().toISOString());
       if (!hourStartStr) return false;
       pendingTokenDeltas.push({ deltaTokens, hourStartStr });
       tokenDeltaForSession += deltaTokens;
@@ -511,23 +493,14 @@ export async function parseGrokBuildIncremental(
         const delta = estimateGrokTokenDelta(pending.deltaTokens, 0, {
           allowZeroConversationCount: true,
         });
-        accumulateBucket(
-          bucketState,
-          'grok',
-          model,
-          project,
-          pending.hourStartStr,
-          delta,
-          GROK_COLLECTOR,
-        );
+        accumulateBucket(bucketState, 'grok', model, project, pending.hourStartStr, delta, GROK_COLLECTOR);
         eventsParsed += 1;
       }
     }
 
     if (!legacyBaselineOnly && tokenDeltaForSession > 0 && finalTouchedHourStart) {
       if (new Date(finalTouchedHourStart).getTime() >= sinceMs) {
-        const deltaMessageCount =
-          messageCount > previousMessageCount ? messageCount - previousMessageCount : 1;
+        const deltaMessageCount = messageCount > previousMessageCount ? messageCount - previousMessageCount : 1;
         accumulateBucket(
           bucketState,
           'grok',

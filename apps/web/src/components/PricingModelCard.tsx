@@ -38,11 +38,7 @@ function CopyModelIdButton({ modelId }: { modelId: string }) {
           : 'text-muted/65 hover:bg-surface-secondary hover:text-foreground',
       )}
     >
-      {copied ? (
-        <IconCheck size={13} aria-hidden="true" />
-      ) : (
-        <IconCopy size={13} aria-hidden="true" />
-      )}
+      {copied ? <IconCheck size={13} aria-hidden="true" /> : <IconCopy size={13} aria-hidden="true" />}
     </button>
   );
 }
@@ -51,21 +47,10 @@ function hasPositivePrice(value: number): boolean {
   return Number.isFinite(value) && value > 0;
 }
 
-function PriceValue({
-  value,
-  primary = false,
-}: {
-  value: number;
-  primary?: boolean;
-}) {
+function PriceValue({ value, primary = false }: { value: number; primary?: boolean }) {
   return (
     <span className="inline-flex items-baseline whitespace-nowrap text-sm tabular-nums">
-      <span
-        className={cn(
-          'text-emerald-600 dark:text-emerald-400',
-          primary ? 'font-semibold' : 'font-medium',
-        )}
-      >
+      <span className={cn('text-emerald-600 dark:text-emerald-400', primary ? 'font-semibold' : 'font-medium')}>
         {formatPricingUsd(value)}
       </span>
       <span className="ml-0.5 font-normal text-muted">/1M</span>
@@ -84,18 +69,10 @@ export const PricingModelCard = memo(function PricingModelCard({
   const modelName = getPricingModelName(row.model);
   const isFree = isFreePricingRow(row);
   const priceItems = [
-    ...(hasPositivePrice(row.input) || isFree
-      ? [{ label: '输入', value: row.input, primary: true }]
-      : []),
-    ...(hasPositivePrice(row.output) || isFree
-      ? [{ label: '输出', value: row.output, primary: true }]
-      : []),
-    ...(hasPositivePrice(row.cacheRead)
-      ? [{ label: '缓存读', value: row.cacheRead, primary: false }]
-      : []),
-    ...(hasPositivePrice(row.cacheWrite)
-      ? [{ label: '缓存写', value: row.cacheWrite, primary: false }]
-      : []),
+    ...(hasPositivePrice(row.input) || isFree ? [{ label: '输入', value: row.input, primary: true }] : []),
+    ...(hasPositivePrice(row.output) || isFree ? [{ label: '输出', value: row.output, primary: true }] : []),
+    ...(hasPositivePrice(row.cacheRead) ? [{ label: '缓存读', value: row.cacheRead, primary: false }] : []),
+    ...(hasPositivePrice(row.cacheWrite) ? [{ label: '缓存写', value: row.cacheWrite, primary: false }] : []),
   ];
 
   return (
@@ -109,10 +86,7 @@ export const PricingModelCard = memo(function PricingModelCard({
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <ModelProviderIcon fallbackText={modelName} provider={provider} size={32} />
           <div className="min-w-0 flex-1">
-            <h2
-              className="truncate text-base/6 font-semibold tracking-[-0.01em] text-foreground"
-              title={modelName}
-            >
+            <h2 className="truncate text-base/6 font-semibold tracking-[-0.01em] text-foreground" title={modelName}>
               {modelName}
             </h2>
             <div className="mt-0.5 flex min-w-0 items-center gap-1 text-[13px]/5 text-muted">

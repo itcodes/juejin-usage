@@ -143,18 +143,11 @@ export function createJsonlLineReader(
   start = 0,
   options?: { isCompleteRecord?: (line: string) => boolean },
 ): JsonlLineReader {
-  return new JsonlLineReaderImpl(
-    filePath,
-    start,
-    options?.isCompleteRecord ?? looksLikeJson,
-  );
+  return new JsonlLineReaderImpl(filePath, start, options?.isCompleteRecord ?? looksLikeJson);
 }
 
 /** Collect complete lines via `onLine`. Thin wrapper over {@link createJsonlLineReader}. */
-export async function readJsonlTail(
-  filePath: string,
-  options: ReadJsonlTailOptions,
-): Promise<JsonlTailResult> {
+export async function readJsonlTail(filePath: string, options: ReadJsonlTailOptions): Promise<JsonlTailResult> {
   const reader = createJsonlLineReader(filePath, options.start ?? 0, {
     isCompleteRecord: options.isCompleteRecord,
   });

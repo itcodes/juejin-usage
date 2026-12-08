@@ -7,8 +7,7 @@ export function readJuejinTheme(): Theme {
   try {
     const raw = window.localStorage.getItem(storageKey);
     const preference = raw && JSON.parse(raw);
-    if (preference?.isFollowSystem === false &&
-        (preference.theme === 'light' || preference.theme === 'dark')) {
+    if (preference?.isFollowSystem === false && (preference.theme === 'light' || preference.theme === 'dark')) {
       return preference.theme;
     }
   } catch {

@@ -16,12 +16,7 @@ import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { kimiDesktopCodeHome } from '../paths.js';
 import { resolveProjectName } from '../project-name.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  computeTotalTokens,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, computeTotalTokens, type BucketAccumulator } from './shared.js';
 
 export const KIMI_COLLECTOR_CODE = 'kimi-code';
 export const KIMI_COLLECTOR_LEGACY = 'kimi-legacy';
@@ -30,10 +25,7 @@ export const KIMI_COLLECTOR_DESKTOP = 'kimi-desktop';
 type KimiExtCursors = CursorsFile & {
   kimi?: {
     seenIds?: string[];
-    fileOffsets?: Record<
-      string,
-      { inode: number; size: number; mtimeMs: number; offset: number; model?: string }
-    >;
+    fileOffsets?: Record<string, { inode: number; size: number; mtimeMs: number; offset: number; model?: string }>;
   };
 };
 
@@ -117,9 +109,7 @@ function loadKimiCodeSessionIndex(home: string): Map<string, string> {
       const dir = entry.sessionDir;
       const project = entry.workDir ? projectNameFromPath(entry.workDir) : null;
       if (typeof dir === 'string' && dir && project) map.set(dir.replace(/\\/g, '/'), project);
-    } catch {
-      continue;
-    }
+    } catch {}
   }
   return map;
 }
@@ -164,7 +154,9 @@ function loadLegacyProjectMap(): Map<string, string> {
     if (!obj || typeof obj !== 'object') continue;
     for (const [hash, info] of Object.entries(obj as Record<string, unknown>)) {
       const path =
-        typeof info === 'string' ? info : (info as { path?: string; dir?: string })?.path ?? (info as { dir?: string })?.dir;
+        typeof info === 'string'
+          ? info
+          : ((info as { path?: string; dir?: string })?.path ?? (info as { dir?: string })?.dir);
       if (typeof path === 'string' && path) map.set(hash, projectNameFromPath(path));
     }
   }
@@ -266,15 +258,7 @@ function ingestDelta(
   hourStart: string,
   delta: Omit<TokenTotals, 'conversation_count'>,
 ): void {
-  accumulateBucket(
-    bucketState,
-    'kimi',
-    model,
-    project,
-    hourStart,
-    { ...delta, conversation_count: 1 },
-    collector,
-  );
+  accumulateBucket(bucketState, 'kimi', model, project, hourStart, { ...delta, conversation_count: 1 }, collector);
 }
 
 async function parseKimiCodeWireFile(opts: {
@@ -320,9 +304,7 @@ async function parseKimiCodeWireFile(opts: {
     }
 
     const evt =
-      entry.type === 'context.append_loop_event' &&
-      entry.event &&
-      typeof entry.event === 'object'
+      entry.type === 'context.append_loop_event' && entry.event && typeof entry.event === 'object'
         ? (entry.event as Record<string, unknown>)
         : entry;
     if (!evt || evt.type !== 'step.end') continue;

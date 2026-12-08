@@ -1,10 +1,6 @@
 import { canonicalSubscriptionPlanLabel } from './subscription-plan.js';
 
-export type CursorSubscriptionStatus =
-  | 'ready'
-  | 'not-installed'
-  | 'not-signed-in'
-  | 'temporarily-unavailable';
+export type CursorSubscriptionStatus = 'ready' | 'not-installed' | 'not-signed-in' | 'temporarily-unavailable';
 
 export interface CursorRateLimitWindow {
   /** Trial expiry is distinct from a recurring quota reset. */
@@ -39,9 +35,7 @@ export function cursorSubscriptionHasAccount(snapshot: CursorSubscriptionSnapsho
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object'
-    ? value as Record<string, unknown>
-    : null;
+  return value && typeof value === 'object' ? (value as Record<string, unknown>) : null;
 }
 
 function finiteNumber(value: unknown): number | null {
@@ -81,10 +75,9 @@ function selectUsage(root: Record<string, unknown>): Record<string, unknown> | n
 }
 
 /** Normalize Cursor's current dashboard response plus its older combined-plan shape. */
-export function mapCursorUsageSummary(value: unknown): Pick<
-  CursorSubscriptionSnapshot,
-  'planLabel' | 'cursorModels' | 'otherModels' | 'plan'
-> {
+export function mapCursorUsageSummary(
+  value: unknown,
+): Pick<CursorSubscriptionSnapshot, 'planLabel' | 'cursorModels' | 'otherModels' | 'plan'> {
   const root = asRecord(value);
   if (!root) {
     return { planLabel: null, cursorModels: null, otherModels: null, plan: null };
@@ -101,17 +94,12 @@ export function mapCursorUsageSummary(value: unknown): Pick<
   if (cursorPercent === null && otherPercent === null) {
     const used = finiteNumber(plan?.used);
     const breakdown = asRecord(plan?.breakdown);
-    const limit = [
-      finiteNumber(plan?.limit),
-      finiteNumber(breakdown?.total),
-      finiteNumber(plan?.total),
-    ].find((candidate): candidate is number => candidate !== null && candidate > 0);
-    const totalPercent = boundedPercent(plan?.totalPercentUsed);
-    const usedPercent = totalPercent ?? (
-      used !== null && limit !== undefined
-        ? Math.min(100, Math.max(0, used / limit * 100))
-        : null
+    const limit = [finiteNumber(plan?.limit), finiteNumber(breakdown?.total), finiteNumber(plan?.total)].find(
+      (candidate): candidate is number => candidate !== null && candidate > 0,
     );
+    const totalPercent = boundedPercent(plan?.totalPercentUsed);
+    const usedPercent =
+      totalPercent ?? (used !== null && limit !== undefined ? Math.min(100, Math.max(0, (used / limit) * 100)) : null);
     if (usedPercent !== null) combinedPlan = { usedPercent, resetsAt, ...startsAt };
   }
 
@@ -134,8 +122,8 @@ export function mapCursorGrokBotUsage(value: unknown, now = Date.now()): CursorR
   if (!root) return null;
   const usedPercent = boundedPercent(root.usagePercent);
   if (usedPercent === null) return null;
-  const included = typeof root.includedLimitZero === 'boolean'
-    ? !root.includedLimitZero : root.hasNonZeroIncludedLimit === true;
+  const included =
+    typeof root.includedLimitZero === 'boolean' ? !root.includedLimitZero : root.hasNonZeroIncludedLimit === true;
   const expiresAt = parseTimestamp(root.sandTrialExpiresAt);
   const trial = !included && expiresAt !== null && expiresAt * 1000 > now;
   if (!included && !trial) return null;
@@ -156,7 +144,10 @@ export function isCursorWeeklyIncludedUsage(value: unknown): boolean {
   const period = planInfo.includedUsagePeriod ?? planInfo.included_usage_period;
   if (period === 2 || period === 'INCLUDED_USAGE_PERIOD_WEEKLY') return true;
   if (typeof period !== 'string') return false;
-  const normalized = period.trim().toLowerCase().replace(/[\s_-]+/g, '');
+  const normalized = period
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]+/g, '');
   return normalized === 'weekly' || normalized === 'includedusageperiodweekly';
 }
 
@@ -167,9 +158,7 @@ export function mapCursorPeriodUsage(value: unknown): CursorRateLimitWindow | nu
   const planUsage = asRecord(root.planUsage) ?? root;
   const usedPercent = boundedPercent(planUsage.totalPercentUsed);
   if (usedPercent === null) return null;
-  const resetsAt = parseTimestamp(
-    root.billingCycleEnd ?? planUsage.billingCycleEnd ?? planUsage.includedUsageResetsAt,
-  );
+  const resetsAt = parseTimestamp(root.billingCycleEnd ?? planUsage.billingCycleEnd ?? planUsage.includedUsageResetsAt);
   const start = parseTimestamp(root.billingCycleStart ?? planUsage.billingCycleStart);
   return {
     usedPercent,

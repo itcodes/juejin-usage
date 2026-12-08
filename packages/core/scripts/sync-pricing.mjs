@@ -23,10 +23,24 @@ const MODELS_DEV_URL = 'https://models.dev/api.json';
 // Official-channel providers kept in the bundle. Everything else in models.dev
 // (third-party / community / AWS / regional relays) is excluded.
 const SCOPED_PROVIDERS = new Set([
-  'anthropic', 'openai', 'google',
-  'xai', 'deepseek', 'alibaba', 'alibaba-cn', 'moonshotai', 'moonshotai-cn',
-  'minimax', 'minimax-cn', 'xiaomi', 'mistral', 'zai', 'zhipuai', 'volcengine',
-  'stepfun', 'meta',
+  'anthropic',
+  'openai',
+  'google',
+  'xai',
+  'deepseek',
+  'alibaba',
+  'alibaba-cn',
+  'moonshotai',
+  'moonshotai-cn',
+  'minimax',
+  'minimax-cn',
+  'xiaomi',
+  'mistral',
+  'zai',
+  'zhipuai',
+  'volcengine',
+  'stepfun',
+  'meta',
 ]);
 
 // Manual overrides for models.dev prices that are known to be wrong / stale.
@@ -38,38 +52,83 @@ const OVERRIDES = {};
 // (e.g. `alibaba-cn/glm-5`, `volcengine/deepseek-*`) are excluded.
 const OFFICIAL_PROVIDERS = {
   claude: ['anthropic'],
-  gpt: ['openai'], o1: ['openai'], o3: ['openai'], o4: ['openai'], codex: ['openai'],
-  gemini: ['google'], deepResearch: ['google'],
+  gpt: ['openai'],
+  o1: ['openai'],
+  o3: ['openai'],
+  o4: ['openai'],
+  codex: ['openai'],
+  gemini: ['google'],
+  deepResearch: ['google'],
   grok: ['xai'],
   deepseek: ['deepseek'],
-  qwen: ['alibaba', 'alibaba-cn'], qvq: ['alibaba', 'alibaba-cn'], qwq: ['alibaba', 'alibaba-cn'],
+  qwen: ['alibaba', 'alibaba-cn'],
+  qvq: ['alibaba', 'alibaba-cn'],
+  qwq: ['alibaba', 'alibaba-cn'],
   tongyi: ['alibaba', 'alibaba-cn'],
-  kimi: ['moonshotai', 'moonshotai-cn'], moonshot: ['moonshotai', 'moonshotai-cn'], k2p6: ['moonshotai', 'moonshotai-cn'],
+  kimi: ['moonshotai', 'moonshotai-cn'],
+  moonshot: ['moonshotai', 'moonshotai-cn'],
+  k2p6: ['moonshotai', 'moonshotai-cn'],
   minimax: ['minimax', 'minimax-cn'],
   mimo: ['xiaomi'],
-  mistral: ['mistral'], codestral: ['mistral'], devstral: ['mistral'], ministral: ['mistral'],
-  magistral: ['mistral'], openMistral: ['mistral'], openMixtral: ['mistral'],
-  pixtral: ['mistral'], voxtral: ['mistral'],
+  mistral: ['mistral'],
+  codestral: ['mistral'],
+  devstral: ['mistral'],
+  ministral: ['mistral'],
+  magistral: ['mistral'],
+  openMistral: ['mistral'],
+  openMixtral: ['mistral'],
+  pixtral: ['mistral'],
+  voxtral: ['mistral'],
   glm: ['zai', 'zhipuai'],
   doubao: ['volcengine'],
   step: ['stepfun'],
-  muse: ['meta'], llama: ['meta'],
-  hy3: ['tencent'], ling: ['inclusionai'], ring: ['inclusionai'],
-  agnes: ['sapiens'], longcat: ['meituan'],
+  muse: ['meta'],
+  llama: ['meta'],
+  hy3: ['tencent'],
+  ling: ['inclusionai'],
+  ring: ['inclusionai'],
+  agnes: ['sapiens'],
+  longcat: ['meituan'],
 };
 const FAMILY_PATTERNS = [
-  ['claude', /^claude-/], ['gpt', /^gpt-/], ['o1', /^o1(?:$|-)/], ['o3', /^o3(?:$|-)/], ['o4', /^o4-/],
-  ['codex', /^codex-/], ['gemini', /^gemini-/], ['deepResearch', /^deep-research/],
-  ['grok', /^grok-/], ['deepseek', /^deepseek-/],
-  ['qwen', /^qwen/], ['qvq', /^qvq-/], ['qwq', /^qwq-/], ['tongyi', /^tongyi-/],
-  ['kimi', /^kimi-/], ['moonshot', /^moonshot-/], ['k2p6', /^k2p6/],
-  ['minimax', /^minimax-/], ['mimo', /^mimo-/],
-  ['mistral', /^mistral-/], ['codestral', /^codestral-/], ['devstral', /^devstral-/],
-  ['ministral', /^ministral-/], ['magistral', /^magistral-/], ['openMistral', /^open-mistral-/],
-  ['openMixtral', /^open-mixtral-/], ['pixtral', /^pixtral-/], ['voxtral', /^voxtral-/],
-  ['glm', /^(?:zai-glm|glm)-/], ['doubao', /^doubao-/], ['step', /^step-/],
-  ['muse', /^muse-/], ['llama', /^llama-/],
-  ['hy3', /^hy3(?:$|-)/], ['ling', /^ling-/], ['ring', /^ring-/], ['agnes', /^agnes-/], ['longcat', /^longcat-/],
+  ['claude', /^claude-/],
+  ['gpt', /^gpt-/],
+  ['o1', /^o1(?:$|-)/],
+  ['o3', /^o3(?:$|-)/],
+  ['o4', /^o4-/],
+  ['codex', /^codex-/],
+  ['gemini', /^gemini-/],
+  ['deepResearch', /^deep-research/],
+  ['grok', /^grok-/],
+  ['deepseek', /^deepseek-/],
+  ['qwen', /^qwen/],
+  ['qvq', /^qvq-/],
+  ['qwq', /^qwq-/],
+  ['tongyi', /^tongyi-/],
+  ['kimi', /^kimi-/],
+  ['moonshot', /^moonshot-/],
+  ['k2p6', /^k2p6/],
+  ['minimax', /^minimax-/],
+  ['mimo', /^mimo-/],
+  ['mistral', /^mistral-/],
+  ['codestral', /^codestral-/],
+  ['devstral', /^devstral-/],
+  ['ministral', /^ministral-/],
+  ['magistral', /^magistral-/],
+  ['openMistral', /^open-mistral-/],
+  ['openMixtral', /^open-mixtral-/],
+  ['pixtral', /^pixtral-/],
+  ['voxtral', /^voxtral-/],
+  ['glm', /^(?:zai-glm|glm)-/],
+  ['doubao', /^doubao-/],
+  ['step', /^step-/],
+  ['muse', /^muse-/],
+  ['llama', /^llama-/],
+  ['hy3', /^hy3(?:$|-)/],
+  ['ling', /^ling-/],
+  ['ring', /^ring-/],
+  ['agnes', /^agnes-/],
+  ['longcat', /^longcat-/],
 ];
 
 function isOfficialKey(key) {
@@ -88,8 +147,10 @@ function isOfficialKey(key) {
 
 // Match the bundle's scoping note: exclude audio / video / image / embedding /
 // tts / stt / realtime / transcription / moderation models.
-const EXCLUDE_FAMILY = /embedding|rerank|moderation|tts|stt|audio|speech|video|realtime|live|transcription|midi|voxtral/i;
-const EXCLUDE_ID = /embedding|rerank|moderation|tts|stt|lyria|-image\b|image-|-live\b|live-|realtime|transcription|speech|robotics|midi/i;
+const EXCLUDE_FAMILY =
+  /embedding|rerank|moderation|tts|stt|audio|speech|video|realtime|live|transcription|midi|voxtral/i;
+const EXCLUDE_ID =
+  /embedding|rerank|moderation|tts|stt|lyria|-image\b|image-|-live\b|live-|realtime|transcription|speech|robotics|midi/i;
 
 function isTextModel(model) {
   const family = model?.family ?? '';
@@ -175,7 +236,8 @@ async function main() {
     _meta: {
       ...(current._meta ?? {}),
       generated_at: `${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`,
-      note: `${current._meta?.note ?? ''} Incremental models.dev sync on ${new Date().toISOString().slice(0, 10)}: ` +
+      note:
+        `${current._meta?.note ?? ''} Incremental models.dev sync on ${new Date().toISOString().slice(0, 10)}: ` +
         `kept=${Object.keys(exact).length} (added=${added}, changed=${changes.length}, removed=${removed.length}). ` +
         `Official-only: cross-vendor hosting and cloud-partnership channels dropped.`,
     },

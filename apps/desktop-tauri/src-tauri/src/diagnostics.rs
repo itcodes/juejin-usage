@@ -100,7 +100,11 @@ pub fn navigation(app: &tauri::AppHandle, window: &str, url: &url::Url) -> bool 
 }
 
 fn allowed_navigation(url: &url::Url, windows: bool, dev: bool) -> bool {
-    if dev && url.scheme() == "http" && url.host_str() == Some("127.0.0.1") && url.port() == Some(5195) {
+    if dev
+        && url.scheme() == "http"
+        && url.host_str() == Some("127.0.0.1")
+        && url.port() == Some(5195)
+    {
         return true;
     }
     if windows {
@@ -156,15 +160,18 @@ mod tests {
         }
         assert!(super::allowed_navigation(
             &url::Url::parse("tauri://localhost/index.html").unwrap(),
-            false, false
+            false,
+            false
         ));
         assert!(!super::allowed_navigation(
             &url::Url::parse("http://tauri.localhost").unwrap(),
-            false, false
+            false,
+            false
         ));
         assert!(super::allowed_navigation(
             &url::Url::parse("http://tauri.localhost/index.html").unwrap(),
-            true, false
+            true,
+            false
         ));
         let vite = url::Url::parse("http://127.0.0.1:5195/dashboard").unwrap();
         assert!(super::allowed_navigation(&vite, false, true));

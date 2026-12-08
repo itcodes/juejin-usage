@@ -6,11 +6,7 @@ import { tmpdir, homedir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import test from 'node:test';
 
-import {
-  claudeCliProjectsDirs,
-  claudeDesktopProjectsDirs,
-  claudeProjectsDirs,
-} from '../src/paths.js';
+import { claudeCliProjectsDirs, claudeDesktopProjectsDirs, claudeProjectsDirs } from '../src/paths.js';
 import { listClaudeProjectFiles, parseClaudeIncremental } from '../src/parsers/claude.js';
 import { resetProjectNameCache } from '../src/project-name.js';
 import { appSupportDir, pinHomeEnv } from './platform-fixtures.js';
@@ -69,10 +65,7 @@ test('claudeDesktopProjectsDirs finds local-agent .claude/projects', async () =>
 
   try {
     const desktopDirs = claudeDesktopProjectsDirs();
-    assert.ok(
-      desktopDirs.includes(projectsDir),
-      `expected ${projectsDir} in ${JSON.stringify(desktopDirs)}`,
-    );
+    assert.ok(desktopDirs.includes(projectsDir), `expected ${projectsDir} in ${JSON.stringify(desktopDirs)}`);
 
     const all = claudeProjectsDirs();
     assert.ok(all.includes(projectsDir));
@@ -124,79 +117,66 @@ test('parseClaudeIncremental reads Desktop local-agent JSONL', async () => {
   }
 });
 
-test(
-  'parseClaudeIncremental uses git toplevel from session cwd for nested path',
-  { skip: !hasGit() },
-  async () => {
-    resetProjectNameCache();
-    const tempRoot = await mkdtemp(join(tmpdir(), 'ai-usage-claude-cwd-'));
-    const repo = join(tempRoot, 'ai-usage');
-    const nested = join(repo, 'apps', 'desktop');
-    mkdirSync(nested, { recursive: true });
-    execFileSync('git', ['-c', 'init.defaultBranch=main', 'init', '--template='], {
-      cwd: repo,
-      encoding: 'utf-8',
-      timeout: 5_000,
-      windowsHide: true,
-      env: {
-        ...process.env,
-        GIT_CONFIG_NOSYSTEM: '1',
-        GIT_CONFIG_GLOBAL: '/dev/null',
+test('parseClaudeIncremental uses git toplevel from session cwd for nested path', { skip: !hasGit() }, async () => {
+  resetProjectNameCache();
+  const tempRoot = await mkdtemp(join(tmpdir(), 'ai-usage-claude-cwd-'));
+  const repo = join(tempRoot, 'ai-usage');
+  const nested = join(repo, 'apps', 'desktop');
+  mkdirSync(nested, { recursive: true });
+  execFileSync('git', ['-c', 'init.defaultBranch=main', 'init', '--template='], {
+    cwd: repo,
+    encoding: 'utf-8',
+    timeout: 5_000,
+    windowsHide: true,
+    env: {
+      ...process.env,
+      GIT_CONFIG_NOSYSTEM: '1',
+      GIT_CONFIG_GLOBAL: '/dev/null',
+    },
+  });
+
+  const tempHome = await mkdtemp(join(tmpdir(), 'ai-usage-claude-home-'));
+  const projectFolder = join(tempHome, '.claude', 'projects', '-Users-dev-ai-usage-apps-desktop');
+  await mkdir(projectFolder, { recursive: true });
+
+  const cwdLine = JSON.stringify({
+    type: 'user',
+    cwd: nested,
+    timestamp: '2026-05-02T09:24:30.000Z',
+  });
+  const assistantLine = JSON.stringify({
+    type: 'assistant',
+    timestamp: '2026-05-02T09:24:36.557Z',
+    requestId: 'req_cwd_1',
+    message: {
+      id: 'msg_cwd_1',
+      model: 'claude-sonnet-4-6',
+      usage: {
+        input_tokens: 10,
+        output_tokens: 5,
+        cache_creation_input_tokens: 0,
+        cache_read_input_tokens: 0,
       },
-    });
+    },
+  });
+  await writeFile(join(projectFolder, 'session.jsonl'), `${cwdLine}\n${assistantLine}\n`, 'utf8');
 
-    const tempHome = await mkdtemp(join(tmpdir(), 'ai-usage-claude-home-'));
-    const projectFolder = join(
-      tempHome,
-      '.claude',
-      'projects',
-      '-Users-dev-ai-usage-apps-desktop',
-    );
-    await mkdir(projectFolder, { recursive: true });
+  const restoreEnv = pinHomeEnv(tempHome);
+  const prevClaudeConfig = process.env.CLAUDE_CONFIG_DIR;
+  delete process.env.CLAUDE_CONFIG_DIR;
 
-    const cwdLine = JSON.stringify({
-      type: 'user',
-      cwd: nested,
-      timestamp: '2026-05-02T09:24:30.000Z',
-    });
-    const assistantLine = JSON.stringify({
-      type: 'assistant',
-      timestamp: '2026-05-02T09:24:36.557Z',
-      requestId: 'req_cwd_1',
-      message: {
-        id: 'msg_cwd_1',
-        model: 'claude-sonnet-4-6',
-        usage: {
-          input_tokens: 10,
-          output_tokens: 5,
-          cache_creation_input_tokens: 0,
-          cache_read_input_tokens: 0,
-        },
-      },
-    });
-    await writeFile(
-      join(projectFolder, 'session.jsonl'),
-      `${cwdLine}\n${assistantLine}\n`,
-      'utf8',
-    );
-
-    const restoreEnv = pinHomeEnv(tempHome);
-    const prevClaudeConfig = process.env.CLAUDE_CONFIG_DIR;
-    delete process.env.CLAUDE_CONFIG_DIR;
-
-    try {
-      const { result } = await parseClaudeIncremental({}, '2026-01-01T00:00:00.000Z');
-      assert.equal(result.eventsParsed, 1);
-      assert.equal(result.buckets[0]?.project, 'ai-usage');
-    } finally {
-      restoreEnv();
-      if (prevClaudeConfig === undefined) delete process.env.CLAUDE_CONFIG_DIR;
-      else process.env.CLAUDE_CONFIG_DIR = prevClaudeConfig;
-      rmSync(tempRoot, { recursive: true, force: true });
-      rmSync(tempHome, { recursive: true, force: true });
-    }
-  },
-);
+  try {
+    const { result } = await parseClaudeIncremental({}, '2026-01-01T00:00:00.000Z');
+    assert.equal(result.eventsParsed, 1);
+    assert.equal(result.buckets[0]?.project, 'ai-usage');
+  } finally {
+    restoreEnv();
+    if (prevClaudeConfig === undefined) delete process.env.CLAUDE_CONFIG_DIR;
+    else process.env.CLAUDE_CONFIG_DIR = prevClaudeConfig;
+    rmSync(tempRoot, { recursive: true, force: true });
+    rmSync(tempHome, { recursive: true, force: true });
+  }
+});
 
 test('parseClaudeIncremental reuses cached project for grown files without re-peeking cwd', async () => {
   resetProjectNameCache();
@@ -238,9 +218,7 @@ test('parseClaudeIncremental reuses cached project for grown files without re-pe
     const first = await parseClaudeIncremental(cursors, '2026-01-01T00:00:00.000Z');
     assert.equal(first.result.buckets[0]?.project, 'first-app');
     assert.equal(
-      (cursors as { claude?: { files: Record<string, { project?: string }> } }).claude?.files[
-        filePath
-      ]?.project,
+      (cursors as { claude?: { files: Record<string, { project?: string }> } }).claude?.files[filePath]?.project,
       'first-app',
     );
 
@@ -264,12 +242,7 @@ test('parseClaudeIncremental reuses cached project for grown files without re-pe
 
 test('parseClaudeIncremental falls back to encoded path when no cwd', async () => {
   const tempHome = await mkdtemp(join(tmpdir(), 'ai-usage-claude-nocwd-'));
-  const projectFolder = join(
-    tempHome,
-    '.claude',
-    'projects',
-    '-Users-dev-my-cool-app',
-  );
+  const projectFolder = join(tempHome, '.claude', 'projects', '-Users-dev-my-cool-app');
   await mkdir(projectFolder, { recursive: true });
   await writeFile(join(projectFolder, 'session.jsonl'), `${ASSISTANT_LINE}\n`, 'utf8');
 
@@ -461,10 +434,7 @@ test('claudeDesktopProjectsDirs finds claude-code-sessions projects', async () =
     await writeFile(join(projectFolder, 'session.jsonl'), `${ASSISTANT_LINE}\n`, 'utf8');
 
     const desktopDirs = claudeDesktopProjectsDirs();
-    assert.ok(
-      desktopDirs.includes(projectsDir),
-      `expected ${projectsDir} in ${JSON.stringify(desktopDirs)}`,
-    );
+    assert.ok(desktopDirs.includes(projectsDir), `expected ${projectsDir} in ${JSON.stringify(desktopDirs)}`);
 
     const { result } = await parseClaudeIncremental({}, '2026-01-01T00:00:00.000Z');
     assert.equal(result.eventsParsed, 1);

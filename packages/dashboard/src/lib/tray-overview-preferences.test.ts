@@ -47,29 +47,47 @@ test('individual choices and all-hidden choices survive reload; defaults restore
 });
 
 test('version 1 saves accept boolean choices and default new or invalid keys to visible', () => {
-  const visibility = readTrayOverviewVisibility(memoryStorage(JSON.stringify({
-    version: 1,
-    visibility: { cost: false, subscriptions: false, totalTokens: 'false', tools: 0, unknown: false },
-  })));
+  const visibility = readTrayOverviewVisibility(
+    memoryStorage(
+      JSON.stringify({
+        version: 1,
+        visibility: { cost: false, subscriptions: false, totalTokens: 'false', tools: 0, unknown: false },
+      }),
+    ),
+  );
   assert.deepEqual(visibility, {
-    ...defaultTrayOverviewVisibility(), cost: false, subscriptions: false,
+    ...defaultTrayOverviewVisibility(),
+    cost: false,
+    subscriptions: false,
   });
   assert.equal('unknown' in visibility, false);
 });
 
 test('malformed, unversioned and unsupported versions safely use defaults', () => {
-  for (const saved of ['{', 'null', '[]', '42', '{}',
-    '{"version":1,"visibility":null}', '{"version":1,"visibility":[]}',
-    '{"visibility":{"cost":false}}', '{"version":2,"visibility":{"cost":false}}',
-    '{"version":"1","visibility":{"cost":false}}']) {
+  for (const saved of [
+    '{',
+    'null',
+    '[]',
+    '42',
+    '{}',
+    '{"version":1,"visibility":null}',
+    '{"version":1,"visibility":[]}',
+    '{"visibility":{"cost":false}}',
+    '{"version":2,"visibility":{"cost":false}}',
+    '{"version":"1","visibility":{"cost":false}}',
+  ]) {
     assert.deepEqual(readTrayOverviewVisibility(memoryStorage(saved)), defaultTrayOverviewVisibility(), saved);
   }
 });
 
 test('unavailable storage is nonfatal and failed writes are reported', () => {
   const inaccessible: TrayOverviewStorage = {
-    getItem() { throw new Error('SecurityError'); },
-    setItem() { throw new Error('QuotaExceededError'); },
+    getItem() {
+      throw new Error('SecurityError');
+    },
+    setItem() {
+      throw new Error('QuotaExceededError');
+    },
   };
   assert.deepEqual(readTrayOverviewVisibility(inaccessible), defaultTrayOverviewVisibility());
   assert.equal(writeTrayOverviewVisibility(defaultTrayOverviewVisibility(), inaccessible), false);
@@ -82,7 +100,11 @@ test('a denied localStorage getter is handled before reading or writing', () => 
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'window');
   Object.defineProperty(globalThis, 'window', {
     configurable: true,
-    value: { get localStorage() { throw new Error('SecurityError'); } },
+    value: {
+      get localStorage() {
+        throw new Error('SecurityError');
+      },
+    },
   });
   try {
     assert.deepEqual(readTrayOverviewVisibility(), defaultTrayOverviewVisibility());

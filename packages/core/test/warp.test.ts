@@ -6,12 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 
 import { bucketToIngestEvent } from '../src/upload/events.js';
-import {
-  parseWarpIncremental,
-  parseWarpTimestamp,
-  warpDbPaths,
-  warpModelTokens,
-} from '../src/parsers/warp.js';
+import { parseWarpIncremental, parseWarpTimestamp, warpDbPaths, warpModelTokens } from '../src/parsers/warp.js';
 import { isSyncSourcePresent } from '../src/sync/source-presence.js';
 
 const SINCE = '2020-01-01T00:00:00.000Z';
@@ -31,10 +26,10 @@ test('parseWarpTimestamp treats naive datetimes as UTC', () => {
 });
 
 test('warpModelTokens sums warp and byok tokens', () => {
-  assert.deepEqual(
-    warpModelTokens({ model_id: 'gpt-5', warp_tokens: 10, byok_tokens: 5 }),
-    { model: 'gpt-5', tokens: 15 },
-  );
+  assert.deepEqual(warpModelTokens({ model_id: 'gpt-5', warp_tokens: 10, byok_tokens: 5 }), {
+    model: 'gpt-5',
+    tokens: 15,
+  });
   assert.equal(warpModelTokens({ model_id: 'gpt-5', warp_tokens: 0, byok_tokens: 0 }), null);
 });
 

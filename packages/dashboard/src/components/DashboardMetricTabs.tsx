@@ -1,8 +1,5 @@
 import { Tabs } from '@heroui/react';
-import type {
-  DashboardChartMetric,
-  DashboardDistributionMetric,
-} from '@/lib/dashboard-mock-data';
+import type { DashboardChartMetric, DashboardDistributionMetric } from '@/lib/dashboard-mock-data';
 
 type MetricKey = DashboardChartMetric | DashboardDistributionMetric;
 

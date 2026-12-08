@@ -35,11 +35,7 @@ export function loadTraeSqlcipherKeyFile(path: string): Buffer | null {
   }
 }
 
-export function saveTraeSqlcipherKeyFile(
-  path: string,
-  encKeyHex: string,
-  meta?: Partial<TraeSqlcipherKeyFile>,
-): void {
+export function saveTraeSqlcipherKeyFile(path: string, encKeyHex: string, meta?: Partial<TraeSqlcipherKeyFile>): void {
   mkdirSync(dirname(path), { recursive: true });
   const payload: TraeSqlcipherKeyFile = {
     enc_key: encKeyHex.replace(/^x'/i, '').replace(/'$/, '').toLowerCase(),
@@ -54,16 +50,10 @@ function decryptPage(key: Buffer, page: Buffer, pageNumber: number): Buffer {
   const decipher = createDecipheriv('aes-256-cbc', key, iv);
   decipher.setAutoPadding(false);
   if (pageNumber === 1) {
-    const plaintext = Buffer.concat([
-      decipher.update(page.subarray(SALT_SIZE, ivStart)),
-      decipher.final(),
-    ]);
+    const plaintext = Buffer.concat([decipher.update(page.subarray(SALT_SIZE, ivStart)), decipher.final()]);
     return Buffer.concat([SQLITE_HEADER, plaintext, Buffer.alloc(RESERVE_SIZE)]);
   }
-  const plaintext = Buffer.concat([
-    decipher.update(page.subarray(0, ivStart)),
-    decipher.final(),
-  ]);
+  const plaintext = Buffer.concat([decipher.update(page.subarray(0, ivStart)), decipher.final()]);
   return Buffer.concat([plaintext, Buffer.alloc(RESERVE_SIZE)]);
 }
 
@@ -88,11 +78,7 @@ export function verifyTraeSqlcipherKey(dbPath: string, key: Buffer): boolean {
  * Decrypt a Trae SQLCipher 4 DB (raw 256-bit key) to a plaintext SQLite file.
  * Large DBs (100MB+) may take a few seconds.
  */
-export async function decryptTraeDatabase(
-  sourcePath: string,
-  key: Buffer,
-  destinationPath: string,
-): Promise<void> {
+export async function decryptTraeDatabase(sourcePath: string, key: Buffer, destinationPath: string): Promise<void> {
   if (key.length !== 32) throw new Error('Trae SQLCipher key must be 32 bytes');
   mkdirSync(dirname(destinationPath), { recursive: true });
 
@@ -105,12 +91,7 @@ export async function decryptTraeDatabase(
     const out = createWriteStream(destinationPath, { flags: 'w' });
     const pageBuf = Buffer.alloc(PAGE_SIZE);
     for (let pageNumber = 1; pageNumber <= totalPages; pageNumber += 1) {
-      const { bytesRead } = await handle.read(
-        pageBuf,
-        0,
-        PAGE_SIZE,
-        (pageNumber - 1) * PAGE_SIZE,
-      );
+      const { bytesRead } = await handle.read(pageBuf, 0, PAGE_SIZE, (pageNumber - 1) * PAGE_SIZE);
       if (bytesRead !== PAGE_SIZE) {
         out.destroy();
         throw new Error(`short read at Trae page ${pageNumber}`);
@@ -130,10 +111,7 @@ export async function decryptTraeDatabase(
 }
 
 /** Decrypt to a temp file under os.tmpdir(); caller should unlink when done. */
-export async function decryptTraeDatabaseToTemp(
-  sourcePath: string,
-  key: Buffer,
-): Promise<string> {
+export async function decryptTraeDatabaseToTemp(sourcePath: string, key: Buffer): Promise<string> {
   const dest = join(tmpdir(), `tud-trae-${randomBytes(8).toString('hex')}.db`);
   try {
     await decryptTraeDatabase(sourcePath, key, dest);

@@ -354,34 +354,26 @@ export async function fetchSummary(): Promise<UsageSummary> {
 
 export async function fetchDaily(days = 90): Promise<DailyUsageResponse> {
   const { others } = apiPrefixes();
-  return request<DailyUsageResponse>(
-    appendDeviceIdsQuery(`${others}usage-daily?days=${days}`),
-    {
-      headers: authHeaders(),
-    },
-  );
+  return request<DailyUsageResponse>(appendDeviceIdsQuery(`${others}usage-daily?days=${days}`), {
+    headers: authHeaders(),
+  });
 }
 
 export async function fetchHourly(days = 1): Promise<HourlyUsageResponse> {
   const { others } = apiPrefixes();
-  return request<HourlyUsageResponse>(
-    appendDeviceIdsQuery(`${others}usage-hourly?days=${days}`),
-    {
-      headers: authHeaders(),
-    },
-  );
+  return request<HourlyUsageResponse>(appendDeviceIdsQuery(`${others}usage-hourly?days=${days}`), {
+    headers: authHeaders(),
+  });
 }
 
 export async function fetchModelBreakdown(days = 30): Promise<ModelBreakdownResponse> {
   const { others } = apiPrefixes();
-  return request<ModelBreakdownResponse>(
-    appendDeviceIdsQuery(`${others}usage-model-breakdown?days=${days}`),
-    { headers: authHeaders() },
-  );
+  return request<ModelBreakdownResponse>(appendDeviceIdsQuery(`${others}usage-model-breakdown?days=${days}`), {
+    headers: authHeaders(),
+  });
 }
 
-const PRICING_CATALOG_URL =
-  'https://api.juejin.cn/aiusage_api/functions/tud-pricing';
+const PRICING_CATALOG_URL = 'https://api.juejin.cn/aiusage_api/functions/tud-pricing';
 
 /**
  * Load the pricing data directly from the existing public pricing function.
@@ -433,10 +425,7 @@ function parsePricingData(raw: unknown): PricingData {
   return raw as PricingData;
 }
 
-function pricingDataToCatalog(
-  data: PricingData,
-  updatedAt: string | null,
-): PricingCatalogResponse {
+function pricingDataToCatalog(data: PricingData, updatedAt: string | null): PricingCatalogResponse {
   return {
     units: 'usd_per_million_tokens',
     generatedAt: null,
@@ -464,10 +453,7 @@ export async function fetchLeaderboard(
     limit: String(limit),
     metric,
   });
-  return request<LeaderboardResponse>(
-    `${others}leaderboard?${query.toString()}`,
-    { headers: authHeaders() },
-  );
+  return request<LeaderboardResponse>(`${others}leaderboard?${query.toString()}`, { headers: authHeaders() });
 }
 
 export async function fetchLeaderboardOverview(
@@ -482,10 +468,9 @@ export async function fetchLeaderboardOverview(
   });
   if (filters.tool) query.set('tool', filters.tool);
   if (filters.model) query.set('model', filters.model);
-  return request<LeaderboardOverviewResponse>(
-    `${others}leaderboard-overview?${query.toString()}`,
-    { headers: authHeaders() },
-  );
+  return request<LeaderboardOverviewResponse>(`${others}leaderboard-overview?${query.toString()}`, {
+    headers: authHeaders(),
+  });
 }
 
 export async function fetchModelLeaderboardOverview(
@@ -496,10 +481,9 @@ export async function fetchModelLeaderboardOverview(
   const query = new URLSearchParams({ range });
   if (filters.tool) query.set('tool', filters.tool);
   if (filters.q) query.set('q', filters.q);
-  return request<ModelLeaderboardOverviewResponse>(
-    `${others}model-leaderboard-overview?${query.toString()}`,
-    { headers: authHeaders() },
-  );
+  return request<ModelLeaderboardOverviewResponse>(`${others}model-leaderboard-overview?${query.toString()}`, {
+    headers: authHeaders(),
+  });
 }
 
 export interface LeaderboardPreference {
@@ -513,9 +497,7 @@ export async function fetchLeaderboardPreference(): Promise<LeaderboardPreferenc
   });
 }
 
-export async function updateLeaderboardPreference(
-  hideFromLeaderboard: boolean,
-): Promise<LeaderboardPreference> {
+export async function updateLeaderboardPreference(hideFromLeaderboard: boolean): Promise<LeaderboardPreference> {
   const { others } = apiPrefixes();
   return request<LeaderboardPreference>(`${others}leaderboard-preference`, {
     method: 'PUT',
@@ -539,10 +521,7 @@ export interface UsageDeviceInfo {
 
 export async function fetchUsageDevices(): Promise<UsageDeviceInfo[]> {
   const { others } = apiPrefixes();
-  const data = await request<{ devices: UsageDeviceInfo[] }>(
-    `${others}usage-devices`,
-    { headers: authHeaders() },
-  );
+  const data = await request<{ devices: UsageDeviceInfo[] }>(`${others}usage-devices`, { headers: authHeaders() });
   return data.devices ?? [];
 }
 
@@ -588,9 +567,7 @@ export async function fetchCalibratePreview(): Promise<CalibratePreviewResponse>
   });
 }
 
-export async function applyCalibrate(
-  selectedDates: string[],
-): Promise<{
+export async function applyCalibrate(selectedDates: string[]): Promise<{
   batches: number;
   deleted: number;
   upserted: number;
@@ -652,17 +629,12 @@ function normalizeUsageDatasetDays(days: UsageDatasetFetchDays): {
  * page). Pass `{ dailyDays, breakdownDays, hourlyDays }` when the activity
  * heatmap needs a longer daily lookback than the selected tool/model range.
  */
-export async function fetchUsageDataset(
-  days: UsageDatasetFetchDays,
-): Promise<UsageDataset> {
+export async function fetchUsageDataset(days: UsageDatasetFetchDays): Promise<UsageDataset> {
   if (!isCliBackend()) {
-    const { hydrateActiveDeviceIds, resolveDeviceFilterUserKey } = await import(
-      './device-filter.ts'
-    );
+    const { hydrateActiveDeviceIds, resolveDeviceFilterUserKey } = await import('./device-filter.ts');
     hydrateActiveDeviceIds(resolveDeviceFilterUserKey());
   }
-  const { dailyDays, breakdownDays, hourlyDays } =
-    normalizeUsageDatasetDays(days);
+  const { dailyDays, breakdownDays, hourlyDays } = normalizeUsageDatasetDays(days);
   const [summary, syncStatus, daily, hourly, models] = await Promise.all([
     fetchSummary(),
     fetchSyncStatusIfCli(),
@@ -691,9 +663,7 @@ export async function fetchUsageDatasetThin(
   hourlyDays: number,
 ): Promise<UsageDataset> {
   if (!isCliBackend()) {
-    const { hydrateActiveDeviceIds, resolveDeviceFilterUserKey } = await import(
-      './device-filter.ts'
-    );
+    const { hydrateActiveDeviceIds, resolveDeviceFilterUserKey } = await import('./device-filter.ts');
     hydrateActiveDeviceIds(resolveDeviceFilterUserKey());
   }
   const [summary, syncStatus, hourly, models] = await Promise.all([
@@ -741,9 +711,7 @@ export interface EnsureLocalRangeResult {
 }
 
 /** Expand local collect floor for today/7D/30D/90D and re-sync when needed. */
-export async function ensureLocalRange(
-  days: number,
-): Promise<EnsureLocalRangeResult> {
+export async function ensureLocalRange(days: number): Promise<EnsureLocalRangeResult> {
   const { others } = apiPrefixes();
   return request<EnsureLocalRangeResult>(`${others}ensure-local-range`, {
     method: 'POST',
@@ -804,9 +772,7 @@ export function apiErrorHint(message: string): string | null {
     return '请先运行 pnpm start，或确认 API 服务已启动。';
   }
   if (lower.includes('unauthorized') || message.includes('401')) {
-    return isCliBackend()
-      ? null
-      : '请在「设置」中配置鉴权 Token，或检查 Token 是否有效。';
+    return isCliBackend() ? null : '请在「设置」中配置鉴权 Token，或检查 Token 是否有效。';
   }
   return null;
 }
@@ -855,11 +821,8 @@ async function embedCardsRequest<T>(method: string, suffix = '', body?: unknown)
 
 export const fetchEmbedCards = () => embedCardsRequest<EmbedCardView[]>('GET');
 export const fetchEmbedCatalog = () => embedCardsRequest<EmbedCatalogCard[]>('GET', '/catalog');
-export const createEmbedCard = (body: {
-  templateId: string;
-  label?: string | null;
-  showFields?: string[];
-}) => embedCardsRequest<EmbedCardView>('POST', '', body);
+export const createEmbedCard = (body: { templateId: string; label?: string | null; showFields?: string[] }) =>
+  embedCardsRequest<EmbedCardView>('POST', '', body);
 export const fetchEmbedCard = (shareId: string) =>
   embedCardsRequest<EmbedCardView>('GET', `/${encodeURIComponent(shareId)}`);
 export const updateEmbedCard = (

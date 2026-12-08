@@ -5,18 +5,10 @@ import { tmpdir } from 'node:os';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 
-import {
-  CLAUDE_COLLECTOR_CLI,
-  CLAUDE_COLLECTOR_DESKTOP,
-  parseClaudeIncremental,
-} from '../src/parsers/claude.js';
+import { CLAUDE_COLLECTOR_CLI, CLAUDE_COLLECTOR_DESKTOP, parseClaudeIncremental } from '../src/parsers/claude.js';
 import { parseQoderIncremental } from '../src/parsers/qoder.js';
 import { parseTraeIncremental } from '../src/parsers/trae.js';
-import {
-  decryptTraeDatabase,
-  saveTraeSqlcipherKeyFile,
-  verifyTraeSqlcipherKey,
-} from '../src/parsers/trae-decrypt.js';
+import { decryptTraeDatabase, saveTraeSqlcipherKeyFile, verifyTraeSqlcipherKey } from '../src/parsers/trae-decrypt.js';
 import { createCipheriv, randomBytes } from 'node:crypto';
 import { writeFileSync, readFileSync } from 'node:fs';
 import { bucketToIngestEvent } from '../src/upload/events.js';
@@ -29,9 +21,7 @@ const PAGE_SIZE = 4096;
 const RESERVE_SIZE = 80;
 const SALT_SIZE = 16;
 
-function makeRow(
-  partial: Partial<QueueBucket> & Pick<QueueBucket, 'source' | 'model'>,
-): QueueBucket {
+function makeRow(partial: Partial<QueueBucket> & Pick<QueueBucket, 'source' | 'model'>): QueueBucket {
   return {
     hour_start: '2026-07-09T10:00:00.000Z',
     project: 'unknown',
@@ -89,15 +79,11 @@ test('bucketToIngestEvent prefers bucket.collector', () => {
 test('bucketToIngestEvent maps qoder and trae integrations', () => {
   const deviceId = '550e8400-e29b-41d4-a716-446655440000';
   const q = bucketToIngestEvent(
-    aggregateForIngest([
-      makeRow({ source: 'qoder', model: 'auto', collector: 'qoder-cn-ide' }),
-    ])[0]!,
+    aggregateForIngest([makeRow({ source: 'qoder', model: 'auto', collector: 'qoder-cn-ide' })])[0]!,
     deviceId,
   );
   const t = bucketToIngestEvent(
-    aggregateForIngest([
-      makeRow({ source: 'trae', model: 'kimi-k2.5', collector: 'trae-cn-ide' }),
-    ])[0]!,
+    aggregateForIngest([makeRow({ source: 'trae', model: 'kimi-k2.5', collector: 'trae-cn-ide' })])[0]!,
     deviceId,
   );
   assert.equal(q?.integration, 'qoder');
@@ -167,18 +153,8 @@ test('parseClaudeIncremental tags cli vs desktop collectors', async () => {
 
 test('parseQoderIncremental reads IDE local.db with collector split', async () => {
   const tempHome = await mkdtemp(join(tmpdir(), 'ai-usage-qoder-'));
-  const cnDbDir = join(
-    appSupportDir(tempHome, 'QoderCN'),
-    'SharedClientCache',
-    'cache',
-    'db',
-  );
-  const intlDbDir = join(
-    appSupportDir(tempHome, 'Qoder'),
-    'SharedClientCache',
-    'cache',
-    'db',
-  );
+  const cnDbDir = join(appSupportDir(tempHome, 'QoderCN'), 'SharedClientCache', 'cache', 'db');
+  const intlDbDir = join(appSupportDir(tempHome, 'Qoder'), 'SharedClientCache', 'cache', 'db');
   await mkdir(cnDbDir, { recursive: true });
   await mkdir(intlDbDir, { recursive: true });
 
@@ -233,7 +209,10 @@ test('parseQoderIncremental reads IDE local.db with collector split', async () =
     assert.equal(byCollector.get('qoder-cn-ide')?.cached_input_tokens, 100);
     assert.equal(byCollector.get('qoder-cn-ide')?.output_tokens, 5);
     assert.equal(byCollector.get('qoder-ide')?.input_tokens, 2000);
-    assert.equal(result.buckets.every((b) => b.source === 'qoder'), true);
+    assert.equal(
+      result.buckets.every((b) => b.source === 'qoder'),
+      true,
+    );
   } finally {
     restoreEnv();
   }
@@ -272,9 +251,7 @@ test('trae decrypt + parseTraeIncremental via env decrypted db', async () => {
       project_path TEXT
     );
   `);
-  db.prepare(
-    `INSERT INTO chat_turn (id, context, created_at, project_path) VALUES (?, ?, ?, ?)`,
-  ).run(
+  db.prepare(`INSERT INTO chat_turn (id, context, created_at, project_path) VALUES (?, ?, ?, ?)`).run(
     'turn-1',
     JSON.stringify({
       token_usage: {

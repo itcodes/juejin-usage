@@ -79,10 +79,7 @@ test('normalizeListenPort accepts only valid TCP port integers', () => {
 });
 
 test('parseArgs rejects a missing --port value without consuming the next flag', () => {
-  assert.throws(
-    () => parseArgs(['node', 'jusage', 'start', '--port', '--host', '0.0.0.0']),
-    /--port 需要端口号/,
-  );
+  assert.throws(() => parseArgs(['node', 'jusage', 'start', '--port', '--host', '0.0.0.0']), /--port 需要端口号/);
 });
 
 test('formatListenUrl maps wildcard bind to loopback', () => {
@@ -91,14 +88,8 @@ test('formatListenUrl maps wildcard bind to loopback', () => {
 });
 
 test('parseArgs reads --source in both forms', () => {
-  assert.equal(
-    parseArgs(['node', 'jusage', 'sync', '--source', 'claude']).source,
-    'claude',
-  );
-  assert.equal(
-    parseArgs(['node', 'jusage', 'sync', '--source=codex']).source,
-    'codex',
-  );
+  assert.equal(parseArgs(['node', 'jusage', 'sync', '--source', 'claude']).source, 'claude');
+  assert.equal(parseArgs(['node', 'jusage', 'sync', '--source=codex']).source, 'codex');
 });
 
 test('resolveSyncSource maps missing/empty/all to full sweep', () => {

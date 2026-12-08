@@ -7,10 +7,7 @@ import path from 'node:path';
 import { canonicalSubscriptionPlanLabel } from '../shared/subscription-plan.js';
 import { execFile as execFileCallback } from 'node:child_process';
 import { promisify } from 'node:util';
-import {
-  mapAntigravityModels,
-  type AntigravitySubscriptionSnapshot,
-} from '../shared/antigravity-subscription.js';
+import { mapAntigravityModels, type AntigravitySubscriptionSnapshot } from '../shared/antigravity-subscription.js';
 
 const REQUEST_TIMEOUT_MS = 10_000;
 const LOCAL_RPC_TIMEOUT_MS = 2_500;
@@ -23,16 +20,28 @@ const LOCAL_RPC_ENDPOINTS = [
   '/exa.language_server_pb.LanguageServerService/GetCommandModelConfigs',
 ] as const;
 
-interface GoogleCredentials { accessToken: string; expiresAt: number | null; }
-interface LocalServerCandidate { pid: number; csrfToken: string; explicitPorts: number[]; }
+interface GoogleCredentials {
+  accessToken: string;
+  expiresAt: number | null;
+}
+interface LocalServerCandidate {
+  pid: number;
+  csrfToken: string;
+  explicitPorts: number[];
+}
 
 let lastSuccess: AntigravitySubscriptionSnapshot | null = null;
 let requestInFlight: Promise<AntigravitySubscriptionSnapshot> | null = null;
 const execFile = promisify(execFileCallback);
 
-function antigravityHome(): string { return path.join(homedir(), '.gemini'); }
+function antigravityHome(): string {
+  return path.join(homedir(), '.gemini');
+}
 
-function unavailable(status: Exclude<AntigravitySubscriptionSnapshot['status'], 'ready'>, message: string): AntigravitySubscriptionSnapshot {
+function unavailable(
+  status: Exclude<AntigravitySubscriptionSnapshot['status'], 'ready'>,
+  message: string,
+): AntigravitySubscriptionSnapshot {
   return { status, planLabel: null, accountEmail: null, limits: [], fetchedAt: null, stale: false, message };
 }
 
@@ -41,27 +50,36 @@ function staleFallback(message: string): AntigravitySubscriptionSnapshot {
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null;
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }
 
 export function parseGoogleCredentials(value: unknown): GoogleCredentials | null {
   const root = asRecord(value);
   const accessToken = typeof root?.access_token === 'string' ? root.access_token.trim() : '';
   const rawExpiry = Number(root?.expiry_date ?? root?.expires_at);
-  return accessToken ? {
-    accessToken,
-    expiresAt: Number.isFinite(rawExpiry) && rawExpiry > 0
-      ? (rawExpiry < 10_000_000_000 ? rawExpiry * 1_000 : rawExpiry)
-      : null,
-  } : null;
+  return accessToken
+    ? {
+        accessToken,
+        expiresAt:
+          Number.isFinite(rawExpiry) && rawExpiry > 0
+            ? rawExpiry < 10_000_000_000
+              ? rawExpiry * 1_000
+              : rawExpiry
+            : null,
+      }
+    : null;
 }
 
 async function readGoogleCredentials(): Promise<GoogleCredentials | null> {
   for (const filename of ['oauth_creds.json', 'google_accounts.json']) {
     try {
-      const credentials = parseGoogleCredentials(JSON.parse(await readFile(path.join(antigravityHome(), filename), 'utf8')));
+      const credentials = parseGoogleCredentials(
+        JSON.parse(await readFile(path.join(antigravityHome(), filename), 'utf8')),
+      );
       if (credentials) return credentials;
-    } catch { /* try the next official credential file */ }
+    } catch {
+      /* try the next official credential file */
+    }
   }
   return null;
 }
@@ -78,13 +96,27 @@ function isInstalled(): boolean {
 }
 
 export function hasCustomAntigravityConfiguration(env: NodeJS.ProcessEnv): boolean {
-  return Boolean(env.GOOGLE_API_KEY?.trim() || env.GEMINI_API_KEY?.trim() || env.GOOGLE_GEMINI_BASE_URL?.trim() || env.ANTIGRAVITY_BASE_URL?.trim());
+  return Boolean(
+    env.GOOGLE_API_KEY?.trim() ||
+      env.GEMINI_API_KEY?.trim() ||
+      env.GOOGLE_GEMINI_BASE_URL?.trim() ||
+      env.ANTIGRAVITY_BASE_URL?.trim(),
+  );
 }
 
-async function requestCloudCode(endpoint: string, token: string, body: unknown): Promise<{ status: number; value: unknown }> {
+async function requestCloudCode(
+  endpoint: string,
+  token: string,
+  body: unknown,
+): Promise<{ status: number; value: unknown }> {
   const response = await fetch(`${CLOUD_CODE_URL}${endpoint}`, {
     method: 'POST',
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, 'User-Agent': 'antigravity' },
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+      'User-Agent': 'antigravity',
+    },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
@@ -115,8 +147,7 @@ export function parseAntigravityProcessLine(line: string): LocalServerCandidate 
   if (!/language_server/i.test(command)) return null;
   if (!/(?:antigravity|\bagy\b)/i.test(command)) return null;
 
-  const csrfToken =
-    /(?:--csrf_token|--csrf-token|-csrf_token)(?:=|\s+)([^\s]+)/.exec(command)?.[1] ?? '';
+  const csrfToken = /(?:--csrf_token|--csrf-token|-csrf_token)(?:=|\s+)([^\s]+)/.exec(command)?.[1] ?? '';
   if (!csrfToken) return null;
 
   const explicitPorts: number[] = [];
@@ -152,11 +183,10 @@ export function parseLsofListeningPorts(stdout: string): number[] {
 async function discoverListeningPorts(pid: number): Promise<number[]> {
   if (process.platform === 'win32') return [];
   try {
-    const { stdout } = await execFile(
-      'lsof',
-      ['-nP', '-iTCP', '-sTCP:LISTEN', '-a', '-p', String(pid)],
-      { timeout: 2_000, maxBuffer: 512_000 },
-    );
+    const { stdout } = await execFile('lsof', ['-nP', '-iTCP', '-sTCP:LISTEN', '-a', '-p', String(pid)], {
+      timeout: 2_000,
+      maxBuffer: 512_000,
+    });
     return parseLsofListeningPorts(stdout);
   } catch {
     return [];
@@ -193,9 +223,7 @@ async function findDaemonFileCandidates(): Promise<LocalServerCandidate[]> {
     for (const file of entries) {
       if (!file.endsWith('.json')) continue;
       try {
-        const parsed = parseAntigravityDaemonFile(
-          JSON.parse(await readFile(path.join(daemonDir, file), 'utf8')),
-        );
+        const parsed = parseAntigravityDaemonFile(JSON.parse(await readFile(path.join(daemonDir, file), 'utf8')));
         if (parsed) candidates.push(parsed);
       } catch {
         // Ignore malformed or transient daemon files.
@@ -283,9 +311,7 @@ function localStatusPlan(value: unknown): string | null {
   const root = asRecord(value);
   const status = asRecord(root?.userStatus) ?? root;
   const planInfo = asRecord(asRecord(status?.planStatus)?.planInfo);
-  return canonicalSubscriptionPlanLabel(
-    planInfo?.planName ?? planInfo?.displayName ?? planInfo?.tierName,
-  );
+  return canonicalSubscriptionPlanLabel(planInfo?.planName ?? planInfo?.displayName ?? planInfo?.tierName);
 }
 
 function localStatusEmail(value: unknown): string | null {
@@ -299,9 +325,7 @@ async function probeLocalServer(
   candidate: LocalServerCandidate,
 ): Promise<Pick<AntigravitySubscriptionSnapshot, 'planLabel' | 'accountEmail' | 'limits'> | null> {
   const ports =
-    candidate.explicitPorts.length > 0
-      ? [...candidate.explicitPorts]
-      : await discoverListeningPorts(candidate.pid);
+    candidate.explicitPorts.length > 0 ? [...candidate.explicitPorts] : await discoverListeningPorts(candidate.pid);
   if (ports.length === 0) return null;
 
   const payload = JSON.stringify({
@@ -327,7 +351,10 @@ async function probeLocalServer(
   return null;
 }
 
-async function readLocalLanguageServerQuota(): Promise<Pick<AntigravitySubscriptionSnapshot, 'planLabel' | 'accountEmail' | 'limits'> | null> {
+async function readLocalLanguageServerQuota(): Promise<Pick<
+  AntigravitySubscriptionSnapshot,
+  'planLabel' | 'accountEmail' | 'limits'
+> | null> {
   const servers = await findLocalLanguageServers();
   for (const server of servers) {
     const result = await probeLocalServer(server);
@@ -359,14 +386,23 @@ async function fetchFreshAntigravitySubscription(): Promise<AntigravitySubscript
     if (!isInstalled()) return unavailable('not-installed', '未检测到本机 Antigravity');
     const credentials = await readGoogleCredentials();
     if (!credentials) return unavailable('not-signed-in', '请启动 Antigravity 或登录账号');
-    if (credentials.expiresAt !== null && credentials.expiresAt <= Date.now()) return unavailable('expired', 'Antigravity 登录已过期，请重新登录');
+    if (credentials.expiresAt !== null && credentials.expiresAt <= Date.now())
+      return unavailable('expired', 'Antigravity 登录已过期，请重新登录');
 
-    const assist = await requestCloudCode('/v1internal:loadCodeAssist', credentials.accessToken, { metadata: METADATA });
-    if (assist.status === 401 || assist.status === 403) return unavailable('expired', 'Antigravity 登录已过期，请重新登录');
+    const assist = await requestCloudCode('/v1internal:loadCodeAssist', credentials.accessToken, {
+      metadata: METADATA,
+    });
+    if (assist.status === 401 || assist.status === 403)
+      return unavailable('expired', 'Antigravity 登录已过期，请重新登录');
     if (assist.status === 429) return staleFallback('Antigravity 配额请求过于频繁，请稍后重试');
     if (assist.status < 200 || assist.status >= 300) return staleFallback('暂时无法读取 Antigravity 订阅配额');
-    const models = await requestCloudCode('/v1internal:fetchAvailableModels', credentials.accessToken, projectId(assist.value) ? { project: projectId(assist.value) } : {});
-    if (models.status === 401 || models.status === 403) return unavailable('expired', 'Antigravity 登录已过期，请重新登录');
+    const models = await requestCloudCode(
+      '/v1internal:fetchAvailableModels',
+      credentials.accessToken,
+      projectId(assist.value) ? { project: projectId(assist.value) } : {},
+    );
+    if (models.status === 401 || models.status === 403)
+      return unavailable('expired', 'Antigravity 登录已过期，请重新登录');
     if (models.status === 429) return staleFallback('Antigravity 配额请求过于频繁，请稍后重试');
     const limits = models.status >= 200 && models.status < 300 ? mapAntigravityModels(models.value) : [];
     if (!limits.length) return staleFallback('Antigravity 暂未返回可用的订阅配额');
@@ -387,11 +423,17 @@ async function fetchFreshAntigravitySubscription(): Promise<AntigravitySubscript
 }
 
 /** Read-only official Antigravity account quota lookup; no tokens are refreshed or persisted. */
-export async function readAntigravitySubscription(options: { forceRefresh?: boolean } = {}): Promise<AntigravitySubscriptionSnapshot> {
+export async function readAntigravitySubscription(
+  options: { forceRefresh?: boolean } = {},
+): Promise<AntigravitySubscriptionSnapshot> {
   if (hasCustomAntigravityConfiguration(process.env)) return unavailable('custom-provider', '自定义模型无法获取配额');
   const cacheAge = lastSuccess?.fetchedAt ? Date.now() - lastSuccess.fetchedAt * 1_000 : Number.POSITIVE_INFINITY;
   if (!options.forceRefresh && lastSuccess && cacheAge <= CACHE_TTL_MS) return lastSuccess;
   if (requestInFlight) return requestInFlight;
   requestInFlight = fetchFreshAntigravitySubscription();
-  try { return await requestInFlight; } finally { requestInFlight = null; }
+  try {
+    return await requestInFlight;
+  } finally {
+    requestInFlight = null;
+  }
 }

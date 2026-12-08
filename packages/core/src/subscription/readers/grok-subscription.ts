@@ -3,10 +3,7 @@ import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { guiCliEnvironment } from './cli-runtime.js';
-import {
-  mapGrokBilling,
-  type GrokSubscriptionSnapshot,
-} from '../shared/grok-subscription.js';
+import { mapGrokBilling, type GrokSubscriptionSnapshot } from '../shared/grok-subscription.js';
 
 const REQUEST_TIMEOUT_MS = 10_000;
 const CACHE_TTL_MS = 60_000;
@@ -85,9 +82,7 @@ export function hasCustomGrokConfiguration(env: NodeJS.ProcessEnv): boolean {
 }
 
 function resolveExecutableOnPath(command: string): string | null {
-  const extensions = process.platform === 'win32'
-    ? (process.env.PATHEXT ?? '.EXE;.CMD;.BAT').split(';')
-    : [''];
+  const extensions = process.platform === 'win32' ? (process.env.PATHEXT ?? '.EXE;.CMD;.BAT').split(';') : [''];
   for (const directory of (process.env.PATH ?? '').split(path.delimiter)) {
     if (!directory) continue;
     for (const extension of extensions) {
@@ -116,8 +111,7 @@ function resolveGrokCommand(): string | null {
           '/usr/local/bin/grok',
         ]),
   ];
-  return candidates.find((candidate) => candidate && existsSync(candidate))
-    ?? resolveExecutableOnPath('grok');
+  return candidates.find((candidate) => candidate && existsSync(candidate)) ?? resolveExecutableOnPath('grok');
 }
 
 function rpcRequest(id: number, method: string, params: Record<string, unknown>): string {
@@ -189,10 +183,13 @@ export async function runGrokBillingRpc(command: string, grokHome: string): Prom
   let outputBytes = 0;
   let terminalFailure: GrokRpcFailure | null = null;
   const queued = new Map<number, RpcEnvelope>();
-  const waiters = new Map<number, {
-    reject: (reason: unknown) => void;
-    resolve: (value: RpcEnvelope) => void;
-  }>();
+  const waiters = new Map<
+    number,
+    {
+      reject: (reason: unknown) => void;
+      resolve: (value: RpcEnvelope) => void;
+    }
+  >();
 
   const fail = (failure: GrokRpcFailure) => {
     terminalFailure ??= failure;
@@ -263,8 +260,14 @@ export async function runGrokBillingRpc(command: string, grokHome: string): Prom
       const originalResolve = resolve;
       const originalReject = reject;
       waiters.set(id, {
-        resolve: (value) => { clearTimeout(timer); originalResolve(value); },
-        reject: (reason) => { clearTimeout(timer); originalReject(reason); },
+        resolve: (value) => {
+          clearTimeout(timer);
+          originalResolve(value);
+        },
+        reject: (reason) => {
+          clearTimeout(timer);
+          originalReject(reason);
+        },
       });
     });
   };
@@ -282,7 +285,7 @@ export async function runGrokBillingRpc(command: string, grokHome: string): Prom
       if (code === METHOD_NOT_FOUND) throw new GrokRpcFailure('unsupported-version');
       throw new GrokRpcFailure('command-failed');
     }
-    if (!Object.prototype.hasOwnProperty.call(envelope, 'result')) {
+    if (!Object.hasOwn(envelope, 'result')) {
       throw new GrokRpcFailure('invalid-response');
     }
     return envelope.result;
@@ -294,10 +297,15 @@ export async function runGrokBillingRpc(command: string, grokHome: string): Prom
       clientCapabilities: {},
       clientInfo: { name: 'Jusage', version: '0.1.8' },
     });
-    await exchange(2, 'authenticate', {
-      methodId: 'cached_token',
-      _meta: { headless: true },
-    }, true);
+    await exchange(
+      2,
+      'authenticate',
+      {
+        methodId: 'cached_token',
+        _meta: { headless: true },
+      },
+      true,
+    );
     return await exchange(3, '_x.ai/billing', {});
   } finally {
     await stopChild(child);
@@ -347,9 +355,7 @@ async function fetchFreshGrokSubscription(): Promise<GrokSubscriptionSnapshot> {
 export async function readGrokSubscription(
   options: { forceRefresh?: boolean } = {},
 ): Promise<GrokSubscriptionSnapshot> {
-  const cacheAge = lastSuccess?.fetchedAt
-    ? Date.now() - lastSuccess.fetchedAt * 1_000
-    : Number.POSITIVE_INFINITY;
+  const cacheAge = lastSuccess?.fetchedAt ? Date.now() - lastSuccess.fetchedAt * 1_000 : Number.POSITIVE_INFINITY;
   if (!options.forceRefresh && lastSuccess && cacheAge <= CACHE_TTL_MS) return lastSuccess;
   if (requestInFlight) return requestInFlight;
   requestInFlight = fetchFreshGrokSubscription();

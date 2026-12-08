@@ -5,11 +5,7 @@ import { readFile, stat } from 'node:fs/promises';
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { geminiHome } from '../paths.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, type BucketAccumulator } from './shared.js';
 
 /** Legacy / standalone Antigravity app under `~/.gemini/antigravity`. */
 export const ANTIGRAVITY_COLLECTOR_APP = 'antigravity-app';
@@ -57,13 +53,7 @@ export function listAntigravitySessionFiles(brainDir: string): string[] {
   }
   for (const entry of entries) {
     if (!entry.isDirectory()) continue;
-    const transcriptPath = join(
-      brainDir,
-      entry.name,
-      '.system_generated',
-      'logs',
-      'transcript.jsonl',
-    );
+    const transcriptPath = join(brainDir, entry.name, '.system_generated', 'logs', 'transcript.jsonl');
     if (existsSync(transcriptPath)) out.push(transcriptPath);
   }
   out.sort((a, b) => a.localeCompare(b));
@@ -76,11 +66,7 @@ export function listAntigravityTranscripts(home = geminiHome()): string[] {
 
 export function isCjkCodePoint(code: number | undefined): boolean {
   if (code == null) return false;
-  return (
-    (code >= 0x3400 && code <= 0x4dbf) ||
-    (code >= 0x4e00 && code <= 0x9fff) ||
-    (code >= 0x3040 && code <= 0x30ff)
-  );
+  return (code >= 0x3400 && code <= 0x4dbf) || (code >= 0x4e00 && code <= 0x9fff) || (code >= 0x3040 && code <= 0x30ff);
 }
 
 /** CJK ≈ 1 token/char; other ≈ ceil(len/4). Upper-bound estimate (no cache discount). */
@@ -105,11 +91,7 @@ function antigravityValueTokens(value: unknown): number {
   }
 }
 
-export function antigravityContextTokens(event: {
-  type?: string;
-  content?: unknown;
-  tool_calls?: unknown;
-}): number {
+export function antigravityContextTokens(event: { type?: string; content?: unknown; tool_calls?: unknown }): number {
   if (!event || typeof event !== 'object') return 0;
   let tokens = antigravityValueTokens(event.content);
   if (event.type === 'PLANNER_RESPONSE' && event.tool_calls) {
@@ -143,9 +125,7 @@ export function normalizeAntigravityTranscriptModel(modelName: string | null | u
 
 export function parseAntigravityModelSelection(content: string): string | null {
   if (!content) return null;
-  const match = content.match(
-    /changed setting `Model Selection` from .*? to ([^`\n]+?)(?:\s*\([^)]*\))?\.(?:\s+|$)/i,
-  );
+  const match = content.match(/changed setting `Model Selection` from .*? to ([^`\n]+?)(?:\s*\([^)]*\))?\.(?:\s+|$)/i);
   if (!match?.[1]) return null;
   return normalizeAntigravityTranscriptModel(match[1]);
 }
@@ -290,8 +270,7 @@ async function parseAntigravityFile(opts: {
     const content = typeof parsed.content === 'string' ? parsed.content : '';
     const thinking = typeof parsed.thinking === 'string' ? parsed.thinking : '';
     const inputDelta = Math.max(0, contextTokens - previousContextTokens);
-    const outputTokens =
-      antigravityValueTokens(content) + antigravityValueTokens(parsed.tool_calls);
+    const outputTokens = antigravityValueTokens(content) + antigravityValueTokens(parsed.tool_calls);
     const reasoningTokens = antigravityValueTokens(thinking);
     const total = inputDelta + outputTokens + reasoningTokens;
 
@@ -363,8 +342,7 @@ export async function parseAntigravityIncremental(
     const size = Number.isFinite(st.size) ? st.size : 0;
     const mtimeMs = Number.isFinite(st.mtimeMs) ? st.mtimeMs : 0;
 
-    const unchanged =
-      prev && prev.inode === inode && prev.size === size && prev.mtimeMs === mtimeMs;
+    const unchanged = prev && prev.inode === inode && prev.size === size && prev.mtimeMs === mtimeMs;
     if (unchanged) {
       filesProcessed += 1;
       continue;
@@ -374,8 +352,7 @@ export async function parseAntigravityIncremental(
     const lastLine = sameFile ? Number(prev.lastLine || 0) : 0;
     const initialContextTokens = sameFile ? Number(prev.contextTokens || 0) : 0;
     const initialPrevContext = sameFile ? Number(prev.previousContextTokens || 0) : 0;
-    const initialModel =
-      sameFile && typeof prev.currentModel === 'string' ? prev.currentModel : null;
+    const initialModel = sameFile && typeof prev.currentModel === 'string' ? prev.currentModel : null;
 
     const collector = antigravityCollectorForPath(filePath);
     const project = antigravityProjectFromPath(filePath);

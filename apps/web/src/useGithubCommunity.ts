@@ -25,7 +25,7 @@ interface CachedContributors {
 }
 
 // Show the last bundled GitHub list immediately, including when the API is rate limited.
-const bundledContributors = contributorSnapshot.map(contributor => ({
+const bundledContributors = contributorSnapshot.map((contributor) => ({
   ...contributor,
   avatarUrl: `https://avatars.githubusercontent.com/u/${contributor.id}`,
   htmlUrl: `https://github.com/${contributor.login}`,
@@ -137,7 +137,6 @@ export function useGithubCommunity(): GithubCommunityData {
           writeCache({ timestamp: Date.now(), contributors });
           setData({ contributors });
         }
-
       });
 
     return () => {

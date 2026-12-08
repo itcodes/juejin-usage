@@ -30,9 +30,7 @@ export interface ClaudeSubscriptionSnapshot {
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object'
-    ? value as Record<string, unknown>
-    : null;
+  return value && typeof value === 'object' ? (value as Record<string, unknown>) : null;
 }
 
 function normalizeWindow(value: unknown): ClaudeRateLimitWindow | null {
@@ -40,9 +38,7 @@ function normalizeWindow(value: unknown): ClaudeRateLimitWindow | null {
   if (!record) return null;
   const usedPercent = Number(record.utilization);
   if (!Number.isFinite(usedPercent)) return null;
-  const parsedReset = typeof record.resets_at === 'string'
-    ? Date.parse(record.resets_at)
-    : Number.NaN;
+  const parsedReset = typeof record.resets_at === 'string' ? Date.parse(record.resets_at) : Number.NaN;
   return {
     usedPercent: Math.min(100, Math.max(0, usedPercent)),
     resetsAt: Number.isFinite(parsedReset) ? Math.floor(parsedReset / 1_000) : null,
@@ -50,10 +46,7 @@ function normalizeWindow(value: unknown): ClaudeRateLimitWindow | null {
 }
 
 /** Normalize Anthropic's OAuth usage payload without retaining extra fields. */
-export function mapClaudeUsageWindows(value: unknown): Pick<
-  ClaudeSubscriptionSnapshot,
-  'fiveHour' | 'sevenDay'
-> {
+export function mapClaudeUsageWindows(value: unknown): Pick<ClaudeSubscriptionSnapshot, 'fiveHour' | 'sevenDay'> {
   const record = asRecord(value);
   return {
     fiveHour: normalizeWindow(record?.five_hour),

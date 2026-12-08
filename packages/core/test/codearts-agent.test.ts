@@ -6,10 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import test, { type TestContext } from 'node:test';
 
 import { loadConfig } from '../src/config.js';
-import {
-  aggregateLocalMetrics,
-  metricsFromBucket,
-} from '../src/local-metrics.js';
+import { aggregateLocalMetrics, metricsFromBucket } from '../src/local-metrics.js';
 import { sumTokenTotals } from '../src/parsers/shared.js';
 import { resetSqliteQueryCache } from '../src/parsers/sqlite.js';
 import { parseCodeartsAgentIncremental } from '../src/parsers/codearts-agent.js';
@@ -92,57 +89,35 @@ async function createFixture(t: TestContext, tables: TableName[]): Promise<Fixtu
   });
   writeDb(dbPath, (db) => {
     if (tables.includes('message')) {
-      db.exec(
-        'CREATE TABLE message (id TEXT PRIMARY KEY, session_id TEXT, data TEXT)',
-      );
+      db.exec('CREATE TABLE message (id TEXT PRIMARY KEY, session_id TEXT, data TEXT)');
     }
     if (tables.includes('session_message')) {
-      db.exec(
-        'CREATE TABLE session_message (id TEXT PRIMARY KEY, session_id TEXT, type TEXT, data TEXT)',
-      );
+      db.exec('CREATE TABLE session_message (id TEXT PRIMARY KEY, session_id TEXT, type TEXT, data TEXT)');
     }
   });
   return { dir, dbPath };
 }
 
-function insertLegacy(
-  fixture: Fixture,
-  id: string,
-  sessionId: string,
-  data: Record<string, unknown>,
-): void {
+function insertLegacy(fixture: Fixture, id: string, sessionId: string, data: Record<string, unknown>): void {
   writeDb(fixture.dbPath, (db) => {
-    db.prepare(
-      'INSERT INTO message (id, session_id, data) VALUES (?, ?, ?)',
-    ).run(id, sessionId, JSON.stringify(data));
+    db.prepare('INSERT INTO message (id, session_id, data) VALUES (?, ?, ?)').run(id, sessionId, JSON.stringify(data));
   });
 }
 
-function insertV2(
-  fixture: Fixture,
-  id: string,
-  sessionId: string,
-  type: string,
-  data: Record<string, unknown>,
-): void {
+function insertV2(fixture: Fixture, id: string, sessionId: string, type: string, data: Record<string, unknown>): void {
   writeDb(fixture.dbPath, (db) => {
-    db.prepare(
-      'INSERT INTO session_message (id, session_id, type, data) VALUES (?, ?, ?, ?)',
-    ).run(id, sessionId, type, JSON.stringify(data));
-  });
-}
-
-function updateRow(
-  fixture: Fixture,
-  table: TableName,
-  id: string,
-  data: Record<string, unknown>,
-): void {
-  writeDb(fixture.dbPath, (db) => {
-    db.prepare(`UPDATE ${table} SET data = ? WHERE id = ?`).run(
-      JSON.stringify(data),
+    db.prepare('INSERT INTO session_message (id, session_id, type, data) VALUES (?, ?, ?, ?)').run(
       id,
+      sessionId,
+      type,
+      JSON.stringify(data),
     );
+  });
+}
+
+function updateRow(fixture: Fixture, table: TableName, id: string, data: Record<string, unknown>): void {
+  writeDb(fixture.dbPath, (db) => {
+    db.prepare(`UPDATE ${table} SET data = ? WHERE id = ?`).run(JSON.stringify(data), id);
   });
 }
 
@@ -195,15 +170,16 @@ test('A04 sums independent messages from both tables', async (t) => {
 
 test('A05 prefers the valid v2 projection for the same message', async (t) => {
   const fixture = await createFixture(t, ['message', 'session_message']);
-  insertLegacy(
+  insertLegacy(fixture, 'msg-shared', 'ses-shared', legacyPayload({ modelID: 'legacy-model' }));
+  insertV2(
     fixture,
     'msg-shared',
     'ses-shared',
-    legacyPayload({ modelID: 'legacy-model' }),
+    'assistant',
+    v2Payload({
+      tokens: { input: 40, output: 10, reasoning: 3, cache: { read: 5, write: 2 } },
+    }),
   );
-  insertV2(fixture, 'msg-shared', 'ses-shared', 'assistant', v2Payload({
-    tokens: { input: 40, output: 10, reasoning: 3, cache: { read: 5, write: 2 } },
-  }));
 
   const { result } = await parseCodeartsAgentIncremental({}, SINCE);
   assert.equal(result.eventsParsed, 1);
@@ -225,12 +201,7 @@ test('A06 pending and non-call v2 rows do not hide legacy usage', async (t) => {
   assert.equal(first.result.eventsParsed, 2);
   assert.equal(tokensOf(first.result.buckets), 100);
 
-  updateRow(
-    fixture,
-    'session_message',
-    'msg-pending',
-    v2Payload({ time: { created: CREATED } }),
-  );
+  updateRow(fixture, 'session_message', 'msg-pending', v2Payload({ time: { created: CREATED } }));
   const second = await parseCodeartsAgentIncremental(first.cursors, SINCE);
   assert.equal(second.result.eventsParsed, 0);
   assert.equal(tokensOf(second.result.buckets), 0);

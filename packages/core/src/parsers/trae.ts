@@ -2,25 +2,12 @@ import { existsSync } from 'node:fs';
 import { unlink } from 'node:fs/promises';
 
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
-import {
-  DEFAULT_DATA_DIR,
-  traeAgentDbEntries,
-  traeSqlcipherKeyPath,
-} from '../paths.js';
+import { DEFAULT_DATA_DIR, traeAgentDbEntries, traeSqlcipherKeyPath } from '../paths.js';
 import { resolveProjectName } from '../project-name.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  computeTotalTokens,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, computeTotalTokens, type BucketAccumulator } from './shared.js';
 import { queryDbJson, readSqliteWithSnapshot } from './sqlite.js';
-import {
-  decryptTraeDatabaseToTemp,
-  loadTraeSqlcipherKeyFile,
-  verifyTraeSqlcipherKey,
-} from './trae-decrypt.js';
+import { decryptTraeDatabaseToTemp, loadTraeSqlcipherKeyFile, verifyTraeSqlcipherKey } from './trae-decrypt.js';
 
 export const TRAE_COLLECTOR_IDE = 'trae-ide';
 export const TRAE_COLLECTOR_CN_IDE = 'trae-cn-ide';
@@ -146,9 +133,7 @@ function parseTurnsFromPlainDb(
 
     const model = extractModel(ctx);
     const project =
-      (typeof row.project_path === 'string' &&
-        row.project_path &&
-        resolveProjectName(row.project_path)) ||
+      (typeof row.project_path === 'string' && row.project_path && resolveProjectName(row.project_path)) ||
       (typeof row.project_id === 'string' && row.project_id) ||
       'unknown';
 
@@ -209,13 +194,7 @@ export async function parseTraeIncremental(
     const encryptedExists = existsSync(entry.dbPath);
 
     if (envPath && existsSync(envPath)) {
-      eventsParsed += parseTurnsFromPlainDb(
-        envPath,
-        entry.collector,
-        sinceMs,
-        seenHashes,
-        bucketState,
-      );
+      eventsParsed += parseTurnsFromPlainDb(envPath, entry.collector, sinceMs, seenHashes, bucketState);
       filesProcessed += 1;
       continue;
     }
@@ -236,18 +215,10 @@ export async function parseTraeIncremental(
     let decryptedPath: string | null = null;
     try {
       decryptedPath = await decryptTraeDatabaseToTemp(entry.dbPath, key);
-      eventsParsed += parseTurnsFromPlainDb(
-        decryptedPath,
-        entry.collector,
-        sinceMs,
-        seenHashes,
-        bucketState,
-      );
+      eventsParsed += parseTurnsFromPlainDb(decryptedPath, entry.collector, sinceMs, seenHashes, bucketState);
       filesProcessed += 1;
     } catch (err) {
-      errors.push(
-        `${entry.collector}: decrypt failed (${err instanceof Error ? err.message : String(err)})`,
-      );
+      errors.push(`${entry.collector}: decrypt failed (${err instanceof Error ? err.message : String(err)})`);
     } finally {
       if (decryptedPath) await unlink(decryptedPath).catch(() => undefined);
     }
@@ -255,7 +226,9 @@ export async function parseTraeIncremental(
 
   trae.seenHashes = Array.from(seenHashes).slice(-50_000);
 
-  const hasAnyDb = traeAgentDbEntries().some((e) => !(options?.skipGlobal && e.collector === TRAE_COLLECTOR_IDE) && existsSync(e.dbPath));
+  const hasAnyDb = traeAgentDbEntries().some(
+    (e) => !(options?.skipGlobal && e.collector === TRAE_COLLECTOR_IDE) && existsSync(e.dbPath),
+  );
   if (!hasAnyDb && filesProcessed === 0) {
     trae.lastError = null;
     return {
@@ -267,8 +240,7 @@ export async function parseTraeIncremental(
   if (filesProcessed === 0 && (missingKeys.length > 0 || errors.length > 0)) {
     const parts = [
       ...missingKeys.map(
-        (c) =>
-          `${c}: place SQLCipher key at ${traeSqlcipherKeyPath(dataDir, c)} (see trae-db-recovery)`,
+        (c) => `${c}: place SQLCipher key at ${traeSqlcipherKeyPath(dataDir, c)} (see trae-db-recovery)`,
       ),
       ...errors,
     ];

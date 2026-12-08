@@ -3,11 +3,7 @@ import test from 'node:test';
 
 import { createLocalApiApp } from '../src/server/local-api.js';
 import { BucketStore, type LocalApiDeps } from '../src/server/state.js';
-import {
-  SYNC_SOURCE_IDS,
-  normalizeSyncSource,
-  type SyncResult,
-} from '../src/sync/index.js';
+import { SYNC_SOURCE_IDS, normalizeSyncSource, type SyncResult } from '../src/sync/index.js';
 import type { TudConfig } from '../src/types.js';
 
 test('normalizeSyncSource maps missing/empty/all to full sweep', () => {

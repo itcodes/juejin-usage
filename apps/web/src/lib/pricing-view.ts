@@ -91,8 +91,8 @@ export function filterAndSortPricingRows(
     }
     if (!normalizedQuery) return true;
     return (
-      row.model.toLocaleLowerCase().includes(normalizedQuery)
-      || provider.label.toLocaleLowerCase().includes(normalizedQuery)
+      row.model.toLocaleLowerCase().includes(normalizedQuery) ||
+      provider.label.toLocaleLowerCase().includes(normalizedQuery)
     );
   });
 

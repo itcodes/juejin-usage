@@ -16,10 +16,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { ProviderIcon } from '@/components/ProviderIcon';
-import {
-  applyPlatformFilterChange,
-  PlatformFilterSelect,
-} from '@/components/PlatformFilterSelect';
+import { applyPlatformFilterChange, PlatformFilterSelect } from '@/components/PlatformFilterSelect';
 import { ResolvedThemeContext } from '@/hooks/resolved-theme';
 import { getTauriDesktopBridge } from '@/lib/tauri-desktop';
 import type { DailyUsageRow, ModelBreakdownRow } from '@/lib/api';
@@ -35,10 +32,7 @@ import { parseDailyModelKey } from '@juejin-opensource/jusage-core/daily-model-k
 import { buildModelSourceMap } from '@/lib/chart-data';
 import type { DashboardToolUsageRow } from '@/lib/dashboard-mock-data';
 import { formatTokens, formatTokensExact } from '@/lib/format';
-import {
-  HEATMAP_STOPS_LIGHT,
-  sourceLabel,
-} from '@/lib/tokens';
+import { HEATMAP_STOPS_LIGHT, sourceLabel } from '@/lib/tokens';
 import {
   buildModelSourceFallback,
   collectPlatformSources,
@@ -70,10 +64,7 @@ const TOOLTIP_FLIP_THRESHOLD_PX = 340;
 const TOOLTIP_HALF_WIDTH_PX = 156;
 
 const DAY_LABELS = ['日', '一', '二', '三', '四', '五', '六'];
-const MONTH_LABELS = [
-  '1月', '2月', '3月', '4月', '5月', '6月',
-  '7月', '8月', '9月', '10月', '11月', '12月',
-];
+const MONTH_LABELS = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
 
 interface ActivityHeatmapProps {
   days: DailyUsageRow[];
@@ -177,10 +168,7 @@ function HeatmapTooltipContent({
           style={{ background: heatmapColors[cell.level] }}
         />
         <span className="flex-1 text-muted">总用量</span>
-        <span
-          className="font-mono font-medium tabular-nums text-foreground"
-          title={formatTokensExact(cell.value)}
-        >
+        <span className="font-mono font-medium tabular-nums text-foreground" title={formatTokensExact(cell.value)}>
           {formatTokens(cell.value)}
         </span>
       </div>
@@ -196,25 +184,17 @@ function HeatmapTooltipContent({
               <div key={key} className="grid min-w-0 gap-1">
                 <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                   <span className="flex min-w-0 items-center gap-1.5 overflow-hidden">
-                    {source && (
-                      <ProviderIcon className="shrink-0" provider={source} size={12} />
-                    )}
+                    {source && <ProviderIcon className="shrink-0" provider={source} size={12} />}
                     <span className="truncate" title={displayName}>
                       {displayName}
                     </span>
                   </span>
-                  <span
-                    className="whitespace-nowrap font-mono text-muted tabular-nums"
-                    title={formatTokensExact(val)}
-                  >
+                  <span className="whitespace-nowrap font-mono text-muted tabular-nums" title={formatTokensExact(val)}>
                     {formatTokens(val)} · {pct}%
                   </span>
                 </div>
                 <div className="h-1 overflow-hidden rounded-full bg-surface-secondary">
-                  <div
-                    className="h-full rounded-full bg-accent"
-                    style={{ width: `${pct}%` }}
-                  />
+                  <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
                 </div>
               </div>
             );
@@ -314,8 +294,7 @@ const HeatmapCellsGrid = memo(function HeatmapCellsGrid({
       {visible.map((week, wi) =>
         week.map((cell, di) => {
           if (!cell) return null;
-          const color =
-            HEATMAP_STOPS_LIGHT[cell.level] ?? HEATMAP_STOPS_LIGHT[0];
+          const color = HEATMAP_STOPS_LIGHT[cell.level] ?? HEATMAP_STOPS_LIGHT[0];
           const isSelected = selectedDate === cell.day;
           return (
             <button
@@ -330,10 +309,14 @@ const HeatmapCellsGrid = memo(function HeatmapCellsGrid({
               data-day={cell.day}
               data-week-index={wi}
               key={cell.day || `e-${wi}-${di}`}
-              style={{
-                width: cellSize, height: cellSize, background: color,
-                ...(animated && { '--week': wi, '--weekday': di }),
-              } as CSSProperties}
+              style={
+                {
+                  width: cellSize,
+                  height: cellSize,
+                  background: color,
+                  ...(animated && { '--week': wi, '--weekday': di }),
+                } as CSSProperties
+              }
               type="button"
               onClick={() => onSelectDate?.(cell.day)}
             />
@@ -378,26 +361,14 @@ export function ActivityHeatmap({
   const theme = useContext(ResolvedThemeContext);
   /** Uncontrolled fallback when parent does not own the filter. */
   const [viewMode, setViewMode] = useState<'2d' | '3d'>('2d');
-  const [internalSources, setInternalSources] = useState<string[] | null>(
-    null,
-  );
+  const [internalSources, setInternalSources] = useState<string[] | null>(null);
   const selectedSources = selectedSourcesProp ?? internalSources;
-  const setSelectedSources =
-    onSelectedSourcesChange ?? setInternalSources;
+  const setSelectedSources = onSelectedSourcesChange ?? setInternalSources;
 
   const modelSources = useMemo(() => buildModelSourceMap(models), [models]);
-  const allSources = useMemo(
-    () => collectPlatformSources(toolRows, models),
-    [models, toolRows],
-  );
-  const activeSources = useMemo(
-    () => resolveActiveKeys(allSources, selectedSources),
-    [allSources, selectedSources],
-  );
-  const sourceFallback = useMemo(
-    () => buildModelSourceFallback(models),
-    [models],
-  );
+  const allSources = useMemo(() => collectPlatformSources(toolRows, models), [models, toolRows]);
+  const activeSources = useMemo(() => resolveActiveKeys(allSources, selectedSources), [allSources, selectedSources]);
+  const sourceFallback = useMemo(() => buildModelSourceFallback(models), [models]);
   const rangeFilterShare = useMemo(
     () =>
       computeModelRowsShare(models, selectedSources, null, {
@@ -428,13 +399,7 @@ export function ActivityHeatmap({
         models: filteredModels,
       };
     });
-  }, [
-    activeSources,
-    days,
-    rangeFilterShare,
-    selectedSources,
-    sourceFallback,
-  ]);
+  }, [activeSources, days, rangeFilterShare, selectedSources, sourceFallback]);
 
   const heatmap = useMemo(
     () =>
@@ -456,10 +421,7 @@ export function ActivityHeatmap({
     !hideAxisLabels,
     edgePadding,
   );
-  const visible = useMemo(
-    () => weeks.slice(-visibleWeeks),
-    [weeks, visibleWeeks],
-  );
+  const visible = useMemo(() => weeks.slice(-visibleWeeks), [weeks, visibleWeeks]);
   const heatmapColors = HEATMAP_STOPS_LIGHT;
   void theme;
 
@@ -522,9 +484,7 @@ export function ActivityHeatmap({
 
   const handleGridPointerOver = useCallback(
     (event: ReactPointerEvent<HTMLElement | SVGElement>) => {
-      const target = (event.target as Element).closest<HTMLElement | SVGElement>(
-        '[data-day]',
-      );
+      const target = (event.target as Element).closest<HTMLElement | SVGElement>('[data-day]');
       if (!target) return;
       if (animated && event.pointerType !== 'touch' && event.currentTarget instanceof HTMLElement) {
         event.currentTarget.style.setProperty('--hover-week', target.dataset.weekIndex!);
@@ -537,9 +497,7 @@ export function ActivityHeatmap({
 
   const handleGridFocus = useCallback(
     (event: ReactFocusEvent<HTMLElement | SVGElement>) => {
-      const target = (event.target as Element).closest<HTMLElement | SVGElement>(
-        '[data-day]',
-      );
+      const target = (event.target as Element).closest<HTMLElement | SVGElement>('[data-day]');
       if (target) showTooltipFor(target);
     },
     [showTooltipFor],
@@ -553,15 +511,12 @@ export function ActivityHeatmap({
       capture: true,
       passive: true,
     });
-    return () =>
-      window.removeEventListener('scroll', onScroll, { capture: true });
+    return () => window.removeEventListener('scroll', onScroll, { capture: true });
   }, [tooltipOpen, updateTooltip]);
 
   const weekColTemplate = `${LABEL_WIDTH}px repeat(${visible.length}, ${cellSize}px)`;
   const sourceSelectValue =
-    selectedSources == null
-      ? allSources
-      : selectedSources.filter((source) => allSources.includes(source));
+    selectedSources == null ? allSources : selectedSources.filter((source) => allSources.includes(source));
   const sourceFilterSet = useMemo(
     () => (selectedSources == null ? null : new Set(activeSources)),
     [activeSources, selectedSources],
@@ -575,11 +530,7 @@ export function ActivityHeatmap({
   }, [modelSources, sourceFilterSet, tooltipCell]);
 
   if (!weeks.length) {
-    return (
-      <div className="w-full py-8 text-center text-sm text-muted">
-        暂无用量数据
-      </div>
-    );
+    return <div className="w-full py-8 text-center text-sm text-muted">暂无用量数据</div>;
   }
 
   let tooltipNode: ReactNode = null;
@@ -588,10 +539,7 @@ export function ActivityHeatmap({
     const spaceBelow = window.innerHeight - tooltip.bottom - 16;
     const placeBelow = spaceAbove < tooltipFlipThreshold && spaceBelow >= spaceAbove;
     const inset = Math.min(tooltipHalfWidth, window.innerWidth / 2);
-    const clampedLeft = Math.min(
-      Math.max(tooltip.left, inset),
-      window.innerWidth - inset,
-    );
+    const clampedLeft = Math.min(Math.max(tooltip.left, inset), window.innerWidth - inset);
     tooltipNode = createPortal(
       <div
         className={cn(
@@ -609,10 +557,7 @@ export function ActivityHeatmap({
         }}
       >
         <div
-          className={
-            tooltipSurfaceClassName ??
-            'rounded-[10px] bg-overlay p-3 text-overlay-foreground shadow-surface'
-          }
+          className={tooltipSurfaceClassName ?? 'rounded-[10px] bg-overlay p-3 text-overlay-foreground shadow-surface'}
         >
           {renderTooltip ? (
             renderTooltip({
@@ -638,172 +583,172 @@ export function ActivityHeatmap({
     <div ref={containerRef} className="w-full min-w-0">
       {!hidePlatformFilter || !embedded ? (
         <div className="mb-2 flex items-center justify-end gap-3">
-          {!embedded ? (
-            <span className="mr-auto text-xs text-muted">
-              {getTimezoneLabel()}
-            </span>
-          ) : null}
+          {!embedded ? <span className="mr-auto text-xs text-muted">{getTimezoneLabel()}</span> : null}
           {!hidePlatformFilter ? (
             <PlatformFilterSelect
               allSources={allSources}
               value={sourceSelectValue}
-              onChange={(keys) =>
-                applyPlatformFilterChange(keys, allSources, setSelectedSources)
-              }
+              onChange={(keys) => applyPlatformFilterChange(keys, allSources, setSelectedSources)}
             />
           ) : null}
         </div>
       ) : null}
 
       {selectedSources != null && activeSources.length === 0 ? (
-        <div className="w-full py-8 text-center text-sm text-muted">
-          请至少选择一个平台
-        </div>
+        <div className="w-full py-8 text-center text-sm text-muted">请至少选择一个平台</div>
       ) : (
         <>
-      {viewMode === '3d' ? (
-        <IsometricHeatmapGrid
-          heatmapColors={heatmapColors}
-          monthMarkers={monthMarkers}
-          onBlur={scheduleHideTooltip}
-          onFocus={handleGridFocus}
-          onPointerLeave={scheduleHideTooltip}
-          onPointerOver={handleGridPointerOver}
-          onSelectDate={onSelectDate}
-          selectedDate={selectedDate}
-          visible={visible}
-        />
-      ) : (
-      <div className="w-full overflow-hidden" style={{ padding: edgePadding }}>
-        <div className="w-full min-w-0">
-            {!hideAxisLabels && <div
-              className="mb-1.5 text-xs font-medium text-muted"
-              style={{
-                display: 'grid',
-                gridTemplateColumns: weekColTemplate,
-                columnGap: CELL_GAP,
-              }}
-            >
-              <span />
-              {monthMarkers.map((m) => (
-                <span
-                  key={`${m.label}-${m.index}`}
+          {viewMode === '3d' ? (
+            <IsometricHeatmapGrid
+              heatmapColors={heatmapColors}
+              monthMarkers={monthMarkers}
+              onBlur={scheduleHideTooltip}
+              onFocus={handleGridFocus}
+              onPointerLeave={scheduleHideTooltip}
+              onPointerOver={handleGridPointerOver}
+              onSelectDate={onSelectDate}
+              selectedDate={selectedDate}
+              visible={visible}
+            />
+          ) : (
+            <div className="w-full overflow-hidden" style={{ padding: edgePadding }}>
+              <div className="w-full min-w-0">
+                {!hideAxisLabels && (
+                  <div
+                    className="mb-1.5 text-xs font-medium text-muted"
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: weekColTemplate,
+                      columnGap: CELL_GAP,
+                    }}
+                  >
+                    <span />
+                    {monthMarkers.map((m) => (
+                      <span
+                        key={`${m.label}-${m.index}`}
+                        style={{
+                          gridColumnStart: m.index + 2,
+                          whiteSpace: 'nowrap',
+                          justifySelf: m.index === visible.length - 1 ? 'end' : undefined,
+                        }}
+                      >
+                        {m.label}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <div
                   style={{
-                    gridColumnStart: m.index + 2,
-                    whiteSpace: 'nowrap',
-                    justifySelf: m.index === visible.length - 1 ? 'end' : undefined,
+                    display: 'grid',
+                    gridTemplateColumns: hideAxisLabels ? 'minmax(0, 1fr)' : `${LABEL_WIDTH}px minmax(0, 1fr)`,
+                    columnGap: CELL_GAP,
                   }}
                 >
-                  {m.label}
-                </span>
-              ))}
-            </div>}
+                  {!hideAxisLabels && (
+                    <div
+                      className="pr-1 text-xs font-medium text-muted"
+                      style={{
+                        display: 'grid',
+                        gridTemplateRows: `repeat(7, ${cellSize}px)`,
+                        rowGap: CELL_GAP,
+                      }}
+                    >
+                      {DAY_LABELS.map((l) => (
+                        <span key={l} className="flex items-center" style={{ lineHeight: 1 }}>
+                          {l}
+                        </span>
+                      ))}
+                    </div>
+                  )}
 
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: hideAxisLabels ? 'minmax(0, 1fr)' : `${LABEL_WIDTH}px minmax(0, 1fr)`,
-                columnGap: CELL_GAP,
-              }}
-            >
-              {!hideAxisLabels && <div
-                className="pr-1 text-xs font-medium text-muted"
-                style={{
-                  display: 'grid',
-                  gridTemplateRows: `repeat(7, ${cellSize}px)`,
-                  rowGap: CELL_GAP,
-                }}
-              >
-                {DAY_LABELS.map((l) => (
-                  <span key={l} className="flex items-center" style={{ lineHeight: 1 }}>
-                    {l}
-                  </span>
-                ))}
-              </div>}
-
-              <HeatmapCellsGrid
-                animated={animated}
-                cellSize={cellSize}
-                onBlur={scheduleHideTooltip}
-                onFocus={handleGridFocus}
-                onPointerLeave={scheduleHideTooltip}
-                onPointerOver={handleGridPointerOver}
-                onSelectDate={onSelectDate}
-                selectedDate={selectedDate}
-                visible={visible}
-              />
-            </div>
-        </div>
-      </div>
-      )}
-
-      {hideLegend && !showViewToggle ? null : (
-        <div className="mt-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-3">
-            {showViewToggle ? (
-              <Tabs
-                aria-label="热力图视图切换"
-                className="w-fit shrink-0 text-center"
-                selectedKey={viewMode}
-                onSelectionChange={(key) => {
-                  updateTooltip(null);
-                  setViewMode(String(key) as '2d' | '3d');
-                }}
-              >
-                <Tabs.ListContainer>
-                  <Tabs.List
-                    aria-label="热力图视图切换"
-                    className="w-fit *:h-6 *:w-fit *:px-2.5 *:text-xs *:font-normal *:data-[selected=true]:text-accent-foreground"
-                  >
-                    <Tabs.Tab id="2d">
-                      <span className="text-xs font-normal">2D</span>
-                      <Tabs.Indicator className="bg-accent" />
-                    </Tabs.Tab>
-                    <Tabs.Tab id="3d">
-                      <span className="text-xs font-normal">3D</span>
-                      <Tabs.Indicator className="bg-accent" />
-                    </Tabs.Tab>
-                  </Tabs.List>
-                </Tabs.ListContainer>
-              </Tabs>
-            ) : null}
-            {!hideLegend && !tauriDesktop ? (
-              <span className="text-xs font-medium text-muted">{getTimezoneLabel()}</span>
-            ) : null}
-          </div>
-
-          {hideLegend ? null : tauriDesktop ? (
-            <div aria-label="用量强度" className="flex items-center gap-1.5">
-              {heatmapColors.map((color, index) => (
-                <span key={index} aria-label={`强度 ${index}`}
-                  className="size-3 rounded-[3px] border border-black/5"
-                  style={{ background: color }} />
-              ))}
-            </div>
-          ) : (
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-muted">少</span>
-              <div className="flex gap-1">
-                {heatmapColors.map((color, index) => (
-                  <span key={index} className="size-3 rounded-[2px]" style={{ background: color }} />
-                ))}
+                  <HeatmapCellsGrid
+                    animated={animated}
+                    cellSize={cellSize}
+                    onBlur={scheduleHideTooltip}
+                    onFocus={handleGridFocus}
+                    onPointerLeave={scheduleHideTooltip}
+                    onPointerOver={handleGridPointerOver}
+                    onSelectDate={onSelectDate}
+                    selectedDate={selectedDate}
+                    visible={visible}
+                  />
+                </div>
               </div>
-              <span className="text-xs text-muted">多</span>
             </div>
           )}
-        </div>
-      )}
 
-      {tooltipNode}
+          {hideLegend && !showViewToggle ? null : (
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-3">
+                {showViewToggle ? (
+                  <Tabs
+                    aria-label="热力图视图切换"
+                    className="w-fit shrink-0 text-center"
+                    selectedKey={viewMode}
+                    onSelectionChange={(key) => {
+                      updateTooltip(null);
+                      setViewMode(String(key) as '2d' | '3d');
+                    }}
+                  >
+                    <Tabs.ListContainer>
+                      <Tabs.List
+                        aria-label="热力图视图切换"
+                        className="w-fit *:h-6 *:w-fit *:px-2.5 *:text-xs *:font-normal *:data-[selected=true]:text-accent-foreground"
+                      >
+                        <Tabs.Tab id="2d">
+                          <span className="text-xs font-normal">2D</span>
+                          <Tabs.Indicator className="bg-accent" />
+                        </Tabs.Tab>
+                        <Tabs.Tab id="3d">
+                          <span className="text-xs font-normal">3D</span>
+                          <Tabs.Indicator className="bg-accent" />
+                        </Tabs.Tab>
+                      </Tabs.List>
+                    </Tabs.ListContainer>
+                  </Tabs>
+                ) : null}
+                {!hideLegend && !tauriDesktop ? (
+                  <span className="text-xs font-medium text-muted">{getTimezoneLabel()}</span>
+                ) : null}
+              </div>
+
+              {hideLegend ? null : tauriDesktop ? (
+                <div aria-label="用量强度" className="flex items-center gap-1.5">
+                  {heatmapColors.map((color, index) => (
+                    <span
+                      key={index}
+                      aria-label={`强度 ${index}`}
+                      className="size-3 rounded-[3px] border border-black/5"
+                      style={{ background: color }}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-muted">少</span>
+                  <div className="flex gap-1">
+                    {heatmapColors.map((color, index) => (
+                      <span key={index} className="size-3 rounded-[2px]" style={{ background: color }} />
+                    ))}
+                  </div>
+                  <span className="text-xs text-muted">多</span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {tooltipNode}
         </>
       )}
-
     </div>
   );
 
   if (embedded) return grid;
 
   return (
-    <Card><Card.Content>{grid}</Card.Content></Card>
+    <Card>
+      <Card.Content>{grid}</Card.Content>
+    </Card>
   );
 }

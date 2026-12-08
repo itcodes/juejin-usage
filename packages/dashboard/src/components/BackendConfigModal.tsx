@@ -1,17 +1,8 @@
-import { Gear } from "@gravity-ui/icons";
-import { Button, Modal } from "@heroui/react";
-import {
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useState,
-} from "react";
-import { SettingsPanel } from "@/components/SettingsPanel";
-import {
-  OPEN_SETTINGS_EVENT,
-  type OpenSettingsDetail,
-  type SettingsTabId,
-} from "@/lib/shell-events";
+import { Gear } from '@gravity-ui/icons';
+import { Button, Modal } from '@heroui/react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import { SettingsPanel } from '@/components/SettingsPanel';
+import { OPEN_SETTINGS_EVENT, type OpenSettingsDetail, type SettingsTabId } from '@/lib/shell-events';
 
 interface BackendConfigModalProps {
   /** Custom trigger; when omitted and uncontrolled, renders a default tertiary button. */
@@ -38,7 +29,7 @@ export function BackendConfigModal({
   onTabChange,
 }: BackendConfigModalProps = {}) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
-  const [uncontrolledTab, setUncontrolledTab] = useState<SettingsTabId>("sync");
+  const [uncontrolledTab, setUncontrolledTab] = useState<SettingsTabId>('sync');
   const isControlled = controlledOpen !== undefined;
   const isOpen = isControlled ? controlledOpen : uncontrolledOpen;
   const activeTab = controlledTab ?? uncontrolledTab;
@@ -74,26 +65,14 @@ export function BackendConfigModal({
     <>
       {!hideTrigger &&
         (trigger ?? (
-          <Button
-            aria-label="设置"
-            onPress={() => setOpen(true)}
-            variant="tertiary"
-          >
+          <Button aria-label="设置" onPress={() => setOpen(true)} variant="tertiary">
             <Gear />
             设置
           </Button>
         ))}
 
-      <Modal.Backdrop
-        isOpen={isOpen}
-        onOpenChange={setOpen}
-        variant="opaque"
-      >
-        <Modal.Container
-          className="w-full max-w-[720px] sm:w-[720px]"
-          scroll="inside"
-          size="lg"
-        >
+      <Modal.Backdrop isOpen={isOpen} onOpenChange={setOpen} variant="opaque">
+        <Modal.Container className="w-full max-w-[720px] sm:w-[720px]" scroll="inside" size="lg">
           <Modal.Dialog
             aria-label="设置"
             className="flex h-[min(720px,90vh)] max-h-[90vh] w-full flex-col overflow-hidden sm:w-[640px] sm:max-w-[640px]"

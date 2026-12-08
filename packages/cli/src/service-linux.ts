@@ -50,12 +50,7 @@ function envLine(key: string, value: string): string {
   return `Environment="${assignment.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 }
 
-export function buildLinuxUnit(
-  nodePath: string,
-  args: readonly string[],
-  home: string,
-  logPath: string,
-): string {
+export function buildLinuxUnit(nodePath: string, args: readonly string[], home: string, logPath: string): string {
   const execStart = [nodePath, ...args].map(systemdQuote).join(' ');
   const quotedHome = systemdQuote(home);
   const output = `append:${systemdQuote(logPath)}`;
@@ -82,12 +77,7 @@ WantedBy=default.target
 }
 
 function isCommandMissing(err: unknown): boolean {
-  return (
-    typeof err === 'object' &&
-    err !== null &&
-    'code' in err &&
-    (err as { code: unknown }).code === 'ENOENT'
-  );
+  return typeof err === 'object' && err !== null && 'code' in err && (err as { code: unknown }).code === 'ENOENT';
 }
 
 function runSystemctl(args: string[]): { ok: boolean; stderr: string; missing: boolean } {
@@ -103,9 +93,7 @@ function runSystemctl(args: string[]): { ok: boolean; stderr: string; missing: b
 function assertSystemdUser(): void {
   const probe = runSystemctl(['show-environment']);
   if (probe.missing) {
-    throw new Error(
-      `jusage service 在 Linux 上需要 systemd 用户服务，未找到 systemctl。${SYSTEMD_HINT}`,
-    );
+    throw new Error(`jusage service 在 Linux 上需要 systemd 用户服务，未找到 systemctl。${SYSTEMD_HINT}`);
   }
   if (!probe.ok) {
     throw new Error(

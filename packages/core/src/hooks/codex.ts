@@ -208,13 +208,13 @@ export function isOwnCodexNotifyCmd(notify: string[] | null): boolean {
 export function isLegacyCodexNotifyCmd(notify: string[] | null, notifyPath: string): boolean {
   if (!notify || notify.length !== 1) return false;
   const entry = notify[0] ?? '';
-  return (
-    /notify\.(mjs|sh|cmd)/.test(entry) &&
-    (entry.includes('--source=codex') || entry.includes(notifyPath))
-  );
+  return /notify\.(mjs|sh|cmd)/.test(entry) && (entry.includes('--source=codex') || entry.includes(notifyPath));
 }
 
-async function upsertCodexNotify(notifyPath: string, dataDir: string): Promise<{ changed: boolean; configured: boolean }> {
+async function upsertCodexNotify(
+  notifyPath: string,
+  dataDir: string,
+): Promise<{ changed: boolean; configured: boolean }> {
   const configPath = codexConfigPath();
   if (!existsSync(configPath)) {
     return { changed: false, configured: false };
@@ -266,9 +266,7 @@ export async function isCodexHookConfigured(notifyPath: string): Promise<boolean
   return notify || hooksJson;
 }
 
-export async function setupCodexHook(
-  dataDir: string,
-): Promise<{ notifyPath: string; hookOk: boolean }> {
+export async function setupCodexHook(dataDir: string): Promise<{ notifyPath: string; hookOk: boolean }> {
   const notifyPath = await writeNotifyScript(dataDir);
   let hookOk = false;
   try {

@@ -3,33 +3,21 @@ import { readFile } from 'node:fs/promises';
 import { appendJsonLog, measureCpuPhase } from '../debug-log.js';
 import { notifySignalPath, syncLogPath } from '../paths.js';
 import { writeSyncDone } from '../signals.js';
-import {
-  collectWrittenBuckets,
-  syncAll,
-  syncAllStaggered,
-  type SyncResult,
-} from '../sync/index.js';
+import { collectWrittenBuckets, syncAll, syncAllStaggered, type SyncResult } from '../sync/index.js';
 import type { TudConfig } from '../types.js';
 import { maybeUploadAfterSync } from '../upload/client.js';
 import { watchSyncSignals } from './sync-watcher.js';
 
 export type SyncSignalName = 'notify.signal' | 'sync.done';
 
-export type SyncAllFn = (
-  dataDir: string,
-  config: TudConfig,
-  source?: string,
-) => Promise<SyncResult[]>;
+export type SyncAllFn = (dataDir: string, config: TudConfig, source?: string) => Promise<SyncResult[]>;
 
 export interface SignalSyncDeps {
   dataDir: string;
   getConfig: () => TudConfig;
   setConfig?: (config: TudConfig) => void;
   /** Apply the completed sync's changes to BucketStore and notify the UI. */
-  refreshFromDisk: (
-    results?: SyncResult[],
-    opts?: { quiet?: boolean; forceNotify?: boolean },
-  ) => void | Promise<void>;
+  refreshFromDisk: (results?: SyncResult[], opts?: { quiet?: boolean; forceNotify?: boolean }) => void | Promise<void>;
   /** When true, notify.signal triggers sync+upload. Observer mode ignores notify. */
   isOwner: () => boolean;
   loadConfig: (dataDir?: string) => Promise<{ dir: string; config: TudConfig }>;
@@ -46,9 +34,7 @@ export interface SignalSyncDeps {
  * Read optional `source` from notify.signal JSON payload.
  * Missing / invalid file → undefined (full sync).
  */
-export async function readNotifySignalSource(
-  dataDir: string,
-): Promise<string | undefined> {
+export async function readNotifySignalSource(dataDir: string): Promise<string | undefined> {
   try {
     const raw = (await readFile(notifySignalPath(dataDir), 'utf8')).trim();
     if (!raw) return undefined;
@@ -78,10 +64,7 @@ export function createSyncRunner(deps: {
   getConfig: () => TudConfig;
   setConfig?: (config: TudConfig) => void;
   loadConfig: (dataDir?: string) => Promise<{ dir: string; config: TudConfig }>;
-  afterSync?: (
-    results: SyncResult[],
-    opts?: { quiet?: boolean; forceNotify?: boolean },
-  ) => void | Promise<void>;
+  afterSync?: (results: SyncResult[], opts?: { quiet?: boolean; forceNotify?: boolean }) => void | Promise<void>;
   /** Fired once after a staggered round so UI can refresh without 30 notifies. */
   onRoundComplete?: (wroteAny: boolean) => void | Promise<void>;
   syncAllFn?: SyncAllFn;
@@ -92,10 +75,7 @@ export function createSyncRunner(deps: {
   let inFlight: Promise<SyncResult[]> | null = null;
   const runSyncAll = deps.syncAllFn ?? syncAll;
 
-  const runSync = async (
-    reason: string,
-    source?: string,
-  ): Promise<SyncResult[]> => {
+  const runSync = async (reason: string, source?: string): Promise<SyncResult[]> => {
     if (inFlight) return inFlight;
     inFlight = (async () => {
       const logPath = syncLogPath(deps.dataDir);
@@ -110,12 +90,7 @@ export function createSyncRunner(deps: {
         ...(source ? { source } : {}),
       });
       try {
-        const { config: cfg } = await measureCpuPhase(
-          logPath,
-          'load_config',
-          {},
-          () => deps.loadConfig(deps.dataDir),
-        );
+        const { config: cfg } = await measureCpuPhase(logPath, 'load_config', {}, () => deps.loadConfig(deps.dataDir));
         deps.setConfig?.(cfg);
 
         let results: SyncResult[];
@@ -134,11 +109,8 @@ export function createSyncRunner(deps: {
               if (result.writtenBuckets.length > 0) wroteAny = true;
               // Apply quietly — one UI notify at end of the round if anything changed.
               if (deps.afterSync) {
-                await measureCpuPhase(
-                  logPath,
-                  'after_sync',
-                  { source: result.source, quiet: true },
-                  () => deps.afterSync?.([result], { quiet: true }),
+                await measureCpuPhase(logPath, 'after_sync', { source: result.source, quiet: true }, () =>
+                  deps.afterSync?.([result], { quiet: true }),
                 );
               }
             },
@@ -147,18 +119,12 @@ export function createSyncRunner(deps: {
         } else {
           results = await runSyncAll(deps.dataDir, cfg, source);
           if (deps.afterSync) {
-            await measureCpuPhase(logPath, 'after_sync', {}, () =>
-              deps.afterSync?.(results),
-            );
+            await measureCpuPhase(logPath, 'after_sync', {}, () => deps.afterSync?.(results));
           }
         }
 
         const cloudUpload = await measureCpuPhase(logPath, 'upload', {}, () =>
-          maybeUploadAfterSync(
-            deps.dataDir,
-            cfg,
-            collectWrittenBuckets(results),
-          ),
+          maybeUploadAfterSync(deps.dataDir, cfg, collectWrittenBuckets(results)),
         );
         await writeSyncDone(deps.dataDir);
         const { config: nextCfg } = await deps.loadConfig(deps.dataDir);

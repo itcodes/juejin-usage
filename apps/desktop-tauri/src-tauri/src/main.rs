@@ -1,8 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-mod gateway_vault;
 mod app_settings;
 mod desktop;
 mod diagnostics;
+mod gateway_vault;
 mod native_daily;
 mod notch_receipt;
 mod pet;
@@ -337,11 +337,20 @@ mod tests {
 
     #[test]
     fn pet_window_is_restricted_to_readonly_pet_endpoints() {
-        assert!(validate_pet_request("GET", "/functions/tud-usage-daily?days=7"));
-        assert!(validate_pet_request("GET", "/functions/tud-desktop-pets/sprite?id=custom"));
+        assert!(validate_pet_request(
+            "GET",
+            "/functions/tud-usage-daily?days=7"
+        ));
+        assert!(validate_pet_request(
+            "GET",
+            "/functions/tud-desktop-pets/sprite?id=custom"
+        ));
         assert!(!validate_pet_request("POST", "/functions/tud-usage-daily"));
         assert!(!validate_pet_request("GET", "/functions/tud-config"));
-        assert!(!validate_pet_request("POST", "/functions/tud-agent-router/start"));
+        assert!(!validate_pet_request(
+            "POST",
+            "/functions/tud-agent-router/start"
+        ));
     }
     #[test]
     fn recognizes_dashboard_association_without_taking_electron_protocol() {

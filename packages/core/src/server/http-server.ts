@@ -20,10 +20,7 @@ export function createHttpServer(opts: HttpServerOptions): Server {
 
     if (isApiPath(url)) {
       try {
-        const body =
-          req.method !== 'GET' && req.method !== 'HEAD'
-            ? await readBody(req)
-            : undefined;
+        const body = req.method !== 'GET' && req.method !== 'HEAD' ? await readBody(req) : undefined;
 
         const headers = new Headers();
         for (const [k, v] of Object.entries(req.headers)) {
@@ -76,11 +73,7 @@ function readBody(req: import('node:http').IncomingMessage): Promise<Uint8Array 
   });
 }
 
-export function listenServer(
-  server: Server,
-  host: string,
-  port: number,
-): Promise<{ port: number }> {
+export function listenServer(server: Server, host: string, port: number): Promise<{ port: number }> {
   return new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(port, host, () => {

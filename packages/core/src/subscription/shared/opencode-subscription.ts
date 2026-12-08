@@ -29,9 +29,7 @@ export interface OpenCodeSubscriptionSnapshot {
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown>
-    : null;
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }
 
 function boundedPercent(value: unknown): number | null {
@@ -70,10 +68,7 @@ function pickWindow(raw: Record<string, unknown>, minutes: number | null): OpenC
 }
 
 /** Normalize OpenCode Go's `GET /zen/go/v1/usage` response into tray-shaped windows. */
-export function mapOpenCodeUsage(value: unknown): Pick<
-  OpenCodeSubscriptionSnapshot,
-  'planLabel' | 'limits'
-> {
+export function mapOpenCodeUsage(value: unknown): Pick<OpenCodeSubscriptionSnapshot, 'planLabel' | 'limits'> {
   const root = asRecord(value);
   if (!root) return { planLabel: null, limits: [] };
 
@@ -95,10 +90,7 @@ export function mapOpenCodeUsage(value: unknown): Pick<
     const record = asRecord(item);
     if (!record) continue;
     const minutes = Number(record.windowDurationMins ?? record.windowMins ?? record.minutes);
-    const window = pickWindow(
-      record,
-      Number.isFinite(minutes) ? minutes : null,
-    );
+    const window = pickWindow(record, Number.isFinite(minutes) ? minutes : null);
     if (!window) continue;
     if (window.id === 'five-hour' && !fiveHour) fiveHour = window;
     if (window.id === 'weekly' && !weekly) weekly = window;

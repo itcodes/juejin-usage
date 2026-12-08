@@ -15,11 +15,7 @@ interface ServerLoginGateProps {
  * Dashboard-only login boundary. Other public pages remain browsable while
  * personal usage data requires a signed-in Juejin session.
  */
-export function ServerLoginGate({
-  loading,
-  onRetry,
-  onDownload,
-}: ServerLoginGateProps) {
+export function ServerLoginGate({ loading, onRetry, onDownload }: ServerLoginGateProps) {
   const [message, setMessage] = useState('');
 
   const retry = async () => {

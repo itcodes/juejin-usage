@@ -1,15 +1,32 @@
 import type { RouterPreset } from '@juejin-opensource/jusage-core/agent-router/presets';
-import type { AgentGateway, AgentRouterConfig, LocalLoginStatus, SubscriptionState } from '@juejin-opensource/jusage-core/agent-router';
+import type {
+  AgentGateway,
+  AgentRouterConfig,
+  LocalLoginStatus,
+  SubscriptionState,
+} from '@juejin-opensource/jusage-core/agent-router';
 export function hasAgentRouter(): boolean {
-  return typeof window !== 'undefined' && (window as unknown as { tud?: { runtime?: string } }).tud?.runtime === 'tauri';
+  return (
+    typeof window !== 'undefined' && (window as unknown as { tud?: { runtime?: string } }).tud?.runtime === 'tauri'
+  );
 }
 
 export interface AgentRouterSnapshot extends ReturnType<AgentGateway['status']> {
-  archive?: { directory: string; enabled: boolean; error: string | null; pending: number; maxBytes: number; maxBodyBytes: number };
+  archive?: {
+    directory: string;
+    enabled: boolean;
+    error: string | null;
+    pending: number;
+    maxBytes: number;
+    maxBodyBytes: number;
+  };
   history: { error: string | null; pending: number };
   config: AgentRouterConfig;
   presets?: RouterPreset[];
-  error: string | null; credentialError?: string | null; providers: Array<{ id: string; ready: boolean; saved?: boolean; subscription?: SubscriptionState }>; localLogins: LocalLoginStatus[];
+  error: string | null;
+  credentialError?: string | null;
+  providers: Array<{ id: string; ready: boolean; saved?: boolean; subscription?: SubscriptionState }>;
+  localLogins: LocalLoginStatus[];
 }
 export async function routerRequest<T>(path = '', init?: RequestInit): Promise<T> {
   if (!hasAgentRouter()) throw new Error('AgentRouter 仅在 Tauri 客户端提供');
@@ -20,8 +37,9 @@ export async function routerRequest<T>(path = '', init?: RequestInit): Promise<T
 /** Older sidecars return a plain-text 404; don't expose WebView JSON errors. */
 export async function readRouterResponse<T>(response: Response): Promise<T> {
   let value: unknown;
-  try { value = await response.json(); }
-  catch {
+  try {
+    value = await response.json();
+  } catch {
     if (response.status === 404) throw new Error(routerErrorMessage('ROUTE_NOT_FOUND'));
     throw new Error(`本地网关响应无效（HTTP ${response.status}），请重启客户端后重试。`);
   }
@@ -122,7 +140,13 @@ const messages: Record<string, string> = {
   GATEWAY_STOPPED: '网关未启动。',
   GATEWAY_FAILED: '网关请求失败。',
 };
-export function routerErrorMessage(code: string) { return messages[code] ?? code; }
+export function routerErrorMessage(code: string) {
+  return messages[code] ?? code;
+}
 export function saveRouter(config: AgentRouterConfig) {
-  return routerRequest('/config', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(config) });
+  return routerRequest('/config', {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(config),
+  });
 }

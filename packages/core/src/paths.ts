@@ -174,7 +174,9 @@ export function kimiDesktopDataDir(): string {
 export function kimiDesktopShareDir(): string {
   const dataDir = kimiDesktopDataDir();
   try {
-    const config = JSON.parse(readFileSync(join(dataDir, 'daimon-storage.json'), 'utf-8')) as { shareDir?: unknown } | null;
+    const config = JSON.parse(readFileSync(join(dataDir, 'daimon-storage.json'), 'utf-8')) as {
+      shareDir?: unknown;
+    } | null;
     const shareDir = typeof config?.shareDir === 'string' ? config.shareDir.trim() : '';
     if (isAbsolute(shareDir)) return shareDir;
   } catch {
@@ -440,14 +442,7 @@ export function qoderIdeVariants(): QoderIdeVariant[] {
 
 /** Path to SharedClientCache/cache/db/local.db for a Qoder IDE variant. */
 export function qoderIdeLocalDbPath(appSupportName: string): string {
-  return join(
-    appSupportBase(),
-    appSupportName,
-    'SharedClientCache',
-    'cache',
-    'db',
-    'local.db',
-  );
+  return join(appSupportBase(), appSupportName, 'SharedClientCache', 'cache', 'db', 'local.db');
 }
 
 export function qoderIdeLocalDbEntries(): Array<{
@@ -484,13 +479,7 @@ export function traeVariants(): TraeVariant[] {
 
 /** Encrypted AI-agent database for Trae / Trae CN. */
 export function traeAgentDbPath(appSupportName: string): string {
-  return join(
-    appSupportBase(),
-    appSupportName,
-    'ModularData',
-    'ai-agent',
-    'database.db',
-  );
+  return join(appSupportBase(), appSupportName, 'ModularData', 'ai-agent', 'database.db');
 }
 
 export function traeAgentDbEntries(): Array<{

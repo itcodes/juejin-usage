@@ -19,23 +19,11 @@ export function macosPlistPath(): string {
 }
 
 function escapeXml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function defaultPath(nodePath: string): string {
-  const parts = [
-    dirname(nodePath),
-    '/usr/local/bin',
-    '/opt/homebrew/bin',
-    '/usr/bin',
-    '/bin',
-    '/usr/sbin',
-    '/sbin',
-  ];
+  const parts = [dirname(nodePath), '/usr/local/bin', '/opt/homebrew/bin', '/usr/bin', '/bin', '/usr/sbin', '/sbin'];
   return [...new Set(parts)].join(':');
 }
 
@@ -43,9 +31,7 @@ function buildPlist(cliBinPath: string, dataDir: string): string {
   const { nodePath, args } = resolveServiceCommand(cliBinPath);
   const logPath = daemonLogPath(dataDir);
   const home = homedir();
-  const programArgs = [nodePath, ...args]
-    .map((a) => `    <string>${escapeXml(a)}</string>`)
-    .join('\n');
+  const programArgs = [nodePath, ...args].map((a) => `    <string>${escapeXml(a)}</string>`).join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

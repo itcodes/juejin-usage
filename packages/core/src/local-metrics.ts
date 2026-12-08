@@ -44,24 +44,15 @@ export function localEvidence(
     cacheWriteComplete,
     missingReasons: [
       ...(!requestCountComplete ? ['ambiguous_request' as const] : []),
-      ...(!cacheReadComplete || !cacheWriteComplete
-        ? ['missing_fields' as const]
-        : []),
+      ...(!cacheReadComplete || !cacheWriteComplete ? ['missing_fields' as const] : []),
     ],
   };
 }
 
 /** Missing optional cache fields mean zero only in the explicitly adapted formats. */
-export function validUsageFields(
-  required: unknown[],
-  optional: unknown[] = [],
-): boolean {
-  const valid = (value: unknown) =>
-    typeof value === 'number' && Number.isFinite(value) && value >= 0;
-  return (
-    required.every(valid) &&
-    optional.every((value) => value === undefined || valid(value))
-  );
+export function validUsageFields(required: unknown[], optional: unknown[] = []): boolean {
+  const valid = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0;
+  return required.every(valid) && optional.every((value) => value === undefined || valid(value));
 }
 
 export function mergeLocalEvidence(
@@ -71,8 +62,7 @@ export function mergeLocalEvidence(
   return {
     version: 1,
     requestCount: (a?.requestCount ?? 0) + (b?.requestCount ?? 0),
-    requestCountComplete:
-      !!a?.requestCountComplete && !!b?.requestCountComplete,
+    requestCountComplete: !!a?.requestCountComplete && !!b?.requestCountComplete,
     cacheReadComplete: !!a?.cacheReadComplete && !!b?.cacheReadComplete,
     cacheWriteComplete: !!a?.cacheWriteComplete && !!b?.cacheWriteComplete,
     missingReasons: [
@@ -103,19 +93,11 @@ const LEGACY_CACHE_SOURCES = new Set(['claude', 'codex', 'cursor', 'opencode']);
 
 /** The historical parsers for these sources already store disjoint cache fields. */
 export function metricsFromBucket(row: QueueBucket): LocalUsageMetrics {
-  if (
-    row.total_tokens === 0 &&
-    row.conversation_count === 0 &&
-    !row.local_metrics?.requestCount
-  ) {
+  if (row.total_tokens === 0 && row.conversation_count === 0 && !row.local_metrics?.requestCount) {
     return emptyLocalMetrics();
   }
-  const evidence =
-    row.local_metrics?.version === 1 ? row.local_metrics : undefined;
-  const countValid =
-    evidence &&
-    Number.isSafeInteger(evidence.requestCount) &&
-    evidence.requestCount >= 0;
+  const evidence = row.local_metrics?.version === 1 ? row.local_metrics : undefined;
+  const countValid = evidence && Number.isSafeInteger(evidence.requestCount) && evidence.requestCount >= 0;
   const safeToken = (n: number) => (Number.isFinite(n) && n >= 0 ? n : 0);
   const valid = [
     row.input_tokens,
@@ -125,15 +107,11 @@ export function metricsFromBucket(row: QueueBucket): LocalUsageMetrics {
     row.reasoning_output_tokens,
   ].every((n) => Number.isFinite(n) && n >= 0);
   const legacyCache = LEGACY_CACHE_SOURCES.has(row.source);
-  const readKnown =
-    valid && (evidence ? evidence.cacheReadComplete : legacyCache);
-  const writeKnown =
-    valid && (evidence ? evidence.cacheWriteComplete : legacyCache);
+  const readKnown = valid && (evidence ? evidence.cacheReadComplete : legacyCache);
+  const writeKnown = valid && (evidence ? evidence.cacheWriteComplete : legacyCache);
   // Prefer measured request counts; recorded conversations provide a lower bound.
   const conversationKnown =
-    !countValid &&
-    Number.isSafeInteger(row.conversation_count) &&
-    row.conversation_count > 0
+    !countValid && Number.isSafeInteger(row.conversation_count) && row.conversation_count > 0
       ? row.conversation_count
       : 0;
   const result: LocalUsageMetrics = {
@@ -143,20 +121,13 @@ export function metricsFromBucket(row: QueueBucket): LocalUsageMetrics {
     cacheWriteTokens: writeKnown ? row.cache_creation_input_tokens : null,
     outputTokens: safeToken(row.output_tokens),
     reasoningOutputTokens: safeToken(row.reasoning_output_tokens),
-    requestCount:
-      countValid && evidence.requestCountComplete
-        ? evidence.requestCount
-        : null,
+    requestCount: countValid && evidence.requestCountComplete ? evidence.requestCount : null,
     knownRequestCount: countValid ? evidence.requestCount : conversationKnown,
     cacheHitRate: null,
     missingReasons: [
       ...new Set<LocalMetricMissingReason>([
-        ...(evidence?.missingReasons ?? [
-          legacyCache ? 'legacy_data' : 'unsupported_source',
-        ]),
-        ...(!valid || (evidence && !countValid)
-          ? ['invalid_usage' as const]
-          : []),
+        ...(evidence?.missingReasons ?? [legacyCache ? 'legacy_data' : 'unsupported_source']),
+        ...(!valid || (evidence && !countValid) ? ['invalid_usage' as const] : []),
       ]),
     ].sort(),
   };
@@ -169,10 +140,7 @@ function nullableSum(a: number | null, b: number | null): number | null {
 }
 
 export function cacheHitRate(
-  metrics: Pick<
-    LocalUsageMetrics,
-    'uncachedInputTokens' | 'cacheReadTokens' | 'cacheWriteTokens'
-  >,
+  metrics: Pick<LocalUsageMetrics, 'uncachedInputTokens' | 'cacheReadTokens' | 'cacheWriteTokens'>,
 ): number | null {
   const { uncachedInputTokens, cacheReadTokens, cacheWriteTokens } = metrics;
   if (cacheReadTokens === null || cacheWriteTokens === null) return null;
@@ -181,20 +149,12 @@ export function cacheHitRate(
 }
 
 /** Browser-safe aggregation: sum raw amounts before calculating the ratio. */
-export function mergeLocalMetrics(
-  parts: readonly LocalUsageMetrics[],
-): LocalUsageMetrics {
+export function mergeLocalMetrics(parts: readonly LocalUsageMetrics[]): LocalUsageMetrics {
   const result = emptyLocalMetrics();
   for (const part of parts) {
     result.uncachedInputTokens += part.uncachedInputTokens;
-    result.cacheReadTokens = nullableSum(
-      result.cacheReadTokens,
-      part.cacheReadTokens,
-    );
-    result.cacheWriteTokens = nullableSum(
-      result.cacheWriteTokens,
-      part.cacheWriteTokens,
-    );
+    result.cacheReadTokens = nullableSum(result.cacheReadTokens, part.cacheReadTokens);
+    result.cacheWriteTokens = nullableSum(result.cacheWriteTokens, part.cacheWriteTokens);
     result.outputTokens += part.outputTokens;
     result.reasoningOutputTokens += part.reasoningOutputTokens;
     result.requestCount = nullableSum(result.requestCount, part.requestCount);
@@ -206,8 +166,6 @@ export function mergeLocalMetrics(
   return result;
 }
 
-export function aggregateLocalMetrics(
-  rows: readonly QueueBucket[],
-): LocalUsageMetrics {
+export function aggregateLocalMetrics(rows: readonly QueueBucket[]): LocalUsageMetrics {
   return mergeLocalMetrics(rows.map(metricsFromBucket));
 }

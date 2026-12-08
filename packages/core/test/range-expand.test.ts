@@ -4,12 +4,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import test from 'node:test';
 
-import {
-  clearCursors,
-  loadCursors,
-  loadRecentBuckets,
-  resetCursorsCache,
-} from '../src/queue/index.js';
+import { clearCursors, loadCursors, loadRecentBuckets, resetCursorsCache } from '../src/queue/index.js';
 import { resetJsonlWalkCache } from '../src/parsers/shared.js';
 import { BucketStore, ensureLocalCollectRange } from '../src/server/state.js';
 import { syncAll } from '../src/sync/index.js';
@@ -33,12 +28,7 @@ function configForDays(days: number): TudConfig {
   } as TudConfig;
 }
 
-function claudeLine(opts: {
-  id: string;
-  timestamp: string;
-  input: number;
-  output: number;
-}): string {
+function claudeLine(opts: { id: string; timestamp: string; input: number; output: number }): string {
   return JSON.stringify({
     type: 'assistant',
     uuid: `uuid-${opts.id}`,
@@ -59,10 +49,7 @@ interface Totals {
 }
 
 async function queueTotals(dataDir: string, config: TudConfig): Promise<Totals> {
-  const rows: QueueBucket[] = await loadRecentBuckets(
-    dataDir,
-    config.localCollectSince ?? config.statsSince,
-  );
+  const rows: QueueBucket[] = await loadRecentBuckets(dataDir, config.localCollectSince ?? config.statsSince);
   return {
     total: rows.reduce((sum, row) => sum + row.total_tokens, 0),
     conversations: rows.reduce((sum, row) => sum + row.conversation_count, 0),

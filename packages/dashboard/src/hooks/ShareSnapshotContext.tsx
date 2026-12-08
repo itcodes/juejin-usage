@@ -1,11 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react';
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import type { DashboardUsageSummary } from '../lib/dashboard-mock-data';
 
 export interface ShareSnapshot {
@@ -27,16 +20,9 @@ export function ShareSnapshotProvider({ children }: { children: ReactNode }) {
   const publishSnapshot = useCallback((next: ShareSnapshot) => {
     setSnapshot(next);
   }, []);
-  const value = useMemo(
-    () => ({ publishSnapshot, snapshot }),
-    [publishSnapshot, snapshot],
-  );
+  const value = useMemo(() => ({ publishSnapshot, snapshot }), [publishSnapshot, snapshot]);
 
-  return (
-    <ShareSnapshotContext.Provider value={value}>
-      {children}
-    </ShareSnapshotContext.Provider>
-  );
+  return <ShareSnapshotContext.Provider value={value}>{children}</ShareSnapshotContext.Provider>;
 }
 
 export function useShareSnapshot(): ShareSnapshotContextValue {

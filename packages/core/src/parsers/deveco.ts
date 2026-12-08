@@ -35,8 +35,7 @@ function projectFromRow(row: Record<string, unknown>): string {
 /** Session totals repeat message totals; consume only the per-call records. */
 function usageQuery(dbPath: string): string {
   const tables = new Set(
-    queryDbJson(dbPath, "SELECT name FROM sqlite_master WHERE type = 'table'")
-      .map((row) => row.name),
+    queryDbJson(dbPath, "SELECT name FROM sqlite_master WHERE type = 'table'").map((row) => row.name),
   );
   const hasSession = tables.has('session');
   const select = (alias: string) => `SELECT
@@ -50,12 +49,12 @@ function usageQuery(dbPath: string): string {
     json_extract(${alias}.data, '$.tokens') as tokens,
     json_extract(${alias}.data, '$.path.root') as rootPath,
     json_extract(${alias}.data, '$.path.cwd') as cwdPath,
-    ${hasSession
-      ? 's.directory as sessionDirectory, s.path as sessionPath'
-      : 'NULL as sessionDirectory, NULL as sessionPath'}`;
-  const join = (alias: string) => hasSession
-    ? `LEFT JOIN session s ON s.id = ${alias}.session_id`
-    : '';
+    ${
+      hasSession
+        ? 's.directory as sessionDirectory, s.path as sessionPath'
+        : 'NULL as sessionDirectory, NULL as sessionPath'
+    }`;
+  const join = (alias: string) => (hasSession ? `LEFT JOIN session s ON s.id = ${alias}.session_id` : '');
   const queries: string[] = [];
   if (tables.has('session_message')) {
     queries.push(`${select('sm')}
@@ -95,7 +94,7 @@ export async function parseDevecoIncremental(
   cursors: CursorsFile,
   statsSince: string,
 ): Promise<{ result: ParseDevecoResult; cursors: CursorsFile }> {
-  const cursor = cursors.deveco ??= { messages: {} };
+  const cursor = (cursors.deveco ??= { messages: {} });
   if (!Number.isFinite(new Date(statsSince).getTime())) {
     throw new Error('Invalid DevEco collection start date');
   }
@@ -116,9 +115,10 @@ export async function parseDevecoIncremental(
   for (const row of rows) {
     let tokens: Record<string, unknown> | null = null;
     try {
-      tokens = typeof row.tokens === 'string'
-        ? JSON.parse(row.tokens) as Record<string, unknown>
-        : row.tokens as Record<string, unknown> | null;
+      tokens =
+        typeof row.tokens === 'string'
+          ? (JSON.parse(row.tokens) as Record<string, unknown>)
+          : (row.tokens as Record<string, unknown> | null);
     } catch {
       continue;
     }
@@ -143,12 +143,17 @@ export async function parseDevecoIncremental(
     cursor.messages[key] = { lastTotals: totals };
     if (new Date(hour).getTime() < sinceMs) continue;
     accumulateBucket(
-      state, 'deveco', opencodeModelName(row), projectFromRow(row), hour,
+      state,
+      'deveco',
+      opencodeModelName(row),
+      projectFromRow(row),
+      hour,
       {
         ...delta,
         conversation_count: 1,
         local_metrics: localEvidence(
-          previous ? 0 : 1, true,
+          previous ? 0 : 1,
+          true,
           totals.local_metrics?.cacheReadComplete ?? false,
           totals.local_metrics?.cacheWriteComplete ?? false,
         ),

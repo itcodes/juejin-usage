@@ -6,16 +6,8 @@ import { execFileSync } from 'node:child_process';
 import test from 'node:test';
 
 import { appendJsonLog } from '../src/debug-log.js';
-import {
-  buildNotifyScript,
-  buildNotifySh,
-  buildHookCommand,
-  writeNotifyScript,
-} from '../src/hooks/claude.js';
-import {
-  isSyncSignalFile,
-  syncSignalFilenames,
-} from '../src/server/sync-watcher.js';
+import { buildNotifyScript, buildNotifySh, buildHookCommand, writeNotifyScript } from '../src/hooks/claude.js';
+import { isSyncSignalFile, syncSignalFilenames } from '../src/server/sync-watcher.js';
 import {
   LOG_MAX_BYTES,
   NOTIFY_THROTTLE_MS,
@@ -95,10 +87,7 @@ test('buildHookCommand uses forward slashes on Windows for Git Bash', () => {
       buildHookCommand('C:\\Users\\test\\.ai-usage\\bin\\notify.cmd', 'codex'),
       'C:/Users/test/.ai-usage/bin/notify.cmd --source=codex',
     );
-    assert.doesNotMatch(
-      buildHookCommand('C:\\Users\\test\\.ai-usage\\bin\\notify.cmd', 'claude'),
-      /\\/,
-    );
+    assert.doesNotMatch(buildHookCommand('C:\\Users\\test\\.ai-usage\\bin\\notify.cmd', 'claude'), /\\/);
   });
 });
 

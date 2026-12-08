@@ -36,9 +36,7 @@ export interface MiniMaxSubscriptionSnapshot {
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown>
-    : null;
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }
 
 function boundedPercent(value: unknown): number | null {
@@ -100,18 +98,16 @@ function pickWindow(raw: RawMiniMaxWindow | null): MiniMaxRateLimitWindow | null
 }
 
 /** Normalize MiniMax Code's Coding Plan `token_plan/remains` response. */
-export function mapMiniMaxQuota(value: unknown): Pick<
-  MiniMaxSubscriptionSnapshot,
-  'planLabel' | 'limits' | 'modelLimits'
-> {
+export function mapMiniMaxQuota(
+  value: unknown,
+): Pick<MiniMaxSubscriptionSnapshot, 'planLabel' | 'limits' | 'modelLimits'> {
   const root = asRecord(value);
   const data = asRecord(root?.data) ?? root;
   if (!data) return { planLabel: null, limits: [] };
-  if (Array.isArray(data.model_remains)) return mapMiniMaxAccountQuota({ token_plan_tier: data.plan ?? data.plan_name }, data);
+  if (Array.isArray(data.model_remains))
+    return mapMiniMaxAccountQuota({ token_plan_tier: data.plan ?? data.plan_name }, data);
 
-  const planLabel = miniMaxPlanLabel(
-    data.plan ?? data.planType ?? data.level ?? data.plan_name ?? data.planName,
-  );
+  const planLabel = miniMaxPlanLabel(data.plan ?? data.planType ?? data.level ?? data.plan_name ?? data.planName);
 
   let fiveHour: MiniMaxRateLimitWindow | null = null;
   let weekly: MiniMaxRateLimitWindow | null = null;
@@ -164,7 +160,14 @@ export function mapMiniMaxAccountQuota(
     const entry = asRecord(item);
     if (!entry) continue;
     const modelName = typeof entry.model_name === 'string' ? entry.model_name.trim() : '';
-    if (modelName !== 'general' && entry.current_interval_status === 3 && entry.current_weekly_status === 3 && entry.current_interval_total_count === 0 && entry.current_weekly_total_count === 0) continue;
+    if (
+      modelName !== 'general' &&
+      entry.current_interval_status === 3 &&
+      entry.current_weekly_status === 3 &&
+      entry.current_interval_total_count === 0 &&
+      entry.current_weekly_total_count === 0
+    )
+      continue;
     for (const [id, label, prefix, end] of [
       ['five-hour', '5h', 'current_interval', 'end_time'],
       ['weekly', '7d', 'current_weekly', 'weekly_end_time'],
@@ -175,19 +178,29 @@ export function mapMiniMaxAccountQuota(
       const used = nonNegativeNumber(entry[`${prefix}_usage_count`]);
       // remains uses 0..100 remaining_percent; remains_percent uses used_percent.
       const left = nonNegativeNumber(entry[`${prefix}_remaining_percent`]);
-      const usedPercent = unlimited ? 0 : status === 2 ? 100
-        : boundedPercent(entry[`${prefix}_used_percent`])
-          ?? (left === null ? null : Math.min(100, Math.max(0, 100 - left)));
+      const usedPercent = unlimited
+        ? 0
+        : status === 2
+          ? 100
+          : (boundedPercent(entry[`${prefix}_used_percent`]) ??
+            (left === null ? null : Math.min(100, Math.max(0, 100 - left))));
       if (usedPercent === null) continue;
       // Some versions report remaining count in usage_count. Publish counts
       // only when one interpretation agrees with the independently reported ratio.
       let amounts: SubscriptionAmounts | undefined;
       if (!unlimited && total !== null && total > 0 && used !== null && used <= total) {
-        const candidates = [used, total - used].sort((a, b) => Math.abs(a / total * 100 - usedPercent) - Math.abs(b / total * 100 - usedPercent));
+        const candidates = [used, total - used].sort(
+          (a, b) => Math.abs((a / total) * 100 - usedPercent) - Math.abs((b / total) * 100 - usedPercent),
+        );
         const normalizedUsed = candidates[0]!;
-        if (Math.abs(normalizedUsed / total * 100 - usedPercent) <= 1) amounts = subscriptionAmounts(total, normalizedUsed, total - normalizedUsed, '次');
+        if (Math.abs((normalizedUsed / total) * 100 - usedPercent) <= 1)
+          amounts = subscriptionAmounts(total, normalizedUsed, total - normalizedUsed, '次');
       }
-      modelLimits.push({ id, label, usedPercent, resetsAt: resetAt(entry[end]),
+      modelLimits.push({
+        id,
+        label,
+        usedPercent,
+        resetsAt: resetAt(entry[end]),
         ...(modelName ? { modelName } : {}),
         ...(unlimited ? { unlimited: true } : {}),
         ...(amounts ? { amounts } : {}),

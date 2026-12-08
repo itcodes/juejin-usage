@@ -31,9 +31,13 @@
 }
 
 :root {
-  --font-dashboard-sans: "Geist Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-dashboard-sans:
+    "Geist Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei",
+    sans-serif;
   --font-dashboard-din: "DIN Alternate", "Arial Narrow", Arial, sans-serif;
-  --font-dashboard-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --font-dashboard-mono:
+    "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    monospace;
   --chart-1: #0485f7;
   --chart-2: #4fbd91;
   --chart-3: #f0a12b;
@@ -150,8 +154,8 @@
 }
 
 /* Top filter chrome is drag-adjacent; never treat its labels as selectable text. */
-.tauri-desktop [aria-label='筛选条件'],
-.tauri-desktop [aria-label='排行榜筛选'] {
+.tauri-desktop [aria-label="筛选条件"],
+.tauri-desktop [aria-label="排行榜筛选"] {
   -webkit-user-select: none;
   user-select: none;
 }
@@ -171,12 +175,18 @@
 }
 
 @keyframes subscription-card-appear {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tauri-desktop .subscription-usage-card { transition: none; }
+  .tauri-desktop .subscription-usage-card {
+    transition: none;
+  }
 }
 
 @theme inline {
@@ -304,8 +314,7 @@
    * unselected controls a visible 1px border (--muted is >= 3:1 against both
    * themes, WCAG 1.4.11). Selector mirrors the library's own unselected-state
    * rule so selected / indeterminate / hover states keep their styles. */
-  .checkbox:not([aria-checked="true"]):not([data-selected="true"]):not([data-indeterminate="true"])
-    .checkbox__control {
+  .checkbox:not([aria-checked="true"]):not([data-selected="true"]):not([data-indeterminate="true"]) .checkbox__control {
     border-color: var(--muted);
     border-width: 1px;
   }
@@ -351,19 +360,35 @@
 
 /* Opacity-only panel transitions also work in the system WebKit WebView. */
 @keyframes panel-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes composition-bar-enter {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 @keyframes usage-heatmap-enter {
-  from { opacity: 0; transform: scale(0.45); }
-  70% { transform: scale(1.07); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  70% {
+    transform: scale(1.07);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .usage-heatmap-placeholder {
@@ -371,7 +396,9 @@
   width: min(calc(52 * var(--tile) - 4px), calc(round(down, calc(100% + 4px), var(--tile)) - 4px));
   height: calc(7 * var(--tile) - 4px);
   background: var(--surface-secondary);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect rx='4' style='width:calc(100%25 - 4px);height:calc(100%25 - 4px)'/%3E%3C/svg%3E") 0 0 / var(--tile) var(--tile) repeat;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect rx='4' style='width:calc(100%25 - 4px);height:calc(100%25 - 4px)'/%3E%3C/svg%3E")
+    0 0 / var(--tile) var(--tile) repeat;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -387,7 +414,9 @@
   .usage-heatmap-motion [data-day] {
     animation: usage-heatmap-enter 340ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
     animation-delay: calc((var(--week) + var(--weekday)) * 9ms);
-    transition: transform 180ms ease-out, background-color 140ms;
+    transition:
+      transform 180ms ease-out,
+      background-color 140ms;
   }
 
   .usage-heatmap-motion [data-day]:hover {
@@ -395,12 +424,16 @@
   }
 
   .usage-heatmap-tooltip {
-    transition: left 180ms cubic-bezier(0.22, 1, 0.36, 1), top 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      left 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      top 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .usage-heatmap-tooltip > div {
     transform-origin: bottom center;
-    transition: opacity 180ms ease-out, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      opacity 180ms ease-out,
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
     @starting-style {
       opacity: 0;
       transform: scale(0.96);
@@ -512,6 +545,10 @@
 }
 
 @keyframes usage-receipt-led-pulse {
-  from { opacity: 0.45; }
-  to { opacity: 1; }
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
 }

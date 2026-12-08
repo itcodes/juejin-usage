@@ -7,12 +7,7 @@ import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { resolveProjectName } from '../project-name.js';
 import { copilotSessionStateDir } from '../paths.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  computeTotalTokens,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, computeTotalTokens, type BucketAccumulator } from './shared.js';
 
 export const COPILOT_COLLECTOR = 'copilot-cli';
 
@@ -95,8 +90,7 @@ export async function parseCopilotIncremental(
     // Usage only arrives on session.shutdown, while the project only appears
     // on session.start/resume lines an earlier scan may have consumed; when
     // resuming mid-file, restore it from the cursor instead of 'unknown'.
-    let currentProject =
-      startOffset > 0 ? (prev?.project ?? 'unknown') : 'unknown';
+    let currentProject = startOffset > 0 ? (prev?.project ?? 'unknown') : 'unknown';
     const reader = createJsonlLineReader(filePath, startOffset);
 
     for await (const line of reader) {

@@ -3,11 +3,7 @@ import test from 'node:test';
 
 import { createLocalApiApp } from '../src/server/local-api.js';
 import { BucketStore, type LocalApiDeps } from '../src/server/state.js';
-import type {
-  LeaderboardOverviewResponse,
-  LeaderboardResponse,
-  TudConfig,
-} from '../src/types.js';
+import type { LeaderboardOverviewResponse, LeaderboardResponse, TudConfig } from '../src/types.js';
 
 function config(overrides?: Partial<TudConfig['juejin']>): TudConfig {
   return {
@@ -34,7 +30,9 @@ function appFor(value: TudConfig) {
   return createLocalApiApp(deps);
 }
 
-async function envelope<T = LeaderboardResponse>(response: Response): Promise<{
+async function envelope<T = LeaderboardResponse>(
+  response: Response,
+): Promise<{
   success: boolean;
   message: string;
   data: T | null;
@@ -47,16 +45,10 @@ async function envelope<T = LeaderboardResponse>(response: Response): Promise<{
 }
 
 test('leaderboard is unconfigured when cloud sync settings are incomplete', async () => {
-  const cases = [
-    config({ enabled: false }),
-    config({ token: null }),
-    config({ apiUrl: '' }),
-  ];
+  const cases = [config({ enabled: false }), config({ token: null }), config({ apiUrl: '' })];
 
   for (const value of cases) {
-    const response = await appFor(value).request(
-      '/functions/tud-leaderboard?days=0&limit=999',
-    );
+    const response = await appFor(value).request('/functions/tud-leaderboard?days=0&limit=999');
     const body = await envelope(response);
     assert.equal(response.status, 200);
     assert.equal(body.success, true);
@@ -85,27 +77,19 @@ test('leaderboard proxy forwards clamped params and bearer token', async () => {
   globalThis.fetch = async (input, init) => {
     requestedUrl = String(input);
     authorization = new Headers(init?.headers).get('Authorization') ?? '';
-    return new Response(
-      JSON.stringify({ success: true, message: 'ok', data: upstream }),
-      { status: 200, headers: { 'Content-Type': 'application/json' } },
-    );
+    return new Response(JSON.stringify({ success: true, message: 'ok', data: upstream }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
   };
 
   try {
-    const response = await appFor(config()).request(
-      '/functions/tud-leaderboard?days=999&limit=-4&metric=cost',
-    );
+    const response = await appFor(config()).request('/functions/tud-leaderboard?days=999&limit=-4&metric=cost');
     const body = await envelope(response);
     assert.equal(response.status, 200);
     assert.equal(body.data?.configured, true);
-    assert.equal(
-      requestedUrl,
-      'https://usage.example.com/functions/tud-leaderboard?days=365&limit=1&metric=cost',
-    );
-    assert.equal(
-      authorization,
-      'Bearer 11111111-1111-1111-1111-111111111111',
-    );
+    assert.equal(requestedUrl, 'https://usage.example.com/functions/tud-leaderboard?days=365&limit=1&metric=cost');
+    assert.equal(authorization, 'Bearer 11111111-1111-1111-1111-111111111111');
     assert.equal(body.data?.metric, 'cost');
   } finally {
     globalThis.fetch = originalFetch;
@@ -170,9 +154,7 @@ test('leaderboard rejects invalid query values before proxying', async () => {
 });
 
 test('leaderboard overview returns a stable unconfigured catalog shape', async () => {
-  const response = await appFor(config({ enabled: false })).request(
-    '/functions/tud-leaderboard-overview?range=all',
-  );
+  const response = await appFor(config({ enabled: false })).request('/functions/tud-leaderboard-overview?range=all');
   const body = await envelope<LeaderboardOverviewResponse>(response);
 
   assert.equal(response.status, 200);
@@ -205,22 +187,17 @@ test('leaderboard overview proxy forwards range and clamped limit', async () => 
 
   globalThis.fetch = async (input) => {
     requestedUrl = String(input);
-    return new Response(
-      JSON.stringify({ success: true, message: 'ok', data: upstream }),
-      { status: 200, headers: { 'Content-Type': 'application/json' } },
-    );
+    return new Response(JSON.stringify({ success: true, message: 'ok', data: upstream }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
   };
 
   try {
-    const response = await appFor(config()).request(
-      '/functions/tud-leaderboard-overview?range=month&limit=999',
-    );
+    const response = await appFor(config()).request('/functions/tud-leaderboard-overview?range=month&limit=999');
     const body = await envelope<LeaderboardOverviewResponse>(response);
     assert.equal(response.status, 200);
-    assert.equal(
-      requestedUrl,
-      'https://usage.example.com/functions/tud-leaderboard-overview?range=month&limit=100',
-    );
+    assert.equal(requestedUrl, 'https://usage.example.com/functions/tud-leaderboard-overview?range=month&limit=100');
     assert.equal(body.data?.range, 'month');
   } finally {
     globalThis.fetch = originalFetch;

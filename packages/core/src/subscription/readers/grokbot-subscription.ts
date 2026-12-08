@@ -4,7 +4,11 @@ import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { decryptCursorAes128Cbc, decryptCursorWindowsAes256Gcm, loadWindowsOsCryptKeyFromLocalState } from './cursor-safe-storage.js';
+import {
+  decryptCursorAes128Cbc,
+  decryptCursorWindowsAes256Gcm,
+  loadWindowsOsCryptKeyFromLocalState,
+} from './cursor-safe-storage.js';
 import { fetchSubscription } from '../transport.js';
 import { mapGrokBotUsage, type GrokBotSubscriptionSnapshot } from '../shared/grokbot-subscription.js';
 
@@ -14,7 +18,7 @@ const ACCESS = 'cursor-access-token';
 const TEAM = 'cursor-selected-team-id';
 
 function record(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null;
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }
 
 /** Never fall back to a different saved account when the user has signed out. */
@@ -37,9 +41,12 @@ export function grokBotActiveCredentials(value: unknown): { token: string; team?
 }
 
 function authPath(platform: NodeJS.Platform): string {
-  const root = platform === 'darwin' ? path.join(homedir(), 'Library', 'Application Support')
-    : platform === 'win32' ? process.env.APPDATA || path.join(homedir(), 'AppData', 'Roaming')
-      : process.env.XDG_CONFIG_HOME || path.join(homedir(), '.config');
+  const root =
+    platform === 'darwin'
+      ? path.join(homedir(), 'Library', 'Application Support')
+      : platform === 'win32'
+        ? process.env.APPDATA || path.join(homedir(), 'AppData', 'Roaming')
+        : process.env.XDG_CONFIG_HOME || path.join(homedir(), '.config');
   return path.join(root, 'Grok Bot', 'sand-secrets.json');
 }
 
@@ -62,13 +69,17 @@ export function createGrokBotSubscriptionReader(options: ReaderOptions = {}) {
   let password: string | undefined;
   let cache: { identity: string; snapshot: GrokBotSubscriptionSnapshot } | undefined;
   let inFlight: { identity: string; promise: Promise<GrokBotSubscriptionSnapshot> } | undefined;
-  const readPassword = options.readKeychainPassword ?? (async () => {
-    const result = await execFileAsync('/usr/bin/security', [
-      'find-generic-password', '-s', 'Grok Bot Safe Storage', '-a', 'Grok Bot Key', '-w',
-    ], { encoding: 'utf8', timeout: 60_000, maxBuffer: 4096 });
-    if (!result.stdout.trim()) throw new Error('Missing keychain item');
-    return result.stdout.trim();
-  });
+  const readPassword =
+    options.readKeychainPassword ??
+    (async () => {
+      const result = await execFileAsync(
+        '/usr/bin/security',
+        ['find-generic-password', '-s', 'Grok Bot Safe Storage', '-a', 'Grok Bot Key', '-w'],
+        { encoding: 'utf8', timeout: 60_000, maxBuffer: 4096 },
+      );
+      if (!result.stdout.trim()) throw new Error('Missing keychain item');
+      return result.stdout.trim();
+    });
 
   async function decode(stored: string, allowPrompt: boolean): Promise<string> {
     if (stored.startsWith('plaintext:v1:')) return Buffer.from(stored.slice(13), 'base64').toString('utf8');
@@ -81,9 +92,13 @@ export function createGrokBotSubscriptionReader(options: ReaderOptions = {}) {
     if (options.decryptString) return options.decryptString(encrypted);
     // Each application's OSCrypt key is separate. Do not use Cursor's cached key.
     if (platform === 'win32') {
-      const key = await (options.readWindowsKey?.() ?? loadWindowsOsCryptKeyFromLocalState(path.join(path.dirname(file), 'Local State')));
-      try { return decryptCursorWindowsAes256Gcm(encrypted, key); }
-      finally { key.fill(0); }
+      const key = await (options.readWindowsKey?.() ??
+        loadWindowsOsCryptKeyFromLocalState(path.join(path.dirname(file), 'Local State')));
+      try {
+        return decryptCursorWindowsAes256Gcm(encrypted, key);
+      } finally {
+        key.fill(0);
+      }
     }
     if (platform !== 'darwin') throw new Error('Unsupported encrypted storage');
     if (!password) {
@@ -96,10 +111,14 @@ export function createGrokBotSubscriptionReader(options: ReaderOptions = {}) {
 
   return async (request: { forceRefresh?: boolean } = {}): Promise<GrokBotSubscriptionSnapshot> => {
     let raw: string;
-    try { raw = await readFile(file, 'utf8'); }
-    catch (error) {
+    try {
+      raw = await readFile(file, 'utf8');
+    } catch (error) {
       cache = undefined;
-      return unavailable((error as NodeJS.ErrnoException).code === 'ENOENT' ? 'not-installed' : 'unavailable', '请先打开并登录 Grok Bot');
+      return unavailable(
+        (error as NodeJS.ErrnoException).code === 'ENOENT' ? 'not-installed' : 'unavailable',
+        '请先打开并登录 Grok Bot',
+      );
     }
     const identity = createHash('sha256').update(raw).digest('hex');
     if (cache?.identity !== identity) cache = undefined;
@@ -107,7 +126,9 @@ export function createGrokBotSubscriptionReader(options: ReaderOptions = {}) {
     try {
       if (raw.length > 1024 * 1024) throw new Error('Credential store too large');
       credentials = grokBotActiveCredentials(JSON.parse(raw));
-    } catch { return unavailable('unavailable', '无法识别 Grok Bot 登录信息，请打开客户端后重试'); }
+    } catch {
+      return unavailable('unavailable', '无法识别 Grok Bot 登录信息，请打开客户端后重试');
+    }
     if (!credentials) return unavailable('not-signed-in', '请先登录 Grok Bot');
     if (!request.forceRefresh && cache && Date.now() - cache.snapshot.fetchedAt! * 1000 < 60_000) return cache.snapshot;
     if (inFlight?.identity === identity) return inFlight.promise;
@@ -121,17 +142,28 @@ export function createGrokBotSubscriptionReader(options: ReaderOptions = {}) {
         if (!token || /[\r\n]/.test(token) || (team && !/^\d+$/.test(team))) throw new Error('Invalid credential');
       } catch {
         password = undefined;
-        return unavailable('unavailable', platform === 'darwin'
-          ? '点击刷新并允许读取 Grok Bot 登录信息'
-          : platform === 'win32' ? '无法解密 Grok Bot 登录信息，请以同一系统用户打开客户端后重试'
-            : '当前系统的 Grok Bot 加密登录信息暂不支持读取');
+        return unavailable(
+          'unavailable',
+          platform === 'darwin'
+            ? '点击刷新并允许读取 Grok Bot 登录信息'
+            : platform === 'win32'
+              ? '无法解密 Grok Bot 登录信息，请以同一系统用户打开客户端后重试'
+              : '当前系统的 Grok Bot 加密登录信息暂不支持读取',
+        );
       }
       try {
         const response = await (options.fetch ?? fetchSubscription)(USAGE_URL, {
-          method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10_000), body: '{}',
-          headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json',
-            'connect-protocol-version': '1', 'x-cursor-client-type': 'sand',
-            ...(team ? { 'x-cursor-team-id': team } : {}) },
+          method: 'POST',
+          redirect: 'error',
+          signal: AbortSignal.timeout(10_000),
+          body: '{}',
+          headers: {
+            authorization: `Bearer ${token}`,
+            'content-type': 'application/json',
+            'connect-protocol-version': '1',
+            'x-cursor-client-type': 'sand',
+            ...(team ? { 'x-cursor-team-id': team } : {}),
+          },
         });
         if (response.status === 401 || response.status === 403) {
           cache = undefined;
@@ -141,9 +173,13 @@ export function createGrokBotSubscriptionReader(options: ReaderOptions = {}) {
         const mapped = mapGrokBotUsage(await response.json());
         if (!mapped.weekly) return unavailable('unavailable', 'Grok Bot 暂未返回可用的个人额度');
         // Do not display another account's result after a switch/sign-out during the request.
-        if (await readFile(file, 'utf8') !== raw) return unavailable('unavailable', 'Grok Bot 账号已变化，请刷新');
+        if ((await readFile(file, 'utf8')) !== raw) return unavailable('unavailable', 'Grok Bot 账号已变化，请刷新');
         const snapshot: GrokBotSubscriptionSnapshot = {
-          status: 'ready', ...mapped, fetchedAt: Math.floor(Date.now() / 1000), stale: false, message: null,
+          status: 'ready',
+          ...mapped,
+          fetchedAt: Math.floor(Date.now() / 1000),
+          stale: false,
+          message: null,
         };
         cache = { identity, snapshot };
         return snapshot;
@@ -154,8 +190,11 @@ export function createGrokBotSubscriptionReader(options: ReaderOptions = {}) {
     };
     const promise = read();
     inFlight = { identity, promise };
-    try { return await promise; }
-    finally { if (inFlight?.promise === promise) inFlight = undefined; }
+    try {
+      return await promise;
+    } finally {
+      if (inFlight?.promise === promise) inFlight = undefined;
+    }
   };
 }
 

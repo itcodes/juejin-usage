@@ -12,10 +12,7 @@ import {
 
 const REQUEST_TIMEOUT_MS = 10_000;
 const CACHE_TTL_MS = 60_000;
-const OFFICIAL_BASE_URLS = new Set([
-  'https://api.kimi.com/coding/v1',
-  'https://api.kimi.ai/coding/v1',
-]);
+const OFFICIAL_BASE_URLS = new Set(['https://api.kimi.com/coding/v1', 'https://api.kimi.ai/coding/v1']);
 const DESKTOP_ORIGINS = new Set(['https://www.kimi.com', 'https://www.kimi.ai']);
 
 interface KimiCredentials {
@@ -34,8 +31,7 @@ export interface KimiAccount extends KimiCredentials {
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown> : null;
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }
 
 function safeToken(value: unknown): string {
@@ -72,14 +68,16 @@ export function parseKimiCredentials(value: unknown): KimiCredentials | null {
   const rawExpiry = Number(root?.expires_at);
   return {
     accessToken,
-    expiresAt: Number.isFinite(rawExpiry) && rawExpiry > 0
-      ? (rawExpiry < 10_000_000_000 ? rawExpiry * 1_000 : rawExpiry)
-      : null,
+    expiresAt:
+      Number.isFinite(rawExpiry) && rawExpiry > 0 ? (rawExpiry < 10_000_000_000 ? rawExpiry * 1_000 : rawExpiry) : null,
   };
 }
 
 /** Inspect only the current desktop IPC token; never read a persisted refresh token. */
-export function parseKimiDesktopToken(value: unknown, userId: string): (KimiCredentials & Pick<KimiAccount, 'userId' | 'planLabel'>) | null {
+export function parseKimiDesktopToken(
+  value: unknown,
+  userId: string,
+): (KimiCredentials & Pick<KimiAccount, 'userId' | 'planLabel'>) | null {
   const accessToken = safeToken(value);
   if (!accessToken || !userId) return null;
   try {
@@ -133,15 +131,17 @@ export function kimiDesktopPlatform(platform: NodeJS.Platform): 'mac' | 'windows
 }
 
 /** Each source resolves its own account without falling back to the other product. */
-export async function loadKimiAccount(options: {
-  source?: KimiAccount['source'];
-  desktopDataDir?: string;
-  desktopShareDir?: string;
-  codeHome?: string;
-  env?: NodeJS.ProcessEnv;
-  platform?: NodeJS.Platform;
-  readDesktopContext?: () => Promise<KimiDesktopContext | null>;
-} = {}): Promise<KimiAccount | KimiSubscriptionSnapshot> {
+export async function loadKimiAccount(
+  options: {
+    source?: KimiAccount['source'];
+    desktopDataDir?: string;
+    desktopShareDir?: string;
+    codeHome?: string;
+    env?: NodeJS.ProcessEnv;
+    platform?: NodeJS.Platform;
+    readDesktopContext?: () => Promise<KimiDesktopContext | null>;
+  } = {},
+): Promise<KimiAccount | KimiSubscriptionSnapshot> {
   const env = options.env ?? process.env;
   if (options.source === 'code') {
     const home = options.codeHome ?? kimiCodeHome(env);
@@ -168,23 +168,22 @@ export async function loadKimiAccount(options: {
       return unavailable('temporarily-unavailable', '暂时无法确定 Kimi 桌面版账号地区', 'desktop');
     }
     return {
-      ...desktop, source: 'desktop',
+      ...desktop,
+      source: 'desktop',
       origin: context.region === 'overseas' ? 'https://www.kimi.ai' : 'https://www.kimi.com',
       validateIdentity: context.validateIdentity,
     };
   }
   // Core is ESM-only; defer it so the standalone Node test build can import this reader.
-  const core = options.desktopDataDir && options.desktopShareDir
-    ? null : await import('@juejin-opensource/jusage-core');
+  const core =
+    options.desktopDataDir && options.desktopShareDir ? null : await import('@juejin-opensource/jusage-core');
   const profile = options.desktopDataDir ?? core!.kimiDesktopDataDir();
   const share = options.desktopShareDir ?? core!.kimiDesktopShareDir();
   if (existsSync(profile) || existsSync(share)) {
     const requiresPipe = (options.platform ?? process.platform) === 'win32' && !env.KIMI_WORK_CONTEXT_IPC?.trim();
     return unavailable(
       requiresPipe ? 'temporarily-unavailable' : 'not-signed-in',
-      requiresPipe
-        ? '暂不支持自动连接 Windows 版 Kimi，请参阅桌面版适配说明'
-        : '请打开 Kimi 桌面版以读取当前账号',
+      requiresPipe ? '暂不支持自动连接 Windows 版 Kimi，请参阅桌面版适配说明' : '请打开 Kimi 桌面版以读取当前账号',
       'desktop',
     );
   }
@@ -208,13 +207,17 @@ async function fetchKimiCodeSubscription(
   const limits = response.ok ? mapKimiUsage(await response.json()) : [];
   if (limits.length > 0) {
     return {
-      status: 'ready', source: 'code', planLabel: null, limits,
-      fetchedAt: Math.floor(Date.now() / 1_000), stale: false, message: null,
+      status: 'ready',
+      source: 'code',
+      planLabel: null,
+      limits,
+      fetchedAt: Math.floor(Date.now() / 1_000),
+      stale: false,
+      message: null,
     };
   }
   const message = '暂时无法读取 Kimi Code 订阅额度';
-  return previous ? { ...previous, stale: true, message }
-    : unavailable('temporarily-unavailable', message, 'code');
+  return previous ? { ...previous, stale: true, message } : unavailable('temporarily-unavailable', message, 'code');
 }
 
 async function fetchKimiSubscription(
@@ -223,31 +226,38 @@ async function fetchKimiSubscription(
   previous: KimiSubscriptionSnapshot | null,
 ): Promise<KimiSubscriptionSnapshot> {
   if (account.source === 'code') return fetchKimiCodeSubscription(account, fetchImpl, previous);
-  const response = await fetchImpl(`${account.origin}/apiv2/kimi.gateway.membership.v2.MembershipService/GetSubscription`, {
-    method: 'POST',
-    headers: {
-      Accept: 'application/json',
-      Authorization: `Bearer ${account.accessToken}`,
-      'Content-Type': 'application/json',
-      'Connect-Protocol-Version': '1',
-      'X-Language': 'zh-CN',
-      'x-msh-platform': kimiDesktopPlatform(process.platform),
-      'R-Timezone': Intl.DateTimeFormat().resolvedOptions().timeZone,
+  const response = await fetchImpl(
+    `${account.origin}/apiv2/kimi.gateway.membership.v2.MembershipService/GetSubscription`,
+    {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${account.accessToken}`,
+        'Content-Type': 'application/json',
+        'Connect-Protocol-Version': '1',
+        'X-Language': 'zh-CN',
+        'x-msh-platform': kimiDesktopPlatform(process.platform),
+        'R-Timezone': Intl.DateTimeFormat().resolvedOptions().timeZone,
+      },
+      body: '{}',
+      redirect: 'error',
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     },
-    body: '{}',
-    redirect: 'error',
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
+  );
   if (response.status === 401 || response.status === 403) {
     return unavailable('expired', 'Kimi 桌面版登录已过期，请重新登录', 'desktop');
   }
   if (!response.ok) throw new Error('Kimi subscription is unavailable');
   const value: unknown = await response.json();
   const mapped = mapKimiDesktopSubscription(value);
-  if (!mapped.planLabel && mapped.limits.length === 0) throw new Error('Kimi subscription response has no supported data');
+  if (!mapped.planLabel && mapped.limits.length === 0)
+    throw new Error('Kimi subscription response has no supported data');
   return {
-    status: 'ready', source: account.source, ...mapped,
-    fetchedAt: Math.floor(Date.now() / 1_000), stale: false,
+    status: 'ready',
+    source: account.source,
+    ...mapped,
+    fetchedAt: Math.floor(Date.now() / 1_000),
+    stale: false,
     message: mapped.limits.length === 0 ? 'Kimi 桌面版暂未提供可展示的额度' : null,
   };
 }
@@ -270,9 +280,9 @@ export function createKimiSubscriptionReader(
   }
 
   function identity(account: KimiAccount): string {
-    return createHash('sha256').update(JSON.stringify([
-      account.source, account.origin, account.userId, account.accessToken,
-    ])).digest('hex');
+    return createHash('sha256')
+      .update(JSON.stringify([account.source, account.origin, account.userId, account.accessToken]))
+      .digest('hex');
   }
 
   return async (options: { forceRefresh?: boolean } = {}): Promise<KimiSubscriptionSnapshot> => {
@@ -299,9 +309,18 @@ export function createKimiSubscriptionReader(
     }
     if (account.expiresAt !== null && account.expiresAt <= Date.now()) {
       clear();
-      return unavailable('expired', `${account.source === 'desktop' ? 'Kimi 桌面版' : 'Kimi Code'}登录已过期，请重新登录`, account.source);
+      return unavailable(
+        'expired',
+        `${account.source === 'desktop' ? 'Kimi 桌面版' : 'Kimi Code'}登录已过期，请重新登录`,
+        account.source,
+      );
     }
-    if (!options.forceRefresh && lastSuccess?.fetchedAt && !lastSuccess.stale && Date.now() - lastSuccess.fetchedAt * 1_000 <= CACHE_TTL_MS) {
+    if (
+      !options.forceRefresh &&
+      lastSuccess?.fetchedAt &&
+      !lastSuccess.stale &&
+      Date.now() - lastSuccess.fetchedAt * 1_000 <= CACHE_TTL_MS
+    ) {
       return lastSuccess;
     }
     if (requestInFlight) return requestInFlight;
@@ -319,7 +338,7 @@ export function createKimiSubscriptionReader(
       let current: KimiAccount | KimiSubscriptionSnapshot;
       try {
         if (selected.validateIdentity) {
-          current = await selected.validateIdentity()
+          current = (await selected.validateIdentity())
             ? selected
             : unavailable('temporarily-unavailable', 'Kimi 桌面版账号信息正在同步，请稍后重试', 'desktop');
         } else {
@@ -364,24 +383,39 @@ export function createKimiSubscriptionReader(
 }
 
 /** Desktop and Code have independent accounts, caches and in-flight requests. */
-export function createKimiSubscriptionsReader(options: {
-  loadDesktopAccount?: () => Promise<KimiAccount | KimiSubscriptionSnapshot>;
-  loadCodeAccount?: () => Promise<KimiAccount | KimiSubscriptionSnapshot>;
-  fetchImpl?: typeof fetch;
-} = {}) {
+export function createKimiSubscriptionsReader(
+  options: {
+    loadDesktopAccount?: () => Promise<KimiAccount | KimiSubscriptionSnapshot>;
+    loadCodeAccount?: () => Promise<KimiAccount | KimiSubscriptionSnapshot>;
+    fetchImpl?: typeof fetch;
+  } = {},
+) {
   const readers = [
-    ['desktop', createKimiSubscriptionReader(options.loadDesktopAccount ?? (() => loadKimiAccount({ source: 'desktop' })), options.fetchImpl)],
-    ['code', createKimiSubscriptionReader(options.loadCodeAccount ?? (() => loadKimiAccount({ source: 'code' })), options.fetchImpl)],
+    [
+      'desktop',
+      createKimiSubscriptionReader(
+        options.loadDesktopAccount ?? (() => loadKimiAccount({ source: 'desktop' })),
+        options.fetchImpl,
+      ),
+    ],
+    [
+      'code',
+      createKimiSubscriptionReader(
+        options.loadCodeAccount ?? (() => loadKimiAccount({ source: 'code' })),
+        options.fetchImpl,
+      ),
+    ],
   ] as const;
-  return (requestOptions: { forceRefresh?: boolean } = {}): Promise<KimiSubscriptionSnapshot[]> => Promise.all(
-    readers.map(async ([source, read]) => {
-      try {
-        return { ...await read(requestOptions), source };
-      } catch {
-        return unavailable('temporarily-unavailable', '暂时无法读取 Kimi 订阅信息', source);
-      }
-    }),
-  );
+  return (requestOptions: { forceRefresh?: boolean } = {}): Promise<KimiSubscriptionSnapshot[]> =>
+    Promise.all(
+      readers.map(async ([source, read]) => {
+        try {
+          return { ...(await read(requestOptions)), source };
+        } catch {
+          return unavailable('temporarily-unavailable', '暂时无法读取 Kimi 订阅信息', source);
+        }
+      }),
+    );
 }
 
 export const readKimiSubscriptions = createKimiSubscriptionsReader();

@@ -116,11 +116,7 @@ test('parseCodexIncremental preserves cache_read_input_tokens in cumulative delt
     },
   };
 
-  await writeFile(
-    filePath,
-    `${JSON.stringify(sessionMeta)}\n${JSON.stringify(firstCumulativeUsage)}\n`,
-    'utf8',
-  );
+  await writeFile(filePath, `${JSON.stringify(sessionMeta)}\n${JSON.stringify(firstCumulativeUsage)}\n`, 'utf8');
 
   await withIsolatedCodexHome(tempHome, async () => {
     const cursors: CursorsFile = {};
@@ -131,10 +127,7 @@ test('parseCodexIncremental preserves cache_read_input_tokens in cumulative delt
       'utf8',
     );
 
-    const { result } = await parseCodexIncremental(
-      cursors,
-      '2026-01-01T00:00:00.000Z',
-    );
+    const { result } = await parseCodexIncremental(cursors, '2026-01-01T00:00:00.000Z');
 
     assert.equal(result.eventsParsed, 1);
     assert.equal(result.buckets[0]?.input_tokens, 20);
@@ -169,11 +162,7 @@ test('parseCodexIncremental defers cumulative totals until the event has a times
     },
   };
 
-  await writeFile(
-    filePath,
-    `${JSON.stringify(sessionMeta)}\n${JSON.stringify(cumulativeUsage)}\n`,
-    'utf8',
-  );
+  await writeFile(filePath, `${JSON.stringify(sessionMeta)}\n${JSON.stringify(cumulativeUsage)}\n`, 'utf8');
 
   await withIsolatedCodexHome(tempHome, async () => {
     const cursors: CursorsFile = {};
@@ -261,11 +250,7 @@ test('parseCodexIncremental reuses cached session meta for unchanged files', asy
 
     // Rewrite in place with the same byte length but a different session id:
     // same inode + size must hit the cached meta instead of re-indexing.
-    await writeFile(
-      filePath,
-      `${SOURCE_FILE.replace('source-session-1', 'source-session-9')}\n`,
-      'utf8',
-    );
+    await writeFile(filePath, `${SOURCE_FILE.replace('source-session-1', 'source-session-9')}\n`, 'utf8');
     const second = await parseCodexIncremental(cursors, '2026-01-01T00:00:00.000Z');
     assert.equal(second.result.eventsParsed, 0);
     assert.equal(cursors.codex!.files[filePath]!.meta?.sessionId, 'source-session-1');
@@ -460,10 +445,7 @@ test('parseCodexIncremental does not lose a record written across two scans', as
 
 test('parseCodexIncremental caps retained dedup keys', async () => {
   const tempHome = await mkdtemp(join(tmpdir(), 'ai-usage-codex-seen-hashes-'));
-  const retainedKeys = Array.from(
-    { length: 50_001 },
-    (_, index) => `session:event:${index}`,
-  );
+  const retainedKeys = Array.from({ length: 50_001 }, (_, index) => `session:event:${index}`);
   const cursors: CursorsFile = {
     codex: {
       files: {},

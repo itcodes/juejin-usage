@@ -34,9 +34,7 @@ function formatDateUTC(date: Date): string {
 }
 
 function addUtcDays(date: Date, days: number): Date {
-  return new Date(
-    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days),
-  );
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days));
 }
 
 function diffUtcDays(a: Date, b: Date): number {
@@ -65,20 +63,14 @@ function clampLevel(level: number): number {
   return level;
 }
 
-export function buildActivityHeatmap(
-  dailyRows: DailyInput[],
-  weeks = 26,
-): ActivityHeatmapData {
+export function buildActivityHeatmap(dailyRows: DailyInput[], weeks = 26): ActivityHeatmapData {
   const endDate = parseDate(localDateNow()) ?? new Date();
   const start = addUtcDays(endDate, -(weeks * 7 - 1));
 
   const startDow = start.getUTCDay();
   const startAligned = addUtcDays(start, -startDow);
 
-  const valuesByDay = new Map<
-    string,
-    { value: number; costUsd?: number; models: Record<string, number> | null }
-  >();
+  const valuesByDay = new Map<string, { value: number; costUsd?: number; models: Record<string, number> | null }>();
   for (const row of dailyRows) {
     valuesByDay.set(row.date, {
       value: Math.max(0, row.tokens),
@@ -133,8 +125,7 @@ export function buildActivityHeatmap(
     weeksOut.push(week);
   }
 
-  const trimmed =
-    weeksOut.length > weeks ? weeksOut.slice(weeksOut.length - weeks) : weeksOut;
+  const trimmed = weeksOut.length > weeks ? weeksOut.slice(weeksOut.length - weeks) : weeksOut;
 
   return {
     from: formatDateUTC(start),
@@ -182,7 +173,12 @@ export const ACTIVITY_HEATMAP_LAYOUT = {
   edgePadding: 8,
 } as const;
 
-export function getActivityHeatmapLayout(width: number, maxWeeks: number, showWeekdays = true, edgePadding: number = ACTIVITY_HEATMAP_LAYOUT.edgePadding) {
+export function getActivityHeatmapLayout(
+  width: number,
+  maxWeeks: number,
+  showWeekdays = true,
+  edgePadding: number = ACTIVITY_HEATMAP_LAYOUT.edgePadding,
+) {
   const { minCellSize, gap, labelWidth } = ACTIVITY_HEATMAP_LAYOUT;
   const available = Math.max(0, width - edgePadding * 2 - (showWeekdays ? labelWidth : 0));
   const cellSpace = available + (showWeekdays ? 0 : gap);

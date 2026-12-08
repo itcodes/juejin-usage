@@ -18,26 +18,13 @@ import { stat } from 'node:fs/promises';
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { resolveProjectName } from '../project-name.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  computeTotalTokens,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, computeTotalTokens, type BucketAccumulator } from './shared.js';
 import { estimateAntigravityTokens } from './antigravity.js';
 import { queryDbJson, readSqliteWithSnapshot } from './sqlite.js';
 
 export const KIRO_COLLECTOR_CLI = 'kiro-cli';
 
-const NON_TEXT_KEYS = new Set([
-  'signature',
-  'redactedContent',
-  'toolUseId',
-  'modelId',
-  'message_id',
-  'format',
-  'id',
-]);
+const NON_TEXT_KEYS = new Set(['signature', 'redactedContent', 'toolUseId', 'modelId', 'message_id', 'format', 'id']);
 
 type KiroExtCursors = CursorsFile & {
   kiro?: {
@@ -98,10 +85,7 @@ export function canonicalizeKiroModel(raw: string | null | undefined): string {
   if (!raw || typeof raw !== 'string') return 'kiro-cli-agent';
   let name = raw.trim().toLowerCase();
   if (!name || name === 'auto') return 'kiro-cli-agent';
-  name = name.replace(
-    /^(?:arn:aws:bedrock:[^:]*:[^:]*:(?:foundation-model\/)?|anthropic\.|openai\.|aws\.)/,
-    '',
-  );
+  name = name.replace(/^(?:arn:aws:bedrock:[^:]*:[^:]*:(?:foundation-model\/)?|anthropic\.|openai\.|aws\.)/, '');
   name = name.replace(/:\d+$/, '');
   name = name.replace(/-\d{8}-v\d+$/i, '');
   name = name.replace(/-v\d+$/i, '');
@@ -229,9 +213,7 @@ async function parseKiroJsonlFile(opts: {
     if (!line.trim()) continue;
     try {
       events.push(JSON.parse(line) as { kind?: string; data?: Record<string, unknown> });
-    } catch {
-      continue;
-    }
+    } catch {}
   }
 
   let eventsParsed = 0;
@@ -332,9 +314,7 @@ function parseKiroSqlite(
         cache_creation_input_tokens: 0,
         reasoning_output_tokens: 0,
       };
-      const model = canonicalizeKiroModel(
-        (typeof r.model_id === 'string' && r.model_id) || sessionModel,
-      );
+      const model = canonicalizeKiroModel((typeof r.model_id === 'string' && r.model_id) || sessionModel);
 
       accumulateBucket(
         bucketState,
