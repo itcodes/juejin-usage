@@ -20,7 +20,7 @@ async function fixture(t: TestContext, allowedHosts?: string[]) {
     throw new Error('offline fixture');
   });
   const dir = await mkdtemp(join(tmpdir(), 'tud-access-api-'));
-  t.after(() => rm(dir, { recursive: true, force: true }));
+  t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 5 }));
   const { config } = await loadConfig(dir);
   config.juejin.enabled = true;
   config.juejin.apiUrl = 'https://api.example.invalid/usage';
@@ -193,11 +193,15 @@ test('apiUrl change keeps credentials supplied in the same request', async (t) =
   const res = await f.app.request('/functions/tud-config', {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ juejin: { apiUrl: 'https://other.example/api', token: 'new-token' } }),
+    // Sync stays off so no background upload writes into the temp dir.
+    body: JSON.stringify({
+      juejin: { enabled: false, apiUrl: 'https://other.example/api', token: 'new-token' },
+    }),
   });
   assert.equal(res.status, 200);
   assert.equal(f.config.juejin.token, 'new-token');
   assert.equal(f.config.juejin.originUserId, '1234567890123456');
+  assert.equal(f.fetchMock.mock.callCount(), 0);
 });
 
 test('resubmitting the same apiUrl keeps the token', async (t) => {
