@@ -117,7 +117,7 @@ pnpm dev:desktop:tauri
 pnpm build:desktop:tauri
 ```
 
-Rust 版本由 `apps/desktop-tauri/rust-toolchain.toml` 固定。直接跑 `cargo check` / `cargo test` 前先执行 `pnpm stage:desktop:tauri`（`prepare:app`），生成 Node sidecar 与 node-app 资源：
+Rust 版本由仓库根 `rust-toolchain.toml` 固定。直接跑 `cargo check` / `cargo test` 前先执行 `pnpm stage:desktop:tauri`（`prepare:app`），生成 Node sidecar 与 node-app 资源：
 
 ```bash
 pnpm stage:desktop:tauri

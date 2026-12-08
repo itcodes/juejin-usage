@@ -67,7 +67,7 @@ CLI 构建固定 `VITE_BASE=/`。子路径在构建环境注入 `PUBLIC_PATH` / 
 
 ## Tauri Rust
 
-工具链由 `apps/desktop-tauri/rust-toolchain.toml` 固定，rustup 进入该目录会自动切换。`cargo check` / `cargo test` 前先跑 `pnpm stage:desktop:tauri`（即 `prepare:app`），生成 `src-tauri` 引用的 Node sidecar 和 node-app 资源，否则报 `resource path binaries/jusage-node-… doesn't exist`。Linux 另需 `libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf`。
+工具链由仓库根 `rust-toolchain.toml` 固定（含 rustfmt、clippy），CI 用 `rustup toolchain install` 按该文件安装。`cargo check` / `cargo test` 前先跑 `pnpm stage:desktop:tauri`（即 `prepare:app`），生成 `src-tauri` 引用的 Node sidecar 和 node-app 资源，否则报 `resource path binaries/jusage-node-… doesn't exist`。Linux 另需 `libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf xdg-utils`。
 
 ---
 Avoid unnecessary secondary labels and descriptions. Let the layout do the explaining.
