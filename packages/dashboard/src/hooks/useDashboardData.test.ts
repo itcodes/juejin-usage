@@ -96,6 +96,7 @@ for (const file of [
     let cleanup: (() => void) | void = undefined;
     const render = (range: number, commit = true) => {
       cursor = 0; effects.length = 0;
+      // biome-ignore lint/correctness/useHookAtTopLevel: test harness stubs React hooks and renders by hand
       const result = exports.useDashboardData(range);
       if (commit) { cleanup?.(); cleanup = effects[0](); }
       return result;

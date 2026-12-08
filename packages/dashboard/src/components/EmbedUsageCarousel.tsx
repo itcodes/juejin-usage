@@ -19,7 +19,7 @@ export function EmbedCardPreview({
         {svg ? (
           <div
             className="flex h-auto max-h-64 w-full items-center justify-center [&_svg]:h-auto [&_svg]:max-h-64 [&_svg]:w-full [&_svg]:max-w-full"
-            // Markup comes from our catalog templates + escaped session fields only.
+            // biome-ignore lint/security/noDangerouslySetInnerHtml: markup comes from our catalog templates + escaped session fields only
             dangerouslySetInnerHTML={{ __html: svg }}
           />
         ) : url ? (

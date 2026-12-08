@@ -17,6 +17,11 @@
     "build:packages": "pnpm --filter \"./packages/**\" -r build",
     "build:cli": "pnpm --filter @juejin-opensource/jusage... build",
     "test": "pnpm build && pnpm -r --if-present test",
+    "lint": "biome lint .",
+    "lint:fix": "biome lint --write .",
+    "lint:rust": "node scripts/cargo.mjs clippy --all-targets --locked -- -D warnings -A dead_code",
+    "format": "biome format --write . && node scripts/cargo.mjs fmt",
+    "format:check": "biome format . && node scripts/cargo.mjs fmt -- --check",
     "start": "pnpm start:cli",
     "start:cli": "pnpm build:cli && pnpm --filter @juejin-opensource/jusage start",
     "dev:cli": "pnpm build:cli && node scripts/run-parallel.mjs dev:cli:api dev:cli:ui",
@@ -61,6 +66,7 @@
     ]
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "@changesets/cli": "^2.31.1",
     "@types/node": "^22.20.1",
     "cross-env": "^10.1.0",

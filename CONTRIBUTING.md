@@ -79,9 +79,10 @@ PR 会自动带出模板，按模板填完即可。几个容易踩的点：
 - **带上 changeset。** 影响用户的改动都要跑 `pnpm changeset`，并把生成的文件一起提交；纯文档 / CI 改动可跳过。描述写「对用户的影响」而非实现方式，详见 [发版与里程碑规范](./RELEASE.md#changeset-怎么写)。
 - Web 专属 UI 放在 `apps/web/src`。CLI 和 Tauri 使用 `packages/dashboard/src`。
 - **跨端改动**在 PR 正文写清影响范围。
+- 提交前跑 `pnpm format` 和 `pnpm lint`（[Biome](https://biomejs.dev/) 负责 TS / JS / JSON / CSS，`cargo fmt` 负责 Rust）；改了 Tauri Rust 代码再跑 `pnpm lint:rust`（clippy）。`apps/desktop` 已停止维护，不在检查范围内。
 - 合并前确保 `pnpm build` 和 `pnpm test` 通过。`pnpm test` 会先构建再跑各包的测试；只想跑单个包时用 `pnpm --filter @juejin-opensource/jusage-core test`（把包名换成 `jusage` / `jusage-dashboard` / `jusage-desktop` 即可）。
 
-PR 推上来后 CI（`.github/workflows/ci.yml`）会在 Ubuntu + Node 22 上跑同一套命令：`pnpm build` → 桌面端 `typecheck` → 各包的测试。CI 红了先看是哪个包哪一步挂的，本地用上面对应的 `--filter` 命令复现。
+PR 推上来后 CI（`.github/workflows/ci.yml`）会在 Ubuntu + Node 22 上跑同一套命令：Biome 与 rustfmt 检查、`pnpm build` → 桌面端 `typecheck` → 各包的测试；改到 Tauri 时 `tauri.yml` 另跑 clippy。CI 红了先看是哪个包哪一步挂的，本地用上面对应的 `--filter` 命令复现。
 
 ## 贡献用量卡片
 
