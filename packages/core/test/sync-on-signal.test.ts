@@ -4,11 +4,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import test from 'node:test';
 
-import {
-  createSyncRunner,
-  readNotifySignalSource,
-  watchRuntimeSignals,
-} from '../src/server/sync-on-signal.js';
+import { createSyncRunner, readNotifySignalSource, watchRuntimeSignals } from '../src/server/sync-on-signal.js';
 import { syncAll } from '../src/sync/index.js';
 import type { TudConfig } from '../src/types.js';
 import {
@@ -38,11 +34,7 @@ function baseConfig(dataDir: string): TudConfig {
 
 test('readNotifySignalSource returns source from JSON payload', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'ai-usage-signal-'));
-  await writeFile(
-    join(dir, 'notify.signal'),
-    JSON.stringify({ ts: '2026-01-01T00:00:00Z', source: 'codex' }),
-    'utf8',
-  );
+  await writeFile(join(dir, 'notify.signal'), JSON.stringify({ ts: '2026-01-01T00:00:00Z', source: 'codex' }), 'utf8');
   assert.equal(await readNotifySignalSource(dir), 'codex');
 });
 
@@ -53,11 +45,7 @@ test('readNotifySignalSource returns undefined when missing or invalid', async (
   await writeFile(join(dir, 'notify.signal'), 'not-json', 'utf8');
   assert.equal(await readNotifySignalSource(dir), undefined);
 
-  await writeFile(
-    join(dir, 'notify.signal'),
-    JSON.stringify({ ts: '2026-01-01T00:00:00Z' }),
-    'utf8',
-  );
+  await writeFile(join(dir, 'notify.signal'), JSON.stringify({ ts: '2026-01-01T00:00:00Z' }), 'utf8');
   assert.equal(await readNotifySignalSource(dir), undefined);
 });
 
@@ -106,20 +94,12 @@ test('createSyncRunner notify.signal respects source from payload', async () => 
     },
   });
 
-  await writeFile(
-    join(dir, 'notify.signal'),
-    JSON.stringify({ ts: '2026-01-01T00:00:00Z', source: 'claude' }),
-    'utf8',
-  );
+  await writeFile(join(dir, 'notify.signal'), JSON.stringify({ ts: '2026-01-01T00:00:00Z', source: 'claude' }), 'utf8');
   const signalSource = await readNotifySignalSource(dir);
   await runSync('notify.signal', signalSource);
   assert.deepEqual(sources, ['claude']);
 
-  await writeFile(
-    join(dir, 'notify.signal'),
-    JSON.stringify({ ts: '2026-01-01T00:00:01Z', source: 'codex' }),
-    'utf8',
-  );
+  await writeFile(join(dir, 'notify.signal'), JSON.stringify({ ts: '2026-01-01T00:00:01Z', source: 'codex' }), 'utf8');
   await runSync('notify.signal', await readNotifySignalSource(dir));
   assert.deepEqual(sources, ['claude', 'codex']);
 });

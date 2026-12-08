@@ -10,24 +10,10 @@ import {
   touchStatsSince,
 } from '@juejin-opensource/jusage-core';
 
-import {
-  clearPid,
-  daemonLogPath,
-  readDaemonLogTail,
-  stopPid,
-  waitForServiceReady,
-} from './daemon.js';
+import { clearPid, daemonLogPath, readDaemonLogTail, stopPid, waitForServiceReady } from './daemon.js';
 import { DEFAULT_HOST, formatListenUrl } from './args.js';
-import {
-  isLinuxAutostartRegistered,
-  registerLinuxAutostart,
-  unregisterLinuxAutostart,
-} from './service-linux.js';
-import {
-  isMacosAutostartRegistered,
-  registerMacosAutostart,
-  unregisterMacosAutostart,
-} from './service-macos.js';
+import { isLinuxAutostartRegistered, registerLinuxAutostart, unregisterLinuxAutostart } from './service-linux.js';
+import { isMacosAutostartRegistered, registerMacosAutostart, unregisterMacosAutostart } from './service-macos.js';
 import {
   isWindowsAutostartRegistered,
   registerWindowsAutostart,
@@ -156,9 +142,7 @@ async function cmdServiceStartBody(
     const logPath = daemonLogPath(dir);
     const tail = await readDaemonLogTail(dir);
     const hint = tail ? `\n--- daemon.log ---\n${tail}` : '';
-    throw new Error(
-      `自启已注册，但进程未在预期时间内启动（/health 也未就绪），请查看 ${logPath}${hint}`,
-    );
+    throw new Error(`自启已注册，但进程未在预期时间内启动（/health 也未就绪），请查看 ${logPath}${hint}`);
   }
 
   const { config: refreshed } = await loadConfig(dir);
@@ -186,9 +170,7 @@ export async function cmdServiceStop(): Promise<void> {
   if (owner != null) {
     if (owner.kind === 'desktop') {
       // Do not kill the Electron process; only clear CLI autostart above.
-      console.log(
-        `✓ 开机自启已取消（当前 runtime owner 是桌面端 pid ${owner.pid}，未结束桌面进程）`,
-      );
+      console.log(`✓ 开机自启已取消（当前 runtime owner 是桌面端 pid ${owner.pid}，未结束桌面进程）`);
       return;
     }
     const stopped = await stopPid(owner.pid);
@@ -209,9 +191,7 @@ export async function cmdServiceStatus(): Promise<void> {
   const host = config.serverHost || DEFAULT_HOST;
 
   if (owner != null) {
-    console.log(
-      `服务: 运行中（${runtimeKindLabel(owner.kind)} pid ${owner.pid}）`,
-    );
+    console.log(`服务: 运行中（${runtimeKindLabel(owner.kind)} pid ${owner.pid}）`);
   } else {
     console.log('服务: 未运行');
   }

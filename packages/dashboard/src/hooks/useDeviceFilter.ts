@@ -1,10 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  fetchUsageDevices,
-  getApiBearer,
-  isCliBackend,
-  type UsageDeviceInfo,
-} from '@/lib/api';
+import { fetchUsageDevices, getApiBearer, isCliBackend, type UsageDeviceInfo } from '@/lib/api';
 import {
   DEVICE_FILTER_CHANGED_EVENT,
   DEVICE_FILTER_OWNER_CHANGED_EVENT,
@@ -114,6 +109,18 @@ export function useDeviceFilter() {
     dispatchDataSynced();
   };
 
-  return { visible: !cliBackend && devices.length > 1, devices, open, setOpen, openModal, activeCount,
-    draft, setDraft, toggle, apply, copiedId, copyDeviceId };
+  return {
+    visible: !cliBackend && devices.length > 1,
+    devices,
+    open,
+    setOpen,
+    openModal,
+    activeCount,
+    draft,
+    setDraft,
+    toggle,
+    apply,
+    copiedId,
+    copyDeviceId,
+  };
 }

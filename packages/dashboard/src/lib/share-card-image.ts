@@ -38,11 +38,7 @@ function nextPaint(): Promise<void> {
 
 async function waitForShareImageAssets(node: HTMLElement): Promise<void> {
   await document.fonts.ready;
-  await Promise.all(
-    Array.from(node.querySelectorAll('img')).map((image) => (
-      image.decode().catch(() => undefined)
-    )),
-  );
+  await Promise.all(Array.from(node.querySelectorAll('img')).map((image) => image.decode().catch(() => undefined)));
   await nextPaint();
 }
 
@@ -98,14 +94,14 @@ export function downloadShareCardPng(blob: Blob): void {
 }
 
 export async function copyShareCardPng(blob: Promise<Blob>): Promise<void> {
-  const desktopBridge = (window as unknown as {
-    tud?: { copyImageToClipboard?: (dataUrl: string) => Promise<boolean> };
-  }).tud;
+  const desktopBridge = (
+    window as unknown as {
+      tud?: { copyImageToClipboard?: (dataUrl: string) => Promise<boolean> };
+    }
+  ).tud;
 
   if (desktopBridge?.copyImageToClipboard) {
-    const copied = await desktopBridge.copyImageToClipboard(
-      await blobToDataUrl(await blob),
-    );
+    const copied = await desktopBridge.copyImageToClipboard(await blobToDataUrl(await blob));
     if (!copied) throw new Error('复制图片到系统剪贴板失败');
     return;
   }
@@ -114,7 +110,5 @@ export async function copyShareCardPng(blob: Promise<Blob>): Promise<void> {
     throw new Error('当前环境不支持复制图片到剪贴板');
   }
 
-  await navigator.clipboard.write([
-    new ClipboardItem({ [PNG_MIME_TYPE]: blob }),
-  ]);
+  await navigator.clipboard.write([new ClipboardItem({ [PNG_MIME_TYPE]: blob })]);
 }

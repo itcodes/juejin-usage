@@ -39,15 +39,21 @@ export function createPetPreferenceSaver<T>(
   }
 
   return {
-    invalidate() { revision++; },
+    invalidate() {
+      revision++;
+    },
     save(changes: PetPreferenceChanges) {
       if (Object.keys(changes).length === 0) return;
       revision++;
       pending = { ...pending, ...changes };
       if (!running) void drain();
     },
-    get busy() { return running || pending !== null || hasLocalEdits(); },
+    get busy() {
+      return running || pending !== null || hasLocalEdits();
+    },
     // Committed writes finish after unmount, without updating the closed panel.
-    setActive(value: boolean) { active = value; },
+    setActive(value: boolean) {
+      active = value;
+    },
   };
 }

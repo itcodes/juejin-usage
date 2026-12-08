@@ -18,9 +18,7 @@ export function dispatchDataSynced() {
 }
 
 export function dispatchOpenSettings(detail?: OpenSettingsDetail) {
-  window.dispatchEvent(
-    new CustomEvent(OPEN_SETTINGS_EVENT, { detail: detail ?? {} }),
-  );
+  window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT, { detail: detail ?? {} }));
 }
 
 export function dispatchOpenAbout() {

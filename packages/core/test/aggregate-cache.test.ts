@@ -5,11 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 import { AggregateCache, touchedLocalDates } from '../src/aggregate-cache.js';
-import {
-  BucketStore,
-  createAggregateCache,
-  createApplyAfterSync,
-} from '../src/server/state.js';
+import { BucketStore, createAggregateCache, createApplyAfterSync } from '../src/server/state.js';
 import type { SyncResult } from '../src/sync/index.js';
 import { addLocalDays, localDateNow } from '../src/timezone.js';
 import type { QueueBucket } from '../src/types.js';
@@ -70,9 +66,7 @@ test('AggregateCache seals history and serves daily without rescanning today-onl
 
     const before = cache.sealedDayCount();
     // Today-only apply must not grow sealed history.
-    await cache.onBucketsChanged(rows, [
-      makeRow(`${today}T06:00:00.000Z`, 75),
-    ]);
+    await cache.onBucketsChanged(rows, [makeRow(`${today}T06:00:00.000Z`, 75)]);
     assert.equal(cache.sealedDayCount(), before);
 
     const raw = await readFile(join(dir, 'cache', 'daily-sealed.json'), 'utf8');
@@ -129,9 +123,7 @@ test('resuming after several days seals every recorded day in the gap', async ()
     const firstDay = addLocalDays(today, -5);
     const missedDays = [addLocalDays(today, -4), addLocalDays(today, -2)];
     const first = makeRow(`${firstDay}T04:00:00.000Z`, 100);
-    const missed = missedDays.map((date, index) =>
-      makeRow(`${date}T04:00:00.000Z`, (index + 2) * 100),
-    );
+    const missed = missedDays.map((date, index) => makeRow(`${date}T04:00:00.000Z`, (index + 2) * 100));
     await new AggregateCache(dir).rebuildFromRows([first]);
 
     const path = join(dir, 'cache', 'daily-sealed.json');
@@ -190,11 +182,7 @@ test('AggregateCache merge keeps 8-decimal costs so two 4.516 days do not become
 
     const cache = new AggregateCache(dir);
     await cache.rebuildFromRows(rows);
-    const breakdown = cache.getModelBreakdown(
-      rows,
-      30,
-      '1970-01-01T00:00:00.000Z',
-    );
+    const breakdown = cache.getModelBreakdown(rows, 30, '1970-01-01T00:00:00.000Z');
     assert.equal(breakdown.models.length, 1);
     assert.equal(breakdown.models[0]?.costUsd, 9.032);
     assert.notEqual(breakdown.models[0]?.costUsd, 9.04);
@@ -248,8 +236,14 @@ test('empty sync seals every unsealed day after the calendar rolls', async () =>
     store.apply(rows);
     const before = cache.getDaily(store.getRows(), 7, '1970-01-01T00:00:00.000Z');
     assert.equal(before.days.find((day) => day.date === fiveDaysAgo)?.tokens, 50);
-    assert.equal(before.days.find((day) => day.date === fourDaysAgo), undefined);
-    assert.equal(before.days.find((day) => day.date === yesterday), undefined);
+    assert.equal(
+      before.days.find((day) => day.date === fourDaysAgo),
+      undefined,
+    );
+    assert.equal(
+      before.days.find((day) => day.date === yesterday),
+      undefined,
+    );
 
     const apply = createApplyAfterSync({
       getBucketStore: () => store,

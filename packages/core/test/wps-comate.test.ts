@@ -51,11 +51,7 @@ function assistantEntry(overrides: Partial<SeedEntry> = {}): SeedEntry {
   };
 }
 
-async function seedSessionFile(
-  home: string,
-  fileName: string,
-  entries: SeedEntry[],
-): Promise<string> {
+async function seedSessionFile(home: string, fileName: string, entries: SeedEntry[]): Promise<string> {
   const dir = join(home, '.wpscomate', 'agent', 'task-sessions');
   await mkdir(dir, { recursive: true });
   const lines = entries.map((e) => JSON.stringify(e));
@@ -65,10 +61,7 @@ async function seedSessionFile(
 }
 
 test('wpsComateModelName prefers the responseModel short name', () => {
-  assert.equal(
-    wpsComateModelName('glm-5.3', '670468124/zhipu/glm-5.3//public'),
-    'glm-5.3',
-  );
+  assert.equal(wpsComateModelName('glm-5.3', '670468124/zhipu/glm-5.3//public'), 'glm-5.3');
 });
 
 test('wpsComateModelName extracts the model segment from a qualified id', () => {
@@ -87,10 +80,7 @@ test('parseWpsComateIncremental collects assistant usage with project attributio
   const home = await mkdtemp(join(tmpdir(), 'tud-wps-comate-'));
   const restore = isolateAgentHome(home);
   try {
-    await seedSessionFile(home, 'session-a.jsonl', [
-      sessionEntry('/Users/dev/my-app'),
-      assistantEntry(),
-    ]);
+    await seedSessionFile(home, 'session-a.jsonl', [sessionEntry('/Users/dev/my-app'), assistantEntry()]);
 
     const cursors: CursorsFile = {};
     const { result } = await parseWpsComateIncremental(cursors, SINCE);
@@ -117,10 +107,7 @@ test('parseWpsComateIncremental is incremental across runs', async () => {
   const home = await mkdtemp(join(tmpdir(), 'tud-wps-comate-'));
   const restore = isolateAgentHome(home);
   try {
-    await seedSessionFile(home, 'session-a.jsonl', [
-      sessionEntry('/Users/dev/my-app'),
-      assistantEntry(),
-    ]);
+    await seedSessionFile(home, 'session-a.jsonl', [sessionEntry('/Users/dev/my-app'), assistantEntry()]);
 
     const cursors: CursorsFile = {};
     const first = await parseWpsComateIncremental(cursors, SINCE);
@@ -220,10 +207,7 @@ test('parseWpsComateIncremental skips entries older than statsSince', async () =
     ]);
 
     const cursors: CursorsFile = {};
-    const { result } = await parseWpsComateIncremental(
-      cursors,
-      '2026-06-10T00:00:00.000Z',
-    );
+    const { result } = await parseWpsComateIncremental(cursors, '2026-06-10T00:00:00.000Z');
     assert.equal(result.eventsParsed, 0);
   } finally {
     restore();
@@ -256,10 +240,7 @@ test('parseWpsComateIncremental handles truncated files without double counting'
   const home = await mkdtemp(join(tmpdir(), 'tud-wps-comate-'));
   const restore = isolateAgentHome(home);
   try {
-    await seedSessionFile(home, 'session-a.jsonl', [
-      sessionEntry('/Users/dev/my-app'),
-      assistantEntry(),
-    ]);
+    await seedSessionFile(home, 'session-a.jsonl', [sessionEntry('/Users/dev/my-app'), assistantEntry()]);
 
     const cursors: CursorsFile = {};
     const first = await parseWpsComateIncremental(cursors, SINCE);
@@ -282,10 +263,7 @@ test('parseWpsComateIncremental respects the WPS_COMATE_HOME override', async ()
   try {
     assert.equal(findWpsComateSessionFiles().length, 0);
 
-    await seedSessionFile(home, 'session-a.jsonl', [
-      sessionEntry('/Users/dev/my-app'),
-      assistantEntry(),
-    ]);
+    await seedSessionFile(home, 'session-a.jsonl', [sessionEntry('/Users/dev/my-app'), assistantEntry()]);
     assert.equal(findWpsComateSessionFiles().length, 1);
 
     const cursors: CursorsFile = {};
@@ -346,10 +324,7 @@ test('isSyncSourcePresent enables wps-comate once the sessions dir exists', asyn
   const restore = isolateAgentHome(home);
   try {
     assert.equal(isSyncSourcePresent('wps-comate'), false);
-    await seedSessionFile(home, 'session-a.jsonl', [
-      sessionEntry('/Users/dev/my-app'),
-      assistantEntry(),
-    ]);
+    await seedSessionFile(home, 'session-a.jsonl', [sessionEntry('/Users/dev/my-app'), assistantEntry()]);
     assert.equal(isSyncSourcePresent('wps-comate'), true);
   } finally {
     restore();
@@ -382,10 +357,7 @@ test('parseWpsComateIncremental records collector on buckets', async () => {
   const home = await mkdtemp(join(tmpdir(), 'tud-wps-comate-'));
   const restore = isolateAgentHome(home);
   try {
-    await seedSessionFile(home, 'session-a.jsonl', [
-      sessionEntry('/Users/dev/my-app'),
-      assistantEntry(),
-    ]);
+    await seedSessionFile(home, 'session-a.jsonl', [sessionEntry('/Users/dev/my-app'), assistantEntry()]);
 
     const cursors: CursorsFile = {};
     const { result } = await parseWpsComateIncremental(cursors, SINCE);

@@ -66,8 +66,7 @@ let server: Server | null = null;
 let pollTimer: ReturnType<typeof setTimeout> | null = null;
 let syncWatcherStop: (() => void) | null = null;
 let pricingRefreshStop: (() => void) | null = null;
-let runSyncFn: ((reason: string, source?: string) => Promise<SyncResult[]>) | null =
-  null;
+let runSyncFn: ((reason: string, source?: string) => Promise<SyncResult[]>) | null = null;
 let runtime: {
   dir: string;
   config: TudConfig;
@@ -79,10 +78,7 @@ let runtimeDataDir: string | null = null;
 let ownedPid = false;
 let runtimeRole: 'owner' | 'observer' = 'owner';
 
-async function startPricingOverlayRefresh(
-  dir: string,
-  config: TudConfig,
-): Promise<void> {
+async function startPricingOverlayRefresh(dir: string, config: TudConfig): Promise<void> {
   pricingRefreshStop?.();
   pricingRefreshStop = null;
   const { url } = resolvePricingRefreshConfig({
@@ -97,20 +93,12 @@ async function startPricingOverlayRefresh(
     onUpdate: () => {
       const current = runtime;
       if (!current) return;
-      void current.aggregateCache
-        .rebuildFromRows(current.bucketStore.getRows())
-        .catch((err) => {
-          console.warn(
-            '定价覆盖层刷新后重建缓存失败:',
-            err instanceof Error ? err.message : err,
-          );
-        });
+      void current.aggregateCache.rebuildFromRows(current.bucketStore.getRows()).catch((err) => {
+        console.warn('定价覆盖层刷新后重建缓存失败:', err instanceof Error ? err.message : err);
+      });
     },
     onError: (err) => {
-      console.warn(
-        '定价表远程刷新失败（继续用内置/上次覆盖）:',
-        err instanceof Error ? err.message : err,
-      );
+      console.warn('定价表远程刷新失败（继续用内置/上次覆盖）:', err instanceof Error ? err.message : err);
     },
   });
   pricingRefreshStop = handle;
@@ -126,9 +114,7 @@ function resolveCliBinPath(): string {
   return fileURLToPath(new URL('../bin/jusage.js', import.meta.url));
 }
 
-async function refreshRuntimeFromDisk(
-  results?: SyncResult[],
-): Promise<void> {
+async function refreshRuntimeFromDisk(results?: SyncResult[]): Promise<void> {
   if (!runtime) return;
   try {
     const { config } = await loadConfig(runtime.dir);
@@ -138,10 +124,7 @@ async function refreshRuntimeFromDisk(
       if (written.length > 0) {
         runtime.bucketStore.apply(written);
       }
-      await runtime.aggregateCache.onBucketsChanged(
-        runtime.bucketStore.getRows(),
-        written,
-      );
+      await runtime.aggregateCache.onBucketsChanged(runtime.bucketStore.getRows(), written);
       await appendJsonLog(syncLogPath(runtime.dir), {
         event: 'bucket_apply',
         written: written.length,
@@ -151,10 +134,7 @@ async function refreshRuntimeFromDisk(
       });
       return;
     }
-    await runtime.bucketStore.refresh(
-      runtime.dir,
-      resolveLocalCollectSince(config),
-    );
+    await runtime.bucketStore.refresh(runtime.dir, resolveLocalCollectSince(config));
     await runtime.aggregateCache.rebuildFromRows(runtime.bucketStore.getRows());
     await appendJsonLog(syncLogPath(runtime.dir), {
       event: 'bucket_refresh',
@@ -175,14 +155,11 @@ async function cmdStart(portArg?: number, hostArg?: string, daysAgo?: number): P
 
   const existing = await getRunningOwner(dir);
   if (existing != null && existing.pid !== process.pid && existing.kind === 'cli') {
-    throw new Error(
-      `服务已在运行（CLI pid ${existing.pid}），请先 jusage service stop 或结束该进程`,
-    );
+    throw new Error(`服务已在运行（CLI pid ${existing.pid}），请先 jusage service stop 或结束该进程`);
   }
 
   // Desktop already owns sync/upload → serve panel only (observer).
-  const isObserver =
-    existing != null && existing.pid !== process.pid && existing.kind === 'desktop';
+  const isObserver = existing != null && existing.pid !== process.pid && existing.kind === 'desktop';
   runtimeRole = isObserver ? 'observer' : 'owner';
   ownedPid = false;
   runtimeDataDir = dir;
@@ -202,16 +179,12 @@ async function cmdStart(portArg?: number, hostArg?: string, daysAgo?: number): P
   await saveConfig(dir, config);
 
   console.log(`设备 UUID: ${config.deviceId}`);
-  console.log(
-    `上报 Token: ${formatUploadTokenStatus(config.deviceId, config.juejin.token)}`,
-  );
+  console.log(`上报 Token: ${formatUploadTokenStatus(config.deviceId, config.juejin.token)}`);
   console.log(`云端地址: ${config.juejin.apiUrl}`);
   console.log(`云端同步: ${config.juejin.enabled ? '已开启' : '未开启'}`);
 
   if (isObserver && existing) {
-    console.log(
-      `\n◎ 观察模式：${runtimeKindLabel(existing.kind)} (pid ${existing.pid}) 负责同步/上报`,
-    );
+    console.log(`\n◎ 观察模式：${runtimeKindLabel(existing.kind)} (pid ${existing.pid}) 负责同步/上报`);
     console.log('  本进程只提供面板读数，不抢占 runtime、不轮询、不上报\n');
   }
 
@@ -287,9 +260,7 @@ async function cmdStart(portArg?: number, hostArg?: string, daysAgo?: number): P
     getConfig,
     bucketStore,
     aggregateCache,
-    runSyncViaRunner: runSyncFn
-      ? (reason, source) => runSyncFn!(reason, source)
-      : undefined,
+    runSyncViaRunner: runSyncFn ? (reason, source) => runSyncFn!(reason, source) : undefined,
     getHookStatus: () => getHookStatus(dir),
     onConfigChange: (next) => {
       if (runtime) runtime.config = next;
@@ -330,10 +301,7 @@ async function cmdStart(portArg?: number, hostArg?: string, daysAgo?: number): P
             const wroteAny = results.some((r) => r.writtenBuckets.length > 0);
             nextDelayMs = pollBackoff.noteRound(wroteAny);
           } catch (err) {
-            console.error(
-              '轮询同步失败:',
-              err instanceof Error ? err.message : err,
-            );
+            console.error('轮询同步失败:', err instanceof Error ? err.message : err);
           } finally {
             scheduleNextPoll(nextDelayMs);
           }
@@ -402,9 +370,7 @@ async function cmdSync(source?: string): Promise<void> {
         console.log(`${r.source}: 跳过（${r.error ?? '无数据'}）`);
         continue;
       }
-      console.log(
-        `${r.source}: ${r.eventsParsed} 条消息, ${r.bucketsWritten} 个桶写入, ${r.filesProcessed} 个文件`,
-      );
+      console.log(`${r.source}: ${r.eventsParsed} 条消息, ${r.bucketsWritten} 个桶写入, ${r.filesProcessed} 个文件`);
     }
   } catch (err) {
     await appendJsonLog(logPath, {
@@ -426,23 +392,17 @@ async function cmdStatus(): Promise<void> {
   const host = config.serverHost || DEFAULT_HOST;
 
   if (owner != null) {
-    console.log(
-      `Runtime: ${runtimeKindLabel(owner.kind)} pid ${owner.pid}（同步/上报）`,
-    );
+    console.log(`Runtime: ${runtimeKindLabel(owner.kind)} pid ${owner.pid}（同步/上报）`);
   } else {
     console.log('Runtime: 未运行');
   }
   if (panelUp) {
-    console.log(
-      `本进程面板: 运行中${runtimeRole === 'observer' ? '（观察模式，只读）' : ''}`,
-    );
+    console.log(`本进程面板: 运行中${runtimeRole === 'observer' ? '（观察模式，只读）' : ''}`);
   }
   console.log(`面板: ${formatListenUrl(host, port)}`);
   console.log(`数据目录: ${dir}`);
   console.log(`设备 UUID: ${config.deviceId}`);
-  console.log(
-    `上报 Token: ${formatUploadTokenStatus(config.deviceId, config.juejin.token)}`,
-  );
+  console.log(`上报 Token: ${formatUploadTokenStatus(config.deviceId, config.juejin.token)}`);
   console.log(`statsSince: ${config.statsSince}`);
   console.log(`上次同步: ${config.lastSyncAt ?? '从未'}`);
   console.log(`Claude Hook: ${hooks.claude ? 'active' : 'poll 模式'}`);
@@ -475,16 +435,14 @@ async function cmdUpload(force = false, reconcile = false): Promise<void> {
     return;
   }
 
-  if (!result || (result.uploaded === 0 && !(result.backfillEnqueued))) {
+  if (!result || (result.uploaded === 0 && !result.backfillEnqueued)) {
     console.log('无新数据需上报');
     return;
   }
 
   console.log(
     `上报完成: ${result.uploaded} 条即时事件, ${result.requestCount} 个请求, accepted=${result.accepted}, duplicate=${result.duplicate}` +
-      (result.backfillEnqueued
-        ? `, 补报入队 ${result.backfillEnqueued} 条`
-        : ''),
+      (result.backfillEnqueued ? `, 补报入队 ${result.backfillEnqueued} 条` : ''),
   );
 }
 

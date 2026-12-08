@@ -23,22 +23,26 @@ import {
   summarizeTrendRows,
 } from '@/lib/usage-filter';
 
-const metricCell = 'min-w-0 overflow-hidden border-black/6 px-3 py-2.5 sm:px-5 sm:py-3 @max-xs:not-first:border-t @xs:even:border-l @xs:@max-3xl:nth-[n+3]:border-t @3xl:not-first:border-l dark:border-white/6';
+const metricCell =
+  'min-w-0 overflow-hidden border-black/6 px-3 py-2.5 sm:px-5 sm:py-3 @max-xs:not-first:border-t @xs:even:border-l @xs:@max-3xl:nth-[n+3]:border-t @3xl:not-first:border-l dark:border-white/6';
 function TrendBadge({ trend, days }: { trend: DashboardMetricTrend | null; days: number }) {
   const delta = trend?.changeValue ?? 0;
-  const tone = delta > 0
-    ? 'bg-emerald-500/12 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300'
-    : delta < 0
-      ? 'bg-rose-500/12 text-rose-700 dark:bg-rose-400/15 dark:text-rose-300'
-      : 'bg-surface-secondary text-muted';
+  const tone =
+    delta > 0
+      ? 'bg-emerald-500/12 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300'
+      : delta < 0
+        ? 'bg-rose-500/12 text-rose-700 dark:bg-rose-400/15 dark:text-rose-300'
+        : 'bg-surface-secondary text-muted';
   const change = !trend ? '—' : delta === 0 ? '持平' : `${Math.abs(trend.changePct).toFixed(1)}%`;
   const TrendIcon = delta > 0 ? IconTrendingUp3 : delta < 0 ? IconTrendingDown3 : null;
   const direction = delta > 0 ? '上涨' : delta < 0 ? '下跌' : '';
   const baseline = days === 1 ? '较昨日同时段' : `较此前 ${days} 天`;
   const description = trend ? `${baseline}：${direction}${change}` : '暂无可比数据';
   return (
-    <span title={description}
-      className={`ml-auto inline-flex items-center gap-0.5 rounded-[6px] px-[5px] py-[2px] text-xs/4 font-extrabold whitespace-nowrap tabular-nums sm:py-[3px] sm:text-[13px]/4 ${tone}`}>
+    <span
+      title={description}
+      className={`ml-auto inline-flex items-center gap-0.5 rounded-[6px] px-[5px] py-[2px] text-xs/4 font-extrabold whitespace-nowrap tabular-nums sm:py-[3px] sm:text-[13px]/4 ${tone}`}
+    >
       <span className="sr-only">{description}</span>
       {TrendIcon && <TrendIcon aria-hidden="true" size={14} />}
       <span aria-hidden="true">{change}</span>
@@ -48,7 +52,8 @@ function TrendBadge({ trend, days }: { trend: DashboardMetricTrend | null; days:
 
 const metricChartSize = 'ml-auto h-8 min-w-0 max-w-1/2 flex-1 sm:h-9';
 const metricValueRow = 'mt-2.5 flex gap-2 sm:mt-3';
-const chartGrid = 'grid min-w-0 md:grid-cols-2 [&>:last-child]:border-black/6 dark:[&>:last-child]:border-white/6 max-md:[&>:last-child]:border-t md:[&>:last-child]:border-l';
+const chartGrid =
+  'grid min-w-0 md:grid-cols-2 [&>:last-child]:border-black/6 dark:[&>:last-child]:border-white/6 max-md:[&>:last-child]:border-t md:[&>:last-child]:border-l';
 const placeholder = 'rounded bg-surface-secondary';
 
 const currencyFormat: Format = { style: 'currency', currency: 'USD', useGrouping: false };
@@ -78,14 +83,20 @@ function MetricNumber({ value, currency = false, exact }: { value: number; curre
 }
 
 function MetricBars({ values, label, color }: { values: number[]; label: string; color: string }) {
-  const peak = values.reduce((max, value) => Number.isFinite(value) ? Math.max(max, value) : max, 0);
+  const peak = values.reduce((max, value) => (Number.isFinite(value) ? Math.max(max, value) : max), 0);
 
   return (
-    <svg role="img" aria-label={label} className={`metric-bars ${metricChartSize}`}
-      viewBox={`0 0 ${Math.max(1, values.length) * 4} 48`} preserveAspectRatio="none" fill={color}>
+    <svg
+      role="img"
+      aria-label={label}
+      className={`metric-bars ${metricChartSize}`}
+      viewBox={`0 0 ${Math.max(1, values.length) * 4} 48`}
+      preserveAspectRatio="none"
+      fill={color}
+    >
       {values.map((value, index) => {
         if (!Number.isFinite(value) || value <= 0) return null;
-        const height = value / peak * 46;
+        const height = (value / peak) * 46;
         return <rect key={index} x={index * 4 + 0.5} y={48 - height} width={3} height={height} rx={0.5} />;
       })}
     </svg>
@@ -96,9 +107,12 @@ export function UsageSkeleton() {
   return (
     <div role="status">
       <span className="sr-only">正在加载用量</span>
-      <div aria-hidden="true" className="@container divide-y divide-black/6 motion-safe:animate-pulse dark:divide-white/6">
+      <div
+        aria-hidden="true"
+        className="@container divide-y divide-black/6 motion-safe:animate-pulse dark:divide-white/6"
+      >
         <div className="grid grid-cols-1 @xs:grid-cols-2 @3xl:grid-cols-4">
-          {[0, 1, 2, 3].map(index => (
+          {[0, 1, 2, 3].map((index) => (
             <div key={index} className={metricCell}>
               <div className="flex items-center justify-between gap-2">
                 <div className={`${placeholder} h-5 w-16`} />
@@ -115,7 +129,7 @@ export function UsageSkeleton() {
           <div className="usage-heatmap-placeholder" />
         </div>
         <div className={chartGrid}>
-          {[0, 1].map(index => (
+          {[0, 1].map((index) => (
             <div key={index} className="min-w-0 px-4 py-3 sm:px-5">
               <div className={`${placeholder} h-6 w-28`} />
               <div className={`${placeholder} mt-4 h-[260px]`} />
@@ -123,7 +137,7 @@ export function UsageSkeleton() {
           ))}
         </div>
         <div className={chartGrid}>
-          {['tools', 'models'].map(key => (
+          {['tools', 'models'].map((key) => (
             <div key={key} className="min-w-0 px-4 py-3 sm:px-5">
               <div className={`${placeholder} h-6 w-20`} />
               <div className={`${placeholder} my-3.5 h-2.5 rounded-full`} />
@@ -238,13 +252,7 @@ export function UsageOverview({
     ],
   );
   const visibleHeatmapDays = useMemo(
-    () =>
-      filterHeatmapDaysBySources(
-        data.heatmapDays,
-        selectedTools,
-        data.modelRows,
-        selectedModels,
-      ),
+    () => filterHeatmapDaysBySources(data.heatmapDays, selectedTools, data.modelRows, selectedModels),
     [data.heatmapDays, data.modelRows, selectedModels, selectedTools],
   );
   const visibleModelRows = useMemo(
@@ -265,9 +273,14 @@ export function UsageOverview({
       rangeLabel: days === 1 ? '今天' : `近 ${days} 天`,
       summary: visibleSummary,
       toolLabel: shareToolLabel,
-      tools: visibleToolRows.filter(row => row.tokens > 0 || row.costUsd > 0).map(row => ({
-        source: row.source, label: sourceLabel(row.source), tokens: row.tokens, costUsd: row.costUsd,
-      })),
+      tools: visibleToolRows
+        .filter((row) => row.tokens > 0 || row.costUsd > 0)
+        .map((row) => ({
+          source: row.source,
+          label: sourceLabel(row.source),
+          tokens: row.tokens,
+          costUsd: row.costUsd,
+        })),
     });
   }, [days, loading, publishSnapshot, refreshing, shareToolLabel, visibleSummary, visibleToolRows]);
 
@@ -278,17 +291,44 @@ export function UsageOverview({
     return (
       <div role="status" className="flex min-h-40 items-start gap-3 px-4 py-3 sm:px-5 text-sm">
         <span className="text-muted">{error}</span>
-        <Button variant="ghost" onClick={() => void reload()} className="cursor-pointer text-accent">刷新</Button>
+        <Button variant="ghost" onClick={() => void reload()} className="cursor-pointer text-accent">
+          刷新
+        </Button>
       </div>
     );
   }
 
   const rows = isHourly ? visibleTrendRows.hourlyRows : visibleTrendRows.dailyRows;
   const metrics = [
-    { label: '预估费用', trend: visibleMetricTrends.totalCostUsd, values: rows.map(row => row.costUsd), value: visibleSummary.totalCostUsd, currency: true },
-    { label: '总 Token', trend: visibleMetricTrends.totalTokens, values: rows.map(row => row.totalTokens), details: <TokenDetails summary={visibleSummary} />, value: visibleSummary.totalTokens, exact: formatTokensExact(visibleSummary.totalTokens) },
-    { label: '输入 Token', trend: visibleMetricTrends.inputTokens, values: rows.map(row => row.inputTokens), value: visibleSummary.inputTokens, exact: formatTokensExact(visibleSummary.inputTokens) },
-    { label: '输出 Token', trend: visibleMetricTrends.outputTokens, values: rows.map(row => row.outputTokens), value: visibleSummary.outputTokens, exact: formatTokensExact(visibleSummary.outputTokens) },
+    {
+      label: '预估费用',
+      trend: visibleMetricTrends.totalCostUsd,
+      values: rows.map((row) => row.costUsd),
+      value: visibleSummary.totalCostUsd,
+      currency: true,
+    },
+    {
+      label: '总 Token',
+      trend: visibleMetricTrends.totalTokens,
+      values: rows.map((row) => row.totalTokens),
+      details: <TokenDetails summary={visibleSummary} />,
+      value: visibleSummary.totalTokens,
+      exact: formatTokensExact(visibleSummary.totalTokens),
+    },
+    {
+      label: '输入 Token',
+      trend: visibleMetricTrends.inputTokens,
+      values: rows.map((row) => row.inputTokens),
+      value: visibleSummary.inputTokens,
+      exact: formatTokensExact(visibleSummary.inputTokens),
+    },
+    {
+      label: '输出 Token',
+      trend: visibleMetricTrends.outputTokens,
+      values: rows.map((row) => row.outputTokens),
+      value: visibleSummary.outputTokens,
+      exact: formatTokensExact(visibleSummary.outputTokens),
+    },
   ];
 
   return (
@@ -297,9 +337,7 @@ export function UsageOverview({
         {metrics.map(({ label, value, currency, exact, details, trend, values }) => (
           <div key={label} className={metricCell}>
             <dt className="flex flex-wrap items-center gap-1 text-sm/5 text-muted">
-              <span className="inline-flex items-center gap-0.5 font-bold">
-                {details ?? label}
-              </span>
+              <span className="inline-flex items-center gap-0.5 font-bold">{details ?? label}</span>
               <TrendBadge trend={trend} days={days} />
             </dt>
             <dd className={`${metricValueRow} items-baseline`}>
@@ -307,7 +345,13 @@ export function UsageOverview({
               <MetricBars
                 label={`${label} · ${days === 1 ? '今日每小时' : '近 ' + days + ' 天'}趋势`}
                 values={values}
-                color={!trend || trend.changeValue === 0 ? 'var(--muted)' : trend.changeValue > 0 ? 'var(--chart-2)' : 'var(--chart-5)'}
+                color={
+                  !trend || trend.changeValue === 0
+                    ? 'var(--muted)'
+                    : trend.changeValue > 0
+                      ? 'var(--chart-2)'
+                      : 'var(--chart-5)'
+                }
               />
             </dd>
           </div>
@@ -328,7 +372,7 @@ export function UsageOverview({
           tooltipSurfaceClassName="web-chart-tooltip web-detail-surface p-4"
           tooltipHalfWidth={208}
           tooltipFlipThreshold={380}
-          renderTooltip={props => <HeatmapTooltip {...props} />}
+          renderTooltip={(props) => <HeatmapTooltip {...props} />}
         />
       </section>
 

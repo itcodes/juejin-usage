@@ -26,12 +26,7 @@ import { join } from 'node:path';
 import type { CursorsFile, QueueBucket } from '../types.js';
 import { resolveProjectName } from '../project-name.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketStateKey,
-  bucketsFromState,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketStateKey, bucketsFromState, type BucketAccumulator } from './shared.js';
 import { queryDbJson, readSqliteWithSnapshot } from './sqlite.js';
 
 export const KINETAIOS_COLLECTOR = 'kinetaios';
@@ -198,13 +193,7 @@ export async function parseKinetaiosIncremental(
   return {
     result: {
       buckets: bucketsFromState(bucketState, 'kinetaios').map((bucket) => {
-        const key = bucketStateKey(
-          bucket.source,
-          bucket.model,
-          bucket.project,
-          bucket.hour_start,
-          KINETAIOS_COLLECTOR,
-        );
+        const key = bucketStateKey(bucket.source, bucket.model, bucket.project, bucket.hour_start, KINETAIOS_COLLECTOR);
         const reported = costByKey.get(key);
         return reported != null && reported > 0 ? { ...bucket, reported_cost_usd: reported } : bucket;
       }),

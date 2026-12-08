@@ -1,12 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useEffect,
-  useContext,
-  useMemo,
-  useRef,
-  type ReactNode,
-} from 'react';
+import { createContext, useCallback, useEffect, useContext, useMemo, useRef, type ReactNode } from 'react';
 import { useTheme as useHeroUITheme } from '@heroui/react';
 import { getTauriDesktopBridge } from '@/lib/tauri-desktop';
 import { isThemeMode, type Theme, type ThemeMode } from '@/lib/theme';
@@ -46,29 +38,28 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
  *   light/dark under the old two-state toggle keep their pinned choice.
  */
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const {
-    theme: heroUIThemeIntent,
-    resolvedTheme,
-    setTheme: setHeroUITheme,
-  } = useHeroUITheme('system');
+  const { theme: heroUIThemeIntent, resolvedTheme, setTheme: setHeroUITheme } = useHeroUITheme('system');
   const theme: Theme = resolvedTheme === 'dark' ? 'dark' : 'light';
-  const themeMode: ThemeMode = isThemeMode(heroUIThemeIntent)
-    ? heroUIThemeIntent
-    : 'system';
+  const themeMode: ThemeMode = isThemeMode(heroUIThemeIntent) ? heroUIThemeIntent : 'system';
   // Seeded from the stored intent so the initial ref never disagrees with the
   // persisted preference; kept in sync by setThemeMode.
   const themeModeRef = useRef<ThemeMode>(themeMode);
 
-  const setThemeMode = useCallback((mode: ThemeMode) => {
-    // Keep the ref current so a rapid burst of clicks cycles forward instead
-    // of every click reading the same stale state.
-    themeModeRef.current = mode;
-    setHeroUITheme(mode);
-  }, [setHeroUITheme]);
+  const setThemeMode = useCallback(
+    (mode: ThemeMode) => {
+      // Keep the ref current so a rapid burst of clicks cycles forward instead
+      // of every click reading the same stale state.
+      themeModeRef.current = mode;
+      setHeroUITheme(mode);
+    },
+    [setHeroUITheme],
+  );
 
   useEffect(() => {
     // Electron's renderer already owns its native theme bridge independently.
-    void getTauriDesktopBridge()?.setThemeMode(themeMode).catch(() => {});
+    void getTauriDesktopBridge()
+      ?.setThemeMode(themeMode)
+      .catch(() => {});
   }, [themeMode]);
 
   const toggleTheme = useCallback(() => {

@@ -1,7 +1,4 @@
-import {
-  POLL_BACKOFF_EMPTY_ROUNDS_PER_LEVEL,
-  POLL_BACKOFF_LADDER_MS,
-} from '../paths.js';
+import { POLL_BACKOFF_EMPTY_ROUNDS_PER_LEVEL, POLL_BACKOFF_LADDER_MS } from '../paths.js';
 
 export interface PollBackoff {
   /** Record a finished poll round; returns the delay before the next poll. */

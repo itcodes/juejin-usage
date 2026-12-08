@@ -245,7 +245,10 @@ impl Supervisor {
             if let Ok(mut child) = launched {
                 // Private inherited pipe: never put the vault key in argv or environment.
                 if let Some(stdin) = child.stdin.as_mut() {
-                    let line = format!("BOOTSTRAP={}\n", serde_json::json!({ "hostKey": spec.host_key, "vaultKey": spec.vault_key }));
+                    let line = format!(
+                        "BOOTSTRAP={}\n",
+                        serde_json::json!({ "hostKey": spec.host_key, "vaultKey": spec.vault_key })
+                    );
                     if stdin.write_all(line.as_bytes()).is_err() {
                         let _ = child.kill();
                     }
@@ -473,7 +476,7 @@ mod tests {
                     "echo RUNTIME_BLOCKED; sleep 0.1; exit 1".into(),
                 ],
                 host_key: "test".into(),
-                    vault_key: None,
+                vault_key: None,
                 read_session: "test-read".into(),
             },
             emit,

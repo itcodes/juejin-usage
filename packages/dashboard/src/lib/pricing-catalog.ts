@@ -113,10 +113,7 @@ export function getPricingPage<T>(rows: T[], page: number, pageSize = PRICING_PA
   return rows.slice(start, start + pageSize);
 }
 
-export function getPaginationItems(
-  totalPages: number,
-  currentPage: number,
-): Array<number | 'ellipsis'> {
+export function getPaginationItems(totalPages: number, currentPage: number): Array<number | 'ellipsis'> {
   if (totalPages <= 7) {
     return Array.from({ length: totalPages }, (_, index) => index + 1);
   }

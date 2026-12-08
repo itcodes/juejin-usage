@@ -12,12 +12,7 @@ import { stat } from 'node:fs/promises';
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { resolveProjectName } from '../project-name.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  computeTotalTokens,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, computeTotalTokens, type BucketAccumulator } from './shared.js';
 
 export const PI_COLLECTOR = 'pi';
 
@@ -37,9 +32,7 @@ function toNonNeg(n: unknown): number {
   return Math.floor(v);
 }
 
-function normalizePiUsage(
-  usage: Record<string, unknown>,
-): Omit<TokenTotals, 'conversation_count'> | null {
+function normalizePiUsage(usage: Record<string, unknown>): Omit<TokenTotals, 'conversation_count'> | null {
   const input = toNonNeg(usage.input);
   const output = toNonNeg(usage.output);
   const cacheRead = toNonNeg(usage.cacheRead);
@@ -206,9 +199,7 @@ export async function parsePiIncremental(
         continue;
       }
 
-      const tsMs =
-        coerceTimestampMs(msg.timestamp) ??
-        coerceTimestampMs(entry.timestamp);
+      const tsMs = coerceTimestampMs(msg.timestamp) ?? coerceTimestampMs(entry.timestamp);
       if (tsMs == null) {
         seenIds.add(entryId);
         continue;
@@ -226,15 +217,7 @@ export async function parsePiIncremental(
       }
 
       const model = typeof msg.model === 'string' && msg.model ? msg.model : 'pi-unknown';
-      accumulateBucket(
-        bucketState,
-        'pi',
-        model,
-        project,
-        hourStart,
-        { ...delta, conversation_count: 1 },
-        PI_COLLECTOR,
-      );
+      accumulateBucket(bucketState, 'pi', model, project, hourStart, { ...delta, conversation_count: 1 }, PI_COLLECTOR);
       seenIds.add(entryId);
       eventsParsed += 1;
     }

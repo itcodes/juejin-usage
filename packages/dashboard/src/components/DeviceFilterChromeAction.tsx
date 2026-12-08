@@ -9,36 +9,48 @@ import { cn } from '@/lib/utils';
  * icon when the account has more than one device_id online.
  * Selection is persisted in localStorage keyed by originUserId.
  */
-export function DeviceFilterChromeAction({ renderTrigger }: {
+export function DeviceFilterChromeAction({
+  renderTrigger,
+}: {
   renderTrigger?: (open: () => void, activeCount: number) => ReactNode;
 } = {}) {
-  const { visible, devices, open, setOpen, openModal, activeCount, draft, setDraft,
-    toggle, apply, copiedId, copyDeviceId } = useDeviceFilter();
+  const {
+    visible,
+    devices,
+    open,
+    setOpen,
+    openModal,
+    activeCount,
+    draft,
+    setDraft,
+    toggle,
+    apply,
+    copiedId,
+    copyDeviceId,
+  } = useDeviceFilter();
   if (!visible) return null;
 
   return (
     <>
-      {renderTrigger ? renderTrigger(openModal, activeCount) : (
-      <Tooltip closeDelay={80} delay={100}>
-        <Button
-          aria-label="筛选设备"
-          className={cn(
-            'relative size-8 min-h-8 min-w-8 shrink-0 p-0',
-          )}
-          isIconOnly
-          onPress={openModal}
-          size="sm"
-          variant="tertiary"
-        >
-          <DisplayPulse className="size-4" />
-          {activeCount > 0 ? (
-            <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-accent" />
-          ) : null}
-        </Button>
-        <Tooltip.Content placement="bottom">
-          <p>{activeCount > 0 ? `已筛 ${activeCount} 台设备` : '筛选设备'}</p>
-        </Tooltip.Content>
-      </Tooltip>
+      {renderTrigger ? (
+        renderTrigger(openModal, activeCount)
+      ) : (
+        <Tooltip closeDelay={80} delay={100}>
+          <Button
+            aria-label="筛选设备"
+            className={cn('relative size-8 min-h-8 min-w-8 shrink-0 p-0')}
+            isIconOnly
+            onPress={openModal}
+            size="sm"
+            variant="tertiary"
+          >
+            <DisplayPulse className="size-4" />
+            {activeCount > 0 ? <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-accent" /> : null}
+          </Button>
+          <Tooltip.Content placement="bottom">
+            <p>{activeCount > 0 ? `已筛 ${activeCount} 台设备` : '筛选设备'}</p>
+          </Tooltip.Content>
+        </Tooltip>
       )}
 
       <Modal.Backdrop isOpen={open} onOpenChange={setOpen} variant="opaque">
@@ -48,26 +60,16 @@ export function DeviceFilterChromeAction({ renderTrigger }: {
               <Modal.Heading>筛选设备</Modal.Heading>
             </Modal.Header>
             <Modal.Body className="space-y-3">
-              <p className="text-xs text-muted">
-                勾选要查看的设备。清除全部勾选即查看全部设备。
-              </p>
+              <p className="text-xs text-muted">勾选要查看的设备。清除全部勾选即查看全部设备。</p>
               <div className="flex gap-2">
                 <Button
-                  onPress={() =>
-                    setDraft(
-                      new Set(devices.map((d) => d.device_id.toLowerCase())),
-                    )
-                  }
+                  onPress={() => setDraft(new Set(devices.map((d) => d.device_id.toLowerCase())))}
                   size="sm"
                   variant="outline"
                 >
                   全选
                 </Button>
-                <Button
-                  onPress={() => setDraft(new Set())}
-                  size="sm"
-                  variant="outline"
-                >
+                <Button onPress={() => setDraft(new Set())} size="sm" variant="outline">
                   清除
                 </Button>
               </div>
@@ -82,27 +84,17 @@ export function DeviceFilterChromeAction({ renderTrigger }: {
                       className="flex items-start gap-2 rounded-lg border border-border/60 px-2 py-2 text-xs"
                       key={id}
                     >
-                      <Checkbox
-                        isSelected={checked}
-                        onChange={(next) => toggle(id, Boolean(next))}
-                      >
+                      <Checkbox isSelected={checked} onChange={(next) => toggle(id, Boolean(next))}>
                         <Checkbox.Content>
                           <Checkbox.Control>
                             <Checkbox.Indicator />
                           </Checkbox.Control>
                         </Checkbox.Content>
                       </Checkbox>
-                      <button
-                        className="min-w-0 flex-1 text-left"
-                        onClick={() => toggle(id, !checked)}
-                        type="button"
-                      >
-                        <p className="break-all font-mono text-xs text-foreground">
-                          {id}
-                        </p>
+                      <button className="min-w-0 flex-1 text-left" onClick={() => toggle(id, !checked)} type="button">
+                        <p className="break-all font-mono text-xs text-foreground">{id}</p>
                         <p className="mt-0.5 text-muted">
-                          {device.event_count} 条 · 最近{' '}
-                          {device.last_occurred_at?.slice(0, 10) ?? '—'}
+                          {device.event_count} 条 · 最近 {device.last_occurred_at?.slice(0, 10) ?? '—'}
                         </p>
                       </button>
                       <Tooltip closeDelay={60} delay={80}>
@@ -114,11 +106,7 @@ export function DeviceFilterChromeAction({ renderTrigger }: {
                           size="sm"
                           variant="tertiary"
                         >
-                          {justCopied ? (
-                            <Check className="size-3.5 text-success" />
-                          ) : (
-                            <Copy className="size-3.5" />
-                          )}
+                          {justCopied ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
                         </Button>
                         <Tooltip.Content placement="left">
                           <p>{justCopied ? '已复制' : '复制 ID'}</p>

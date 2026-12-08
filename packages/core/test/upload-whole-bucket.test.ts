@@ -6,17 +6,9 @@ import test from 'node:test';
 
 import { aggregateForIngest } from '../src/aggregate.js';
 import { appendBuckets } from '../src/queue/index.js';
-import {
-  maybeUploadAfterSync,
-  stopBackfillDrain,
-  uploadToServer,
-} from '../src/upload/client.js';
+import { maybeUploadAfterSync, stopBackfillDrain, uploadToServer } from '../src/upload/client.js';
 import type { IngestEventPayload } from '../src/upload/events.js';
-import {
-  commitBucketHashes,
-  saveUploadStateFile,
-  setUploadSlot,
-} from '../src/upload/state.js';
+import { commitBucketHashes, saveUploadStateFile, setUploadSlot } from '../src/upload/state.js';
 import { uploadLogPath } from '../src/paths.js';
 import type { QueueBucket, TudConfig } from '../src/types.js';
 
@@ -107,15 +99,10 @@ test('incremental upload sends the whole bucket, not only the projects this sync
     await appendBuckets(dir, [alpha, beta]);
     await saveUploadStateFile(
       dir,
-      setUploadSlot(
-        { version: 2, remotes: {} },
-        API_URL,
-        DEVICE_ID,
-        {
-          ...commitBucketHashes({ buckets: {} }, aggregateForIngest([alpha, beta])),
-          backfill: { items: [], enqueuedSince: '2026-01-01T00:00:00.000Z' },
-        },
-      ),
+      setUploadSlot({ version: 2, remotes: {} }, API_URL, DEVICE_ID, {
+        ...commitBucketHashes({ buckets: {} }, aggregateForIngest([alpha, beta])),
+        backfill: { items: [], enqueuedSince: '2026-01-01T00:00:00.000Z' },
+      }),
     );
 
     // Only project beta grows in this sync round.
@@ -149,15 +136,10 @@ test('first upload after start re-sends buckets an older client uploaded partial
     // What the old incremental path committed: the bucket hash of beta alone.
     await saveUploadStateFile(
       dir,
-      setUploadSlot(
-        { version: 2, remotes: {} },
-        API_URL,
-        DEVICE_ID,
-        {
-          ...commitBucketHashes({ buckets: {} }, aggregateForIngest([beta])),
-          backfill: { items: [], enqueuedSince: '2026-01-01T00:00:00.000Z' },
-        },
-      ),
+      setUploadSlot({ version: 2, remotes: {} }, API_URL, DEVICE_ID, {
+        ...commitBucketHashes({ buckets: {} }, aggregateForIngest([beta])),
+        backfill: { items: [], enqueuedSince: '2026-01-01T00:00:00.000Z' },
+      }),
     );
 
     await maybeUploadAfterSync(dir, configFor(dir), []);

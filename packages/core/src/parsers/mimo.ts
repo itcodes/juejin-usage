@@ -5,11 +5,7 @@ import { homedir } from 'node:os';
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { resolveProjectName } from '../project-name.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, type BucketAccumulator } from './shared.js';
 import { queryDbJson, readSqliteWithSnapshot } from './sqlite.js';
 import { diffGeminiTotals, sameGeminiTotals } from './gemini.js';
 import { deriveOpencodeMessageKey, normalizeOpencodeTokens } from './opencode.js';
@@ -19,9 +15,7 @@ export const MIMO_COLLECTOR = 'mimocode';
 type MimoTotals = Omit<TokenTotals, 'conversation_count'>;
 
 /** Allowlist only Mimo-native provider rows; drop Claude mirror (anthropic). */
-export function isMimoNativeMessage(
-  data: Record<string, unknown> | null | undefined,
-): boolean {
+export function isMimoNativeMessage(data: Record<string, unknown> | null | undefined): boolean {
   if (!data || typeof data !== 'object') return false;
   const provider = String(data.providerID ?? '').toLowerCase();
   return provider === 'mimo' || provider === 'xiaomi';
@@ -70,28 +64,17 @@ export function mimoDbPath(): string {
   return join(mimoDataDir(), 'mimocode.db');
 }
 
-function ingestMessage(
-  opts: {
-    messageKey: string | null;
-    currentTotals: MimoTotals;
-    model: string;
-    project: string;
-    timestampMs: number | null;
-    sinceMs: number;
-    messageIndex: Record<string, { lastTotals: MimoTotals }>;
-    bucketState: BucketAccumulator;
-  },
-): number {
-  const {
-    messageKey,
-    currentTotals,
-    model,
-    project,
-    timestampMs,
-    sinceMs,
-    messageIndex,
-    bucketState,
-  } = opts;
+function ingestMessage(opts: {
+  messageKey: string | null;
+  currentTotals: MimoTotals;
+  model: string;
+  project: string;
+  timestampMs: number | null;
+  sinceMs: number;
+  messageIndex: Record<string, { lastTotals: MimoTotals }>;
+  bucketState: BucketAccumulator;
+}): number {
+  const { messageKey, currentTotals, model, project, timestampMs, sinceMs, messageIndex, bucketState } = opts;
 
   const prev = messageKey ? messageIndex[messageKey]?.lastTotals : undefined;
   const delta = diffGeminiTotals(currentTotals, prev);
@@ -147,9 +130,7 @@ function parseFromSqlite(
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     if (/ENOENT|sqlite3 CLI not found/i.test(msg)) {
-      throw new Error(
-        'sqlite3 CLI not found. Install sqlite3 (or use Node >= 22.5) to sync Mimo data.',
-      );
+      throw new Error('sqlite3 CLI not found. Install sqlite3 (or use Node >= 22.5) to sync Mimo data.');
     }
     throw err;
   }
@@ -195,13 +176,11 @@ function parseFromSqlite(
     const project = projectFromMessage(data);
     const timestampMs =
       coerceEpochMs(row.completed) ||
-      coerceEpochMs(data.time && typeof data.time === 'object'
-        ? (data.time as { completed?: unknown }).completed
-        : null) ||
+      coerceEpochMs(
+        data.time && typeof data.time === 'object' ? (data.time as { completed?: unknown }).completed : null,
+      ) ||
       coerceEpochMs(row.created) ||
-      coerceEpochMs(data.time && typeof data.time === 'object'
-        ? (data.time as { created?: unknown }).created
-        : null);
+      coerceEpochMs(data.time && typeof data.time === 'object' ? (data.time as { created?: unknown }).created : null);
 
     eventsParsed += ingestMessage({
       messageKey,

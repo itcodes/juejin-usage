@@ -4,10 +4,7 @@ import type { UsageDataset } from './api';
  * Cheap content fingerprint so reload/poll can keep the previous React
  * `data` reference when usage has not changed (avoids Recharts/heatmap rebuild).
  */
-export function fingerprintUsageDataset(
-  dataset: UsageDataset,
-  rangeDays: number,
-): string {
+export function fingerprintUsageDataset(dataset: UsageDataset, rangeDays: number): string {
   const daily = dataset.dailyRows;
   const first = daily[0];
   const last = daily[daily.length - 1];

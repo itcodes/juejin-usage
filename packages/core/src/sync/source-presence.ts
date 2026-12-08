@@ -6,10 +6,7 @@ import { join } from 'node:path';
 import { resolveAntigravityBrainDirs } from '../parsers/antigravity.js';
 import { resolveAmpThreadsDir } from '../parsers/amp.js';
 import { clineSessionDataDir, findClineExtensionDirs } from '../parsers/cline.js';
-import {
-  resolveCodebuddyExtensionRoots,
-  resolveCodebuddyHome,
-} from '../parsers/codebuddy.js';
+import { resolveCodebuddyExtensionRoots, resolveCodebuddyHome } from '../parsers/codebuddy.js';
 import { droidSessionsDirs } from '../parsers/droid.js';
 import { everyCodeHome } from '../parsers/every-code.js';
 import { gooseDbPath } from '../parsers/goose.js';
@@ -95,9 +92,7 @@ export function isSyncSourcePresent(source: string): boolean {
     case 'qwenwork':
       return anyExists(qwenworkProjectsDirs());
     case 'codex':
-      return anyExists(
-        codexHomeCandidates().flatMap((home) => [home, join(home, 'sessions')]),
-      );
+      return anyExists(codexHomeCandidates().flatMap((home) => [home, join(home, 'sessions')]));
     case 'minimax-code':
       return anyExists(miniMaxCodeDataPaths());
     case 'cursor':
@@ -147,11 +142,7 @@ export function isSyncSourcePresent(source: string): boolean {
       ]);
     }
     case 'roocode':
-      return anyExists(
-        vscodeGlobalStorageRoots().map((r) =>
-          join(r, 'rooveterinaryinc.roo-cline', 'tasks'),
-        ),
-      );
+      return anyExists(vscodeGlobalStorageRoots().map((r) => join(r, 'rooveterinaryinc.roo-cline', 'tasks')));
     case 'droid':
       return anyExists(droidSessionsDirs());
     case 'kiro':
@@ -186,28 +177,18 @@ export function isSyncSourcePresent(source: string): boolean {
         join(resolveWorkbuddyHome(), 'workbuddy.db'),
       ]);
     case 'grok':
-      return anyExists([
-        resolveGrokBuildHome(),
-        join(resolveGrokBuildHome(), 'sessions'),
-      ]);
+      return anyExists([resolveGrokBuildHome(), join(resolveGrokBuildHome(), 'sessions')]);
     case 'mimo':
       return anyExists([mimoDbPath()]);
     case 'every-code':
-      return anyExists([
-        everyCodeHome(),
-        join(everyCodeHome(), 'sessions'),
-      ]);
+      return anyExists([everyCodeHome(), join(everyCodeHome(), 'sessions')]);
     case 'omp':
       if (ompAgentDirCollidesWithPi()) return false;
       return anyExists([ompSessionsDir()]);
     case 'kilo-cli':
       return anyExists([kiloCliDbPath()]);
     case 'kilocode':
-      return anyExists(
-        vscodeGlobalStorageRoots().map((r) =>
-          join(r, 'kilocode.kilo-code', 'tasks'),
-        ),
-      );
+      return anyExists(vscodeGlobalStorageRoots().map((r) => join(r, 'kilocode.kilo-code', 'tasks')));
     case 'goose':
       return anyExists([gooseDbPath()]);
     case 'zed':

@@ -1,20 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import {
-  aggregateDaily,
-  aggregateHourly,
-  aggregateModelBreakdown,
-  aggregateUsageSummary,
-} from '../src/aggregate.js';
+import { aggregateDaily, aggregateHourly, aggregateModelBreakdown, aggregateUsageSummary } from '../src/aggregate.js';
 import { localEvidence } from '../src/local-metrics.js';
 import { roundCostUsd } from '../src/pricing/index.js';
 import { dailyModelKey, parseDailyModelKey } from '../src/daily-model-key.js';
-import {
-  DEFAULT_STATS_TIMEZONE,
-  localDateAndHour,
-  localDateNow,
-} from '../src/timezone.js';
+import { DEFAULT_STATS_TIMEZONE, localDateAndHour, localDateNow } from '../src/timezone.js';
 import type { QueueBucket } from '../src/types.js';
 
 function makeRow(
@@ -114,10 +105,7 @@ test('aggregateModelBreakdown nests source+model under each project', () => {
 
 test('aggregateDaily keeps same model name under different sources separate', () => {
   const result = aggregateDaily(
-    [
-      makeRow('proj', 1000, 'cursor', 'auto'),
-      makeRow('proj', 40, 'qoder', 'auto'),
-    ],
+    [makeRow('proj', 1000, 'cursor', 'auto'), makeRow('proj', 40, 'qoder', 'auto')],
     30,
     '1970-01-01T00:00:00.000Z',
   );
@@ -190,10 +178,7 @@ test('aggregateDaily keeps cache columns when local_metrics request evidence is 
 
 test('aggregateDaily merges URI-encoded cwd with folder name', () => {
   const result = aggregateDaily(
-    [
-      makeRow('%2FUsers%2Fme%2Fcode%2Fai-usage', 200, 'claude', 'opus'),
-      makeRow('ai-usage', 100, 'codex', 'gpt-5'),
-    ],
+    [makeRow('%2FUsers%2Fme%2Fcode%2Fai-usage', 200, 'claude', 'opus'), makeRow('ai-usage', 100, 'codex', 'gpt-5')],
     30,
     '1970-01-01T00:00:00.000Z',
   );
@@ -233,10 +218,7 @@ test('aggregateDaily nests projects with source+model keys', () => {
 });
 
 test('localDateAndHour maps UTC evening into Asia/Shanghai next-day morning', () => {
-  const result = localDateAndHour(
-    '2026-07-24T17:00:00.000Z',
-    DEFAULT_STATS_TIMEZONE,
-  );
+  const result = localDateAndHour('2026-07-24T17:00:00.000Z', DEFAULT_STATS_TIMEZONE);
   assert.deepEqual(result, { date: '2026-07-25', hour: 1 });
 });
 
@@ -289,11 +271,7 @@ test('aggregateHourly keeps separate rows per source in the same hour', () => {
   assert.equal(result.hours[1]?.tokens, 100);
 });
 
-function makeCursorCostRow(
-  model: string,
-  reportedCostUsd: number,
-  hourStart = new Date().toISOString(),
-): QueueBucket {
+function makeCursorCostRow(model: string, reportedCostUsd: number, hourStart = new Date().toISOString()): QueueBucket {
   return {
     hour_start: hourStart,
     source: 'cursor',
@@ -312,10 +290,7 @@ function makeCursorCostRow(
 
 test('aggregateModelBreakdown keeps 8-decimal model costs instead of cents', () => {
   const result = aggregateModelBreakdown(
-    [
-      makeCursorCostRow('composer-1', 4.516),
-      makeCursorCostRow('gpt-5', 4.516),
-    ],
+    [makeCursorCostRow('composer-1', 4.516), makeCursorCostRow('gpt-5', 4.516)],
     30,
     '1970-01-01T00:00:00.000Z',
   );
@@ -327,10 +302,7 @@ test('aggregateModelBreakdown keeps 8-decimal model costs instead of cents', () 
   }
 
   const summary = aggregateUsageSummary(
-    [
-      makeCursorCostRow('composer-1', 4.516),
-      makeCursorCostRow('gpt-5', 4.516),
-    ],
+    [makeCursorCostRow('composer-1', 4.516), makeCursorCostRow('gpt-5', 4.516)],
     '1970-01-01T00:00:00.000Z',
   );
   const cursor = summary.bySource.find((row) => row.source === 'cursor');
@@ -344,17 +316,10 @@ test('aggregateDaily and todayTokens use Asia/Shanghai calendar day', () => {
   // Pick a UTC instant that is "today" morning in Shanghai but previous UTC date
   // when local hour is early — use a fixed cross-day fixture instead.
   const crossDayUtc = '2026-07-24T17:00:00.000Z'; // Shanghai 2026-07-25 01:00
-  const { date: localDate } = localDateAndHour(
-    crossDayUtc,
-    DEFAULT_STATS_TIMEZONE,
-  );
+  const { date: localDate } = localDateAndHour(crossDayUtc, DEFAULT_STATS_TIMEZONE);
   assert.equal(localDate, '2026-07-25');
 
-  const daily = aggregateDaily(
-    [makeRow('proj', 80, 'codex', 'gpt-5', crossDayUtc)],
-    365,
-    '1970-01-01T00:00:00.000Z',
-  );
+  const daily = aggregateDaily([makeRow('proj', 80, 'codex', 'gpt-5', crossDayUtc)], 365, '1970-01-01T00:00:00.000Z');
   assert.equal(daily.days.length, 1);
   assert.equal(daily.days[0]?.date, '2026-07-25');
   assert.equal(daily.days[0]?.tokens, 80);

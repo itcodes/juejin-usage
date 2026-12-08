@@ -137,15 +137,17 @@ export function buildCursorSessionCookie(userId: string, token: string): string 
   return `WorkosCursorSessionToken=${userId}%3A%3A${token}`;
 }
 
-async function readCursorCredentials(
-  options: CursorSubscriptionReadOptions = {},
-): Promise<CursorCredentials> {
+async function readCursorCredentials(options: CursorSubscriptionReadOptions = {}): Promise<CursorCredentials> {
   const dbPath = cursorStateDatabasePath();
   if (!existsSync(dbPath)) throw new CursorCredentialError('not-installed');
 
   let rawToken: string | null = null;
   try {
-    const row = queryDbJson(dbPath, `SELECT value FROM ItemTable WHERE key = '${ACCESS_TOKEN_KEY}' LIMIT 1`, { readOnly: true, timeout: 5000, maxBuffer: 1024 * 1024 })[0];
+    const row = queryDbJson(dbPath, `SELECT value FROM ItemTable WHERE key = '${ACCESS_TOKEN_KEY}' LIMIT 1`, {
+      readOnly: true,
+      timeout: 5000,
+      maxBuffer: 1024 * 1024,
+    })[0];
     rawToken = typeof row?.value === 'string' && row.value.trim() ? row.value.trim() : null;
   } catch {
     throw new CursorCredentialError('unavailable');
@@ -172,10 +174,10 @@ async function readCursorCredentials(
   } catch (error) {
     if (error instanceof CursorSafeStorageError) {
       if (
-        error.kind === 'keychain-required'
-        || error.kind === 'keychain-denied'
-        || error.kind === 'decrypt-failed'
-        || error.kind === 'unsupported-platform'
+        error.kind === 'keychain-required' ||
+        error.kind === 'keychain-denied' ||
+        error.kind === 'decrypt-failed' ||
+        error.kind === 'unsupported-platform'
       ) {
         throw new CursorCredentialError('unavailable', error.message);
       }
@@ -186,7 +188,7 @@ async function readCursorCredentials(
 
   // JWT subject first. cli-config.json can hold a different Cursor CLI account;
   // pairing that id with the desktop access token is a persistent 401.
-  const userId = extractCursorUserId(token) ?? await readCursorCliUserId();
+  const userId = extractCursorUserId(token) ?? (await readCursorCliUserId());
   if (!userId) throw new CursorCredentialError('not-signed-in');
   return { token, userId };
 }
@@ -245,14 +247,20 @@ export async function fetchCursorSubscription(
   };
   const [response, grokBot] = await Promise.all([
     fetchImpl(CURSOR_USAGE_URL, {
-      method: 'GET', headers, redirect: 'error',
+      method: 'GET',
+      headers,
+      redirect: 'error',
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     }),
     // Optional same-account pool. Failure never invalidates the main usage reading.
     fetchImpl(CURSOR_GROK_BOT_URL, {
-      method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
-      body: '{}', redirect: 'error', signal: AbortSignal.timeout(5000),
-    }).then(async (result) => result.ok ? mapCursorGrokBotUsage(await result.json()) : null)
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: '{}',
+      redirect: 'error',
+      signal: AbortSignal.timeout(5000),
+    })
+      .then(async (result) => (result.ok ? mapCursorGrokBotUsage(await result.json()) : null))
       .catch(() => null),
   ]);
   if (response.status === 401 || response.status === 403) {
@@ -307,9 +315,7 @@ async function fetchFreshCursorSubscription(
 }
 
 /** Configure decrypt hooks used by subsequent {@link readCursorSubscription} calls. */
-export function configureCursorSubscriptionReader(
-  options: CursorSubscriptionReadOptions = {},
-): void {
+export function configureCursorSubscriptionReader(options: CursorSubscriptionReadOptions = {}): void {
   credentialOptions = options;
 }
 
@@ -317,9 +323,7 @@ export async function readCursorSubscription(
   options: CursorSubscriptionReadOptions = {},
 ): Promise<CursorSubscriptionSnapshot> {
   const merged = { ...credentialOptions, ...options };
-  const cacheAge = lastSuccess?.fetchedAt
-    ? Date.now() - lastSuccess.fetchedAt * 1_000
-    : Number.POSITIVE_INFINITY;
+  const cacheAge = lastSuccess?.fetchedAt ? Date.now() - lastSuccess.fetchedAt * 1_000 : Number.POSITIVE_INFINITY;
   if (!merged.forceRefresh && lastSuccess && cacheAge <= CACHE_TTL_MS) return lastSuccess;
   // Manual refresh must not join an in-flight auto load (may still be waiting on Keychain).
   if (requestInFlight && !merged.forceRefresh) return requestInFlight;

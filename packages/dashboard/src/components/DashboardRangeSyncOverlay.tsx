@@ -22,11 +22,7 @@ function pickLine(exclude?: string): string {
 }
 
 /** Centered pet-running overlay while range-driven dashboard refresh runs. */
-export function DashboardRangeSyncOverlay({
-  visible,
-}: {
-  visible: boolean;
-}) {
+export function DashboardRangeSyncOverlay({ visible }: { visible: boolean }) {
   const [line, setLine] = useState(() => pickLine());
 
   useEffect(() => {

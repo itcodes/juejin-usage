@@ -18,11 +18,17 @@ function WebApp() {
     root.style.colorScheme = theme;
   }, [theme]);
 
-  return <ResolvedThemeContext.Provider value={theme}><RouterProvider router={router} /></ResolvedThemeContext.Provider>;
+  return (
+    <ResolvedThemeContext.Provider value={theme}>
+      <RouterProvider router={router} />
+    </ResolvedThemeContext.Provider>
+  );
 }
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <TooltipProvider><WebApp /></TooltipProvider>
+    <TooltipProvider>
+      <WebApp />
+    </TooltipProvider>
   </StrictMode>,
 );

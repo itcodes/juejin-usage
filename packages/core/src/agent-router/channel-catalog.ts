@@ -1,61 +1,77 @@
 import type { Protocol } from './config.js';
-export const SUBSCRIPTION_IDS = ['claude', 'codex', 'github-copilot', 'cursor', 'grok', 'kimi-work', 'kiro', 'minimax-code', 'minimax-code-global', 'qoder', 'qoder-cn', 'qwenwork', 'qwenwork-enterprise', 'trae-cn', 'trae-global', 'workbuddy', 'workbuddy-ai', 'zcode', 'opencode-zen-free', 'opencode-go', 'volcengine', 'antigravity'] as const;
+export const SUBSCRIPTION_IDS = [
+  'claude',
+  'codex',
+  'github-copilot',
+  'cursor',
+  'grok',
+  'kimi-work',
+  'kiro',
+  'minimax-code',
+  'minimax-code-global',
+  'qoder',
+  'qoder-cn',
+  'qwenwork',
+  'qwenwork-enterprise',
+  'trae-cn',
+  'trae-global',
+  'workbuddy',
+  'workbuddy-ai',
+  'zcode',
+  'opencode-zen-free',
+  'opencode-go',
+  'volcengine',
+  'antigravity',
+] as const;
 export interface ChannelCatalogEntry {
-  id: typeof SUBSCRIPTION_IDS[number]; name: string; icon: string; protocol: Protocol;
-  baseUrl: string; models: string[]; modelsByProtocol: Partial<Record<Protocol, string[]>>;
+  id: (typeof SUBSCRIPTION_IDS)[number];
+  name: string;
+  icon: string;
+  protocol: Protocol;
+  baseUrl: string;
+  models: string[];
+  modelsByProtocol: Partial<Record<Protocol, string[]>>;
   methods: Array<{ index: number; type: string; label: string }>;
 }
 export const CHANNEL_CATALOG: ChannelCatalogEntry[] = [
   {
-    "id": "claude",
-    "name": "Claude",
-    "icon": "claude",
-    "protocol": "messages",
-    "baseUrl": "https://api.anthropic.com/v1",
-    "models": [
-      "sonnet",
-      "opus",
-      "haiku"
-    ],
-    "methods": [
+    id: 'claude',
+    name: 'Claude',
+    icon: 'claude',
+    protocol: 'messages',
+    baseUrl: 'https://api.anthropic.com/v1',
+    models: ['sonnet', 'opus', 'haiku'],
+    methods: [
       {
-        "index": 0,
-        "type": "oauth",
-        "label": "Claude"
-      }
+        index: 0,
+        type: 'oauth',
+        label: 'Claude',
+      },
     ],
-    "modelsByProtocol": {
-      "messages": [
-        "sonnet",
-        "opus",
-        "haiku"
-      ]
-    }
+    modelsByProtocol: {
+      messages: ['sonnet', 'opus', 'haiku'],
+    },
   },
   {
-    "id": "codex",
-    "name": "Codex",
-    "icon": "codex",
-    "protocol": "responses",
-    "baseUrl": "https://chatgpt.com/backend-api/codex",
-    "models": [
-      "gpt-5.3-codex"
-    ],
-    "methods": [
+    id: 'codex',
+    name: 'Codex',
+    icon: 'codex',
+    protocol: 'responses',
+    baseUrl: 'https://chatgpt.com/backend-api/codex',
+    models: ['gpt-5.3-codex'],
+    methods: [
       {
-        "index": 0,
-        "type": "oauth",
-        "label": "Codex"
-      }
+        index: 0,
+        type: 'oauth',
+        label: 'Codex',
+      },
     ],
-    "modelsByProtocol": {
-      "responses": [
-        "gpt-5.3-codex"
-      ]
-    }
-  }
+    modelsByProtocol: {
+      responses: ['gpt-5.3-codex'],
+    },
+  },
 ];
-const subscriptions: Array<[typeof SUBSCRIPTION_IDS[number], string, string, Protocol, string]> = [
+const subscriptions: Array<[(typeof SUBSCRIPTION_IDS)[number], string, string, Protocol, string]> = [
   ['github-copilot', 'Copilot', 'github-copilot', 'chat', 'https://api.githubcopilot.com'],
   ['cursor', 'Cursor', 'cursor', 'chat', 'https://api2.cursor.sh'],
   ['grok', 'Grok', 'grok', 'responses', 'https://cli-chat-proxy.grok.com/v1'],
@@ -77,8 +93,19 @@ const subscriptions: Array<[typeof SUBSCRIPTION_IDS[number], string, string, Pro
   ['antigravity', 'Antigravity', 'antigravity', 'chat', 'https://daily-cloudcode-pa.googleapis.com'],
   ['opencode-zen-free', 'OpenCode Zen Free', 'opencode', 'chat', 'https://opencode.ai/inference/openai/v1'],
 ];
-for (const [id, name, icon, protocol, baseUrl] of subscriptions) CHANNEL_CATALOG.push({ id, name, icon, protocol, baseUrl, models: [], modelsByProtocol: { [protocol]: [] }, methods: [{ index: 0, type: 'oauth', label: name }] });
+for (const [id, name, icon, protocol, baseUrl] of subscriptions)
+  CHANNEL_CATALOG.push({
+    id,
+    name,
+    icon,
+    protocol,
+    baseUrl,
+    models: [],
+    modelsByProtocol: { [protocol]: [] },
+    methods: [{ index: 0, type: 'oauth', label: name }],
+  });
 
 for (const channel of CHANNEL_CATALOG) {
-  if (channel.id === 'opencode-go' || channel.id === 'volcengine') channel.methods = [{ index: 0, type: 'api', label: 'API Key' }];
+  if (channel.id === 'opencode-go' || channel.id === 'volcengine')
+    channel.methods = [{ index: 0, type: 'api', label: 'API Key' }];
 }

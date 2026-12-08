@@ -2,10 +2,7 @@ import { useMemo, useState } from 'react';
 import { Card } from '@/components/UsageCard';
 import { DashboardMetricTabs } from '@/components/DashboardMetricTabs';
 import { ProviderIcon } from '@/components/ProviderIcon';
-import type {
-  DashboardDistributionMetric,
-  DashboardDistributionRow,
-} from '@/lib/dashboard-mock-data';
+import type { DashboardDistributionMetric, DashboardDistributionRow } from '@/lib/dashboard-mock-data';
 import { formatDashboardMetric } from '@/lib/dashboard-metric-format';
 import { formatPct, formatTokensExact } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -34,38 +31,24 @@ export function UsageDistributionCard({
   rows: DashboardDistributionRow[];
   className?: string;
 }) {
-  const [metric, setMetric] =
-    useState<DashboardDistributionMetric>('tokens');
+  const [metric, setMetric] = useState<DashboardDistributionMetric>('tokens');
 
   const categoryLabel = category ?? title.replace(/分布$/, '');
   const isToolCategory = categoryLabel === '工具';
 
-  const displayRows = useMemo(
-    () => buildDistributionRows(rows, metric),
-    [metric, rows],
-  );
-  const total = useMemo(
-    () => displayRows.reduce((sum, row) => sum + row.value, 0),
-    [displayRows],
-  );
+  const displayRows = useMemo(() => buildDistributionRows(rows, metric), [metric, rows]);
+  const total = useMemo(() => displayRows.reduce((sum, row) => sum + row.value, 0), [displayRows]);
   const barKey = useMemo(
     () => `${metric}:${displayRows.map((row) => `${row.id}:${row.value}`).join('|')}`,
     [displayRows, metric],
   );
 
   return (
-    <Card
-      className={cn(
-        'h-full min-w-0 gap-3.5 overflow-hidden rounded-2xl',
-        className,
-      )}
-    >
+    <Card className={cn('h-full min-w-0 gap-3.5 overflow-hidden rounded-2xl', className)}>
       <Card.Header className="flex-row flex-nowrap items-start justify-between gap-2 pb-0">
         <div className="min-w-0">
           <Card.Title>{title}</Card.Title>
-          <Card.Description className="mt-1">
-            {description}
-          </Card.Description>
+          <Card.Description className="mt-1">{description}</Card.Description>
         </div>
         <DashboardMetricTabs
           ariaLabel={`${title}指标`}
@@ -77,15 +60,10 @@ export function UsageDistributionCard({
 
       <Card.Content className="pt-0">
         {total <= 0 ? (
-          <p className="w-full py-10 text-center text-sm text-muted">
-            当前周期暂无{categoryLabel}用量
-          </p>
+          <p className="w-full py-10 text-center text-sm text-muted">当前周期暂无{categoryLabel}用量</p>
         ) : (
           <>
-            <div
-              aria-hidden="true"
-              className="mt-0 mb-3.5 h-2.5 overflow-hidden rounded-full bg-surface-secondary"
-            >
+            <div aria-hidden="true" className="mt-0 mb-3.5 h-2.5 overflow-hidden rounded-full bg-surface-secondary">
               <div key={barKey} className="composition-bar flex h-full">
                 {displayRows.map((row) => (
                   <span
@@ -100,10 +78,7 @@ export function UsageDistributionCard({
               </div>
             </div>
 
-            <table
-              aria-label={title}
-              className="w-full table-fixed text-sm/5 tabular-nums"
-            >
+            <table aria-label={title} className="w-full table-fixed text-sm/5 tabular-nums">
               <colgroup>
                 <col />
                 <col className="w-[8ch]" />
@@ -125,17 +100,8 @@ export function UsageDistributionCard({
               <tbody>
                 {displayRows.map((row, index) => (
                   <tr key={row.id}>
-                    <th
-                      scope="row"
-                      className={cn(
-                        'pr-2 text-left font-normal',
-                        index === 0 ? 'pt-2 pb-1' : 'py-1',
-                      )}
-                    >
-                      <span
-                        className="flex min-w-0 items-center gap-1.5"
-                        title={row.label}
-                      >
+                    <th scope="row" className={cn('pr-2 text-left font-normal', index === 0 ? 'pt-2 pb-1' : 'py-1')}>
+                      <span className="flex min-w-0 items-center gap-1.5" title={row.label}>
                         {isToolCategory && !row.isOther ? (
                           <ProviderIcon provider={row.id} size={16} />
                         ) : (
@@ -145,35 +111,19 @@ export function UsageDistributionCard({
                             style={{ backgroundColor: row.color }}
                           />
                         )}
-                        <span
-                          className={
-                            isToolCategory
-                              ? 'min-w-0 wrap-anywhere'
-                              : 'truncate'
-                          }
-                        >
-                          {row.label}
-                        </span>
+                        <span className={isToolCategory ? 'min-w-0 wrap-anywhere' : 'truncate'}>{row.label}</span>
                       </span>
                     </th>
                     <td
-                      className={cn(
-                        'whitespace-nowrap text-right text-muted',
-                        index === 0 ? 'pt-2 pb-1' : 'py-1',
-                      )}
+                      className={cn('whitespace-nowrap text-right text-muted', index === 0 ? 'pt-2 pb-1' : 'py-1')}
                       title={
-                        metric === 'tokens'
-                          ? formatTokensExact(row.value)
-                          : formatDashboardMetric(metric, row.value)
+                        metric === 'tokens' ? formatTokensExact(row.value) : formatDashboardMetric(metric, row.value)
                       }
                     >
                       {formatDashboardMetric(metric, row.value)}
                     </td>
                     <td
-                      className={cn(
-                        'whitespace-nowrap text-right text-foreground',
-                        index === 0 ? 'pt-2 pb-1' : 'py-1',
-                      )}
+                      className={cn('whitespace-nowrap text-right text-foreground', index === 0 ? 'pt-2 pb-1' : 'py-1')}
                     >
                       {formatPct((row.value / total) * 100)}
                     </td>

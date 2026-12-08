@@ -26,25 +26,12 @@ async function writeTranscript(
   lines: unknown[],
   settingsModel?: string,
 ): Promise<string> {
-  const logsDir = join(
-    home,
-    variant,
-    'brain',
-    sessionId,
-    '.system_generated',
-    'logs',
-  );
+  const logsDir = join(home, variant, 'brain', sessionId, '.system_generated', 'logs');
   await mkdir(logsDir, { recursive: true });
   const transcriptPath = join(logsDir, 'transcript.jsonl');
-  await writeFile(
-    transcriptPath,
-    lines.map((line) => JSON.stringify(line)).join('\n') + '\n',
-  );
+  await writeFile(transcriptPath, lines.map((line) => JSON.stringify(line)).join('\n') + '\n');
   if (settingsModel) {
-    await writeFile(
-      join(home, variant, 'settings.json'),
-      JSON.stringify({ model: settingsModel }),
-    );
+    await writeFile(join(home, variant, 'settings.json'), JSON.stringify({ model: settingsModel }));
   }
   return transcriptPath;
 }
@@ -82,9 +69,7 @@ test('listAntigravityTranscripts discovers cli + ide + legacy brains', async () 
 });
 
 test('parseAntigravityModelSelection normalizes Gemini Flash', () => {
-  const model = parseAntigravityModelSelection(
-    'changed setting `Model Selection` from Auto to Gemini 3.5 Flash.\n',
-  );
+  const model = parseAntigravityModelSelection('changed setting `Model Selection` from Auto to Gemini 3.5 Flash.\n');
   assert.equal(model, 'gemini-3.5-flash');
 });
 
@@ -93,8 +78,7 @@ test('parseAntigravityIncremental bills delta context for CLI + IDE collectors',
   const prev = process.env.GEMINI_HOME;
   process.env.GEMINI_HOME = home;
   try {
-    const modelSelection =
-      'changed setting `Model Selection` from Auto to Gemini 3.5 Flash.\n';
+    const modelSelection = 'changed setting `Model Selection` from Auto to Gemini 3.5 Flash.\n';
     const userA = 'u'.repeat(40);
     const toolResult = 'r'.repeat(80);
     const answerA = 'a'.repeat(20);
@@ -139,19 +123,13 @@ test('parseAntigravityIncremental bills delta context for CLI + IDE collectors',
     const cli = byCollector.get(ANTIGRAVITY_COLLECTOR_CLI)!;
     assert.equal(cli.source, 'antigravity');
     assert.equal(cli.model, 'gemini-3.5-flash');
-    const firstInput =
-      estimateAntigravityTokens(modelSelection + userA) +
-      estimateAntigravityTokens(toolResult);
-    const secondInput =
-      estimateAntigravityTokens(answerA) + estimateAntigravityTokens(userB);
+    const firstInput = estimateAntigravityTokens(modelSelection + userA) + estimateAntigravityTokens(toolResult);
+    const secondInput = estimateAntigravityTokens(answerA) + estimateAntigravityTokens(userB);
     assert.equal(cli.input_tokens, firstInput + secondInput);
     assert.equal(cli.output_tokens, 10);
     assert.equal(cli.reasoning_output_tokens, 6);
     assert.equal(cli.conversation_count, 2);
-    assert.equal(
-      cli.total_tokens,
-      cli.input_tokens + cli.output_tokens + cli.reasoning_output_tokens,
-    );
+    assert.equal(cli.total_tokens, cli.input_tokens + cli.output_tokens + cli.reasoning_output_tokens);
 
     // Unchanged → no new events
     const again = await parseAntigravityIncremental(cursors, SINCE);
@@ -170,16 +148,9 @@ test('parseAntigravityIncremental resumes after append (trailing newline safe)',
     const firstLine = {
       type: 'USER_INPUT',
       created_at: '2026-04-05T14:00:00.000Z',
-      content:
-        'changed setting `Model Selection` from Auto to Gemini 3.5 Flash.\n' +
-        'u'.repeat(40),
+      content: 'changed setting `Model Selection` from Auto to Gemini 3.5 Flash.\n' + 'u'.repeat(40),
     };
-    const transcriptPath = await writeTranscript(
-      home,
-      'antigravity-cli',
-      'sess-append',
-      [firstLine],
-    );
+    const transcriptPath = await writeTranscript(home, 'antigravity-cli', 'sess-append', [firstLine]);
 
     const first = await parseAntigravityIncremental({}, SINCE);
     assert.equal(first.result.eventsParsed, 0);
@@ -190,10 +161,7 @@ test('parseAntigravityIncremental resumes after append (trailing newline safe)',
       created_at: '2026-04-05T14:02:00.000Z',
       content: 'a'.repeat(20),
     };
-    await writeFile(
-      transcriptPath,
-      `${JSON.stringify(firstLine)}\n${JSON.stringify(plannerLine)}\n`,
-    );
+    await writeFile(transcriptPath, `${JSON.stringify(firstLine)}\n${JSON.stringify(plannerLine)}\n`);
 
     const second = await parseAntigravityIncremental(first.cursors, SINCE);
     assert.equal(second.result.eventsParsed, 1);

@@ -1,22 +1,10 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import type { ToastContentValue, ToastQueue } from '@heroui/react';
 
-const AppToastContext = createContext<ToastQueue<ToastContentValue> | null>(
-  null,
-);
+const AppToastContext = createContext<ToastQueue<ToastContentValue> | null>(null);
 
-export function AppToastProvider({
-  children,
-  queue,
-}: {
-  children: ReactNode;
-  queue: ToastQueue<ToastContentValue>;
-}) {
-  return (
-    <AppToastContext.Provider value={queue}>
-      {children}
-    </AppToastContext.Provider>
-  );
+export function AppToastProvider({ children, queue }: { children: ReactNode; queue: ToastQueue<ToastContentValue> }) {
+  return <AppToastContext.Provider value={queue}>{children}</AppToastContext.Provider>;
 }
 
 export function useAppToastQueue(): ToastQueue<ToastContentValue> {

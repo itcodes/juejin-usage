@@ -1,20 +1,8 @@
-import {
-  ArrowsRotateRight,
-  CircleInfo,
-  Gear,
-  NodesRight,
-  Pin,
-  PinSlash,
-} from '@gravity-ui/icons';
+import { ArrowsRotateRight, CircleInfo, Gear, NodesRight, Pin, PinSlash } from '@gravity-ui/icons';
 import { Tooltip } from '@heroui/react';
 import { useState, type ReactNode } from 'react';
 import { isCliBackend, triggerSync } from '@/lib/api';
-import {
-  dispatchDataSynced,
-  dispatchOpenAbout,
-  dispatchOpenSettings,
-  shareCurrentPage,
-} from '@/lib/shell-events';
+import { dispatchDataSynced, dispatchOpenAbout, dispatchOpenSettings, shareCurrentPage } from '@/lib/shell-events';
 import { cn } from '@/lib/utils';
 
 const SIDEBAR_COLLAPSED_KEY = 'tud.sidebarCollapsed';
@@ -55,10 +43,7 @@ interface AppSidebarProps {
 }
 
 /** Floating action rail — CLI has a single usage page, so no route switcher. */
-export function AppSidebar({
-  collapsed,
-  onToggleCollapsed,
-}: AppSidebarProps) {
+export function AppSidebar({ collapsed, onToggleCollapsed }: AppSidebarProps) {
   const [hovered, setHovered] = useState(false);
   const [busy, setBusy] = useState(false);
   const expanded = !collapsed || hovered;
@@ -70,10 +55,7 @@ export function AppSidebar({
     try {
       if (cliBackend) {
         await triggerSync();
-        if (
-          typeof (window as { tud?: { onDataSynced?: unknown } }).tud
-            ?.onDataSynced !== 'function'
-        ) {
+        if (typeof (window as { tud?: { onDataSynced?: unknown } }).tud?.onDataSynced !== 'function') {
           dispatchDataSynced();
         }
       } else {
@@ -90,10 +72,7 @@ export function AppSidebar({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      <nav
-        aria-label="快捷操作"
-        className="flex w-max flex-col items-stretch gap-0.5"
-      >
+      <nav aria-label="快捷操作" className="flex w-max flex-col items-stretch gap-0.5">
         <SidebarAction
           expanded={expanded}
           icon={<Gear className="size-[18px] shrink-0" />}
@@ -103,14 +82,7 @@ export function AppSidebar({
         <SidebarAction
           disabled={busy}
           expanded={expanded}
-          icon={
-            <ArrowsRotateRight
-              className={cn(
-                'size-[18px] shrink-0',
-                busy && 'animate-spin',
-              )}
-            />
-          }
+          icon={<ArrowsRotateRight className={cn('size-[18px] shrink-0', busy && 'animate-spin')} />}
           label={refreshLabel}
           onPress={() => {
             void refreshData();
@@ -131,23 +103,11 @@ export function AppSidebar({
           onPress={() => dispatchOpenAbout()}
         />
 
-        <div
-          aria-hidden
-          className={cn(
-            'my-0.5 h-px bg-black/10 dark:bg-white/15',
-            expanded ? 'mx-2.5' : 'mx-2',
-          )}
-        />
+        <div aria-hidden className={cn('my-0.5 h-px bg-black/10 dark:bg-white/15', expanded ? 'mx-2.5' : 'mx-2')} />
 
         <SidebarAction
           expanded={expanded}
-          icon={
-            collapsed ? (
-              <Pin className="size-[18px] shrink-0" />
-            ) : (
-              <PinSlash className="size-[18px] shrink-0" />
-            )
-          }
+          icon={collapsed ? <Pin className="size-[18px] shrink-0" /> : <PinSlash className="size-[18px] shrink-0" />}
           label={collapsed ? '固定' : '取消固定'}
           onPress={onToggleCollapsed}
         />
@@ -175,9 +135,7 @@ function SidebarAction({
       className={cn(
         itemBase,
         itemIdle,
-        expanded
-          ? 'w-full gap-2 rounded-[10px] px-3 py-2'
-          : 'size-10 justify-center rounded-full',
+        expanded ? 'w-full gap-2 rounded-[10px] px-3 py-2' : 'size-10 justify-center rounded-full',
         disabled && 'pointer-events-none opacity-40',
       )}
       disabled={disabled}

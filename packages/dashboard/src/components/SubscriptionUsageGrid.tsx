@@ -23,7 +23,8 @@ interface SubscriptionUsageGridProps {
 export function SubscriptionUsageGrid({ className = '' }: SubscriptionUsageGridProps) {
   const { isEnabled } = useSubscriptionChannelVisibility();
 
-  return <section aria-label="订阅额度" className={`grid empty:hidden ${className}`.trim()}>
+  return (
+    <section aria-label="订阅额度" className={`grid empty:hidden ${className}`.trim()}>
       {isEnabled('trae-cn') ? <TraeCnSubscriptionCard /> : null}
       {isEnabled('trae-global') ? <TraeGlobalSubscriptionCard /> : null}
       {isEnabled('codex') ? <CodexSubscriptionCard /> : null}
@@ -39,5 +40,6 @@ export function SubscriptionUsageGrid({ className = '' }: SubscriptionUsageGridP
       {isEnabled('minimax') ? <MiniMaxSubscriptionCard /> : null}
       {isEnabled('opencode') ? <OpenCodeSubscriptionCard /> : null}
       {isEnabled('deepseek') ? <DeepSeekSubscriptionCard /> : null}
-  </section>;
+    </section>
+  );
 }

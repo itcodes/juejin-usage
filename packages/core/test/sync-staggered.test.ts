@@ -67,9 +67,7 @@ test('syncAllStaggered visits sources with gaps and skips missing installs', asy
 
     // Everything else has nothing to read under the sandboxed home, so no
     // channel may invent events. This is what actually guards the round.
-    const unexpected = results.filter(
-      (r) => r.source !== 'claude' && r.source !== 'codex' && r.eventsParsed > 0,
-    );
+    const unexpected = results.filter((r) => r.source !== 'claude' && r.source !== 'codex' && r.eventsParsed > 0);
     assert.deepEqual(
       unexpected.map((r) => `${r.source}:${r.eventsParsed}`),
       [],

@@ -12,21 +12,12 @@ import {
 test('provider namespaces are dropped from the displayed name', () => {
   assert.equal(modelDisplayName('local/gemini-4-neon'), 'gemini-4-neon');
   assert.equal(modelDisplayName('google/gemini-3.8-flash'), 'gemini-3.8-flash');
-  assert.equal(
-    modelDisplayName('online-proxy/gemini-4-neon'),
-    'gemini-4-neon',
-  );
+  assert.equal(modelDisplayName('online-proxy/gemini-4-neon'), 'gemini-4-neon');
 });
 
 test('one model with several spellings collapses into one key', () => {
-  assert.equal(
-    modelFamilyKey('google/gemini-3.8-flash'),
-    modelFamilyKey('gemini-3.8-flash'),
-  );
-  assert.equal(
-    modelFamilyKey('local/gemini-4-neon'),
-    modelFamilyKey('online-proxy/gemini-4-neon'),
-  );
+  assert.equal(modelFamilyKey('google/gemini-3.8-flash'), modelFamilyKey('gemini-3.8-flash'));
+  assert.equal(modelFamilyKey('local/gemini-4-neon'), modelFamilyKey('online-proxy/gemini-4-neon'));
 });
 
 test('the busiest prefix-free spelling is displayed', () => {

@@ -32,9 +32,7 @@ function MyUsagePage() {
   const receiptDisabled = loading || refreshing || Boolean(error && source === 'api');
 
   useEffect(() => {
-    const availableTools = new Set(
-      data.toolModelUsage.filter((row) => row.tokens > 0).map((row) => row.source),
-    );
+    const availableTools = new Set(data.toolModelUsage.filter((row) => row.tokens > 0).map((row) => row.source));
     setSelectedTools((current) => {
       const next = current.filter((item) => availableTools.has(item));
       return next.length === current.length ? current : next;
@@ -64,9 +62,7 @@ function MyUsagePage() {
           id="my-usage-heading"
           title="我的用量"
           description="按工具和模型查看 Token 消耗、费用与使用趋势。"
-          action={authStatus === 'authenticated' ? (
-            <UsageActions receiptDisabled={receiptDisabled} />
-          ) : undefined}
+          action={authStatus === 'authenticated' ? <UsageActions receiptDisabled={receiptDisabled} /> : undefined}
         />
         <div className="mt-3.5 flex flex-wrap items-center gap-2 sm:mt-5">
           <Segmented label="时间范围" options={ranges} value={range} onChange={setRange} />
@@ -94,7 +90,11 @@ function MyUsagePage() {
           selectedTools={selectedTools}
           selectedModels={selectedModels}
         />
-      ) : authStatus === 'loading' ? <UsageSkeleton /> : <UsageLoginGate />}
+      ) : authStatus === 'loading' ? (
+        <UsageSkeleton />
+      ) : (
+        <UsageLoginGate />
+      )}
     </section>
   );
 }

@@ -41,8 +41,7 @@ export const GITEE_RELEASES_API =
 
 export const GITHUB_REPO_URL = 'https://github.com/juejin-cn/juejin-usage';
 export const GITHUB_RELEASES_URL = `${GITHUB_REPO_URL}/releases`;
-export const GITHUB_RELEASES_API =
-  'https://api.github.com/repos/juejin-cn/juejin-usage/releases?per_page=20';
+export const GITHUB_RELEASES_API = 'https://api.github.com/repos/juejin-cn/juejin-usage/releases?per_page=20';
 
 export const CLI_INSTALL_COMMAND = 'npm i -g @juejin-opensource/jusage';
 export const CLI_INSTALL_HINT = `$ ${CLI_INSTALL_COMMAND}`;
@@ -76,19 +75,13 @@ export const DOWNLOAD_TARGETS: readonly DownloadTarget[] = [
   },
 ] as const;
 
-const TARGET_BY_ID = new Map(
-  DOWNLOAD_TARGETS.map((target) => [target.id, target]),
-);
+const TARGET_BY_ID = new Map(DOWNLOAD_TARGETS.map((target) => [target.id, target]));
 
 export function getDownloadTarget(id: DownloadTargetId): DownloadTarget {
   return TARGET_BY_ID.get(id) ?? DOWNLOAD_TARGETS[0];
 }
 
-export function detectOsFamily(
-  userAgent: string,
-  platform = '',
-  uaDataPlatform = '',
-): OsFamily {
+export function detectOsFamily(userAgent: string, platform = '', uaDataPlatform = ''): OsFamily {
   const haystack = `${uaDataPlatform} ${platform} ${userAgent}`.toLowerCase();
   if (/\bwin(?:dows|32|64|ce)?\b/.test(haystack) || haystack.includes('windows')) {
     return 'windows';
@@ -108,21 +101,14 @@ export function detectOsFamily(
 export function detectMacArch(userAgent: string, architecture = ''): MacArch {
   const arch = architecture.toLowerCase();
   if (arch.includes('arm')) return 'arm';
-  if (
-    arch.includes('x86') ||
-    arch.includes('x64') ||
-    arch.includes('amd64')
-  ) {
+  if (arch.includes('x86') || arch.includes('x64') || arch.includes('amd64')) {
     return 'x64';
   }
   if (/\bintel\b/i.test(userAgent)) return 'x64';
   return 'unknown';
 }
 
-export function resolveDefaultTarget(
-  os: OsFamily,
-  macArch: MacArch = 'unknown',
-): DownloadTargetId {
+export function resolveDefaultTarget(os: OsFamily, macArch: MacArch = 'unknown'): DownloadTargetId {
   if (os === 'windows') return 'windows';
   if (os === 'macos' && macArch === 'x64') return 'macos-intel';
   return 'macos-arm';
@@ -172,22 +158,17 @@ function createdAtMs(value: string | undefined): number {
  * Pick the newest published release by tag semver, then `created_at`.
  * API list order is ignored — Gitee may surface an edited older release first.
  */
-export function pickLatestPublishedRelease<
-  T extends { draft?: boolean; tag_name?: string; created_at?: string },
->(releases: readonly T[]): T | null {
+export function pickLatestPublishedRelease<T extends { draft?: boolean; tag_name?: string; created_at?: string }>(
+  releases: readonly T[],
+): T | null {
   const published = releases.filter((release) => !release.draft);
   if (published.length === 0) return null;
 
   return published.reduce((latest, current) => {
-    const tagCmp = compareReleaseTags(
-      current.tag_name ?? '',
-      latest.tag_name ?? '',
-    );
+    const tagCmp = compareReleaseTags(current.tag_name ?? '', latest.tag_name ?? '');
     if (tagCmp > 0) return current;
     if (tagCmp < 0) return latest;
-    return createdAtMs(current.created_at) > createdAtMs(latest.created_at)
-      ? current
-      : latest;
+    return createdAtMs(current.created_at) > createdAtMs(latest.created_at) ? current : latest;
   });
 }
 
@@ -196,45 +177,29 @@ function isInstallerName(name: string): boolean {
 }
 
 export function hasInstallerAssets(assets: readonly ReleaseAsset[]): boolean {
-  return assets.some(
-    (asset) => isInstallerName(asset.name) && /\.(dmg|exe)$/i.test(asset.name),
-  );
+  return assets.some((asset) => isInstallerName(asset.name) && /\.(dmg|exe)$/i.test(asset.name));
 }
 
-export function matchReleaseAsset(
-  assets: readonly ReleaseAsset[],
-  target: DownloadTargetId,
-): string | null {
+export function matchReleaseAsset(assets: readonly ReleaseAsset[], target: DownloadTargetId): string | null {
   const files = assets.filter((asset) => isInstallerName(asset.name));
 
   if (target === 'windows') {
     const setup = files.find(
-      (asset) =>
-        /\.exe$/i.test(asset.name) &&
-        /setup/i.test(asset.name) &&
-        !/portable/i.test(asset.name),
+      (asset) => /\.exe$/i.test(asset.name) && /setup/i.test(asset.name) && !/portable/i.test(asset.name),
     );
     if (setup) return setup.browser_download_url;
     return (
-      files.find(
-        (asset) => /\.exe$/i.test(asset.name) && !/portable/i.test(asset.name),
-      )?.browser_download_url ?? null
+      files.find((asset) => /\.exe$/i.test(asset.name) && !/portable/i.test(asset.name))?.browser_download_url ?? null
     );
   }
 
   if (target === 'macos-arm') {
-    return (
-      files.find((asset) => /arm64\.dmg$/i.test(asset.name))
-        ?.browser_download_url ?? null
-    );
+    return files.find((asset) => /arm64\.dmg$/i.test(asset.name))?.browser_download_url ?? null;
   }
 
   return (
-    files.find((asset) => /x64\.dmg$/i.test(asset.name))
-      ?.browser_download_url ??
-    files.find(
-      (asset) => /\.dmg$/i.test(asset.name) && !/arm64/i.test(asset.name),
-    )?.browser_download_url ??
+    files.find((asset) => /x64\.dmg$/i.test(asset.name))?.browser_download_url ??
+    files.find((asset) => /\.dmg$/i.test(asset.name) && !/arm64/i.test(asset.name))?.browser_download_url ??
     null
   );
 }
@@ -243,10 +208,7 @@ export function fallbackReleasePage(source?: ReleaseSource): string {
   return source === 'github' ? GITHUB_RELEASES_URL : GITEE_RELEASES_URL;
 }
 
-export function toDesktopReleaseAssets(
-  source: ReleaseSource,
-  release: PublishedRelease,
-): DesktopReleaseAssets {
+export function toDesktopReleaseAssets(source: ReleaseSource, release: PublishedRelease): DesktopReleaseAssets {
   return {
     source,
     tagName: release.tag_name,
@@ -263,22 +225,13 @@ export function selectReleaseSource(
   throw new Error('No published desktop release');
 }
 
-async function fetchPublishedRelease(
-  url: string,
-  source: ReleaseSource,
-): Promise<DesktopReleaseAssets> {
+async function fetchPublishedRelease(url: string, source: ReleaseSource): Promise<DesktopReleaseAssets> {
   const controller = new AbortController();
-  const timer = setTimeout(
-    () => controller.abort(),
-    RELEASE_FETCH_TIMEOUT_MS,
-  );
+  const timer = setTimeout(() => controller.abort(), RELEASE_FETCH_TIMEOUT_MS);
   try {
     const response = await fetch(url, {
       headers: {
-        Accept:
-          source === 'github'
-            ? 'application/vnd.github+json'
-            : 'application/json',
+        Accept: source === 'github' ? 'application/vnd.github+json' : 'application/json',
       },
       signal: controller.signal,
     });
@@ -316,11 +269,7 @@ export function detectDownloadTargetFromNavigator(
   },
 ): DownloadTargetId {
   return resolveDefaultTarget(
-    detectOsFamily(
-      nav.userAgent,
-      nav.platform,
-      nav.userAgentData?.platform ?? '',
-    ),
+    detectOsFamily(nav.userAgent, nav.platform, nav.userAgentData?.platform ?? ''),
     detectMacArch(nav.userAgent),
   );
 }

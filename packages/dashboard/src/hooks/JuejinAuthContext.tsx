@@ -23,9 +23,7 @@ export function JuejinAuthProvider({
   children,
 }: JuejinAuthContextValue & { children: ReactNode }) {
   return (
-    <JuejinAuthContext.Provider
-      value={{ authStatus, userId, userName, avatarLarge }}
-    >
+    <JuejinAuthContext.Provider value={{ authStatus, userId, userName, avatarLarge }}>
       {children}
     </JuejinAuthContext.Provider>
   );

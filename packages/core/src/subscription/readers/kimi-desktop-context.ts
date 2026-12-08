@@ -41,7 +41,8 @@ function unavailable(): never {
 
 function record(value: unknown): Record<string, unknown> | null {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown> : null;
+    ? (value as Record<string, unknown>)
+    : null;
 }
 
 function identityFrom(value: unknown): Identity | null {
@@ -49,7 +50,8 @@ function identityFrom(value: unknown): Identity | null {
   if (data?.error !== undefined) return null;
   const userId = data?.uid;
   const region = data?.user_region;
-  if (typeof userId !== 'string' || userId.length === 0 || userId.length > 512 || /[\x00-\x1f]/.test(userId)) return null;
+  if (typeof userId !== 'string' || userId.length === 0 || userId.length > 512 || /[\x00-\x1f]/.test(userId))
+    return null;
   if (region !== 'cn' && region !== 'oversea') return null;
   return { userId, region: region === 'cn' ? 'china' : 'overseas' };
 }
@@ -62,8 +64,17 @@ async function unixIdentity(directory: string, address: string): Promise<string>
   const uid = process.getuid?.();
   if (uid === undefined) unavailable();
   const [parent, socket] = await Promise.all([lstat(directory), lstat(address)]);
-  if (!parent.isDirectory() || parent.isSymbolicLink() || parent.uid !== uid || (parent.mode & 0o777) !== 0o700
-    || !socket.isSocket() || socket.isSymbolicLink() || socket.uid !== uid || (socket.mode & 0o777) !== 0o600) unavailable();
+  if (
+    !parent.isDirectory() ||
+    parent.isSymbolicLink() ||
+    parent.uid !== uid ||
+    (parent.mode & 0o777) !== 0o700 ||
+    !socket.isSocket() ||
+    socket.isSymbolicLink() ||
+    socket.uid !== uid ||
+    (socket.mode & 0o777) !== 0o600
+  )
+    unavailable();
   return `${parent.dev}:${parent.ino}:${socket.dev}:${socket.ino}`;
 }
 
@@ -71,7 +82,11 @@ async function discover(options: ContextOptions): Promise<Endpoint[]> {
   if ((options.platform ?? process.platform) === 'win32') {
     const address = (options.env ?? process.env).KIMI_WORK_CONTEXT_IPC?.trim();
     // Windows exposes the official endpoint to child processes through this variable.
-    if (!address || !/^\\\\\.\\pipe\\kimi-work-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(address)) return [];
+    if (
+      !address ||
+      !/^\\\\\.\\pipe\\kimi-work-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(address)
+    )
+      return [];
     return [{ address, verify: async () => {} }];
   }
   // Kimi itself uses mkdtemp('/tmp/kimi-work-'), not os.tmpdir().
@@ -97,7 +112,7 @@ async function discover(options: ContextOptions): Promise<Endpoint[]> {
     return {
       address,
       verify: async () => {
-        if (await unixIdentity(directory, address) !== initial) unavailable();
+        if ((await unixIdentity(directory, address)) !== initial) unavailable();
       },
     };
   };
@@ -109,7 +124,12 @@ async function discover(options: ContextOptions): Promise<Endpoint[]> {
   return endpoints;
 }
 
-async function request(endpoint: Endpoint, op: 'get_user_info' | 'get_access_token', timeoutMs: number, deadline?: number): Promise<unknown> {
+async function request(
+  endpoint: Endpoint,
+  op: 'get_user_info' | 'get_access_token',
+  timeoutMs: number,
+  deadline?: number,
+): Promise<unknown> {
   try {
     await endpoint.verify();
   } catch (error) {
@@ -131,7 +151,8 @@ async function request(endpoint: Endpoint, op: 'get_user_info' | 'get_access_tok
       if (error) reject(error);
       else resolve(result);
     };
-    const fail = (inactive = false) => finish(undefined, inactive ? new InactiveEndpointError(UNAVAILABLE) : new Error(UNAVAILABLE));
+    const fail = (inactive = false) =>
+      finish(undefined, inactive ? new InactiveEndpointError(UNAVAILABLE) : new Error(UNAVAILABLE));
     const timer = setTimeout(() => fail(), remaining);
     socket.once('error', (error: NodeJS.ErrnoException) => {
       fail(!connected && (error.code === 'ENOENT' || error.code === 'ECONNREFUSED'));
@@ -168,8 +189,13 @@ function tokenFrom(value: unknown, identity: Identity): string {
   const parts = token.split('.');
   if (parts.length !== 3) unavailable();
   const claims = record(JSON.parse(Buffer.from(parts[1]!, 'base64url').toString('utf8')));
-  if (claims?.sub !== identity.userId || typeof claims.exp !== 'number'
-    || !Number.isFinite(claims.exp) || claims.exp * 1_000 <= Date.now()) unavailable();
+  if (
+    claims?.sub !== identity.userId ||
+    typeof claims.exp !== 'number' ||
+    !Number.isFinite(claims.exp) ||
+    claims.exp * 1_000 <= Date.now()
+  )
+    unavailable();
   return token;
 }
 
@@ -182,16 +208,18 @@ export async function readKimiDesktopContext(options: ContextOptions = {}): Prom
     const deadline = Date.now() + timeoutMs;
     // Dead sockets can survive a crash. Probe every bounded candidate together;
     // Missing listeners do not block Code; failures from live endpoints do.
-    const candidates = await Promise.all(endpoints.map(async (endpoint) => {
-      try {
-        const identity = identityFrom(await request(endpoint, 'get_user_info', timeoutMs, deadline));
-        if (!identity) unavailable();
-        return { endpoint, identity };
-      } catch (error) {
-        if (error instanceof InactiveEndpointError) return null;
-        throw error;
-      }
-    }));
+    const candidates = await Promise.all(
+      endpoints.map(async (endpoint) => {
+        try {
+          const identity = identityFrom(await request(endpoint, 'get_user_info', timeoutMs, deadline));
+          if (!identity) unavailable();
+          return { endpoint, identity };
+        } catch (error) {
+          if (error instanceof InactiveEndpointError) return null;
+          throw error;
+        }
+      }),
+    );
     const active = candidates.filter((candidate) => candidate !== null);
     const selected = active[0];
     if (!selected) return null;
@@ -205,7 +233,7 @@ export async function readKimiDesktopContext(options: ContextOptions = {}): Prom
         return false;
       }
     };
-    if (!await validateIdentity()) unavailable();
+    if (!(await validateIdentity())) unavailable();
     return { ...identity, accessToken, validateIdentity };
   } catch {
     // Do not propagate socket paths, tokens, user IDs or arbitrary server error text.

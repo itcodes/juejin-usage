@@ -9,12 +9,7 @@ import { join } from 'node:path';
 
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  computeTotalTokens,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, computeTotalTokens, type BucketAccumulator } from './shared.js';
 import { queryDbJson, readSqliteWithSnapshot } from './sqlite.js';
 
 export const GOOSE_COLLECTOR = 'goose';
@@ -44,9 +39,7 @@ export function gooseDbPath(env: NodeJS.ProcessEnv = process.env): string | null
   const candidates: string[] = [];
 
   if (plat === 'darwin') {
-    candidates.push(
-      join(home, 'Library', 'Application Support', 'goose', 'sessions', 'sessions.db'),
-    );
+    candidates.push(join(home, 'Library', 'Application Support', 'goose', 'sessions', 'sessions.db'));
   } else if (plat === 'win32') {
     const appData = env.APPDATA?.trim() || join(home, 'AppData', 'Roaming');
     candidates.push(join(appData, 'goose', 'sessions', 'sessions.db'));
@@ -149,18 +142,9 @@ function parseGooseRows(
     const model = parseGooseModelName(row.model_config_json);
     if (!model) continue;
 
-    const totalNow = Math.max(
-      0,
-      Number(row.accumulated_total_tokens ?? row.total_tokens ?? 0) || 0,
-    );
-    const inputNow = Math.max(
-      0,
-      Number(row.accumulated_input_tokens ?? row.input_tokens ?? 0) || 0,
-    );
-    const outputNow = Math.max(
-      0,
-      Number(row.accumulated_output_tokens ?? row.output_tokens ?? 0) || 0,
-    );
+    const totalNow = Math.max(0, Number(row.accumulated_total_tokens ?? row.total_tokens ?? 0) || 0);
+    const inputNow = Math.max(0, Number(row.accumulated_input_tokens ?? row.input_tokens ?? 0) || 0);
+    const outputNow = Math.max(0, Number(row.accumulated_output_tokens ?? row.output_tokens ?? 0) || 0);
     if (totalNow === 0 && inputNow === 0 && outputNow === 0) continue;
 
     const prev = sessionTotals[row.id] ?? { input: 0, output: 0, total: 0 };
@@ -230,9 +214,7 @@ export async function parseGooseIncremental(
     return { result: { buckets: [], eventsParsed: 0, filesProcessed: 0 }, cursors };
   }
 
-  const cursorDbMtime = Number.isFinite(cursors.goose.lastDbMtimeMs)
-    ? cursors.goose.lastDbMtimeMs!
-    : 0;
+  const cursorDbMtime = Number.isFinite(cursors.goose.lastDbMtimeMs) ? cursors.goose.lastDbMtimeMs! : 0;
   let currentMtime = 0;
   try {
     currentMtime = statSync(resolvedDb).mtimeMs;

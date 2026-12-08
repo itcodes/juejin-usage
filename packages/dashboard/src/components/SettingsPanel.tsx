@@ -34,18 +34,9 @@ import { AboutContent } from '@/components/AboutContent';
 import { DataCalibrateSection } from '@/components/DataCalibrateSection';
 import { JuejinLoginConsentModal } from '@/components/JuejinLoginConsentModal';
 import { StatusBanner } from '@/components/StatusBanner';
-import {
-  dispatchJuejinLinkChanged,
-  type SettingsTabId,
-} from '@/lib/shell-events';
+import { dispatchJuejinLinkChanged, type SettingsTabId } from '@/lib/shell-events';
 
-import {
-  ArrowsRotateRight,
-  CircleInfo,
-  CreditCard,
-  Gear,
-  Heart,
-} from '@gravity-ui/icons';
+import { ArrowsRotateRight, CircleInfo, CreditCard, Gear, Heart } from '@gravity-ui/icons';
 import { cn } from '@/lib/utils';
 
 const TAB_ITEMS: {
@@ -76,10 +67,8 @@ function SettingsTabIcon({ id }: { id: SettingsTabId }) {
 }
 
 /** Panels fill the fixed dialog body; only their content scrolls. */
-const SETTINGS_SCROLL_PANEL =
-  'min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable] p-0 text-left';
-const SETTINGS_FIXED_FOOTER_PANEL =
-  'flex min-h-0 flex-1 flex-col overflow-hidden p-0 text-left';
+const SETTINGS_SCROLL_PANEL = 'min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable] p-0 text-left';
+const SETTINGS_FIXED_FOOTER_PANEL = 'flex min-h-0 flex-1 flex-col overflow-hidden p-0 text-left';
 
 export function SettingsPanel({
   activeTab,
@@ -91,25 +80,20 @@ export function SettingsPanel({
   layout?: 'modal' | 'page';
 } = {}) {
   const cliMode = isCliBackend();
-  const [toastQueue] = useState(
-    () => new ToastQueue({ maxVisibleToasts: 1 }),
-  );
+  const [toastQueue] = useState(() => new ToastQueue({ maxVisibleToasts: 1 }));
   const [uncontrolledTab, setUncontrolledTab] = useState<SettingsTabId>('sync');
   const tab = activeTab ?? uncontrolledTab;
   const setTab = onTabChange ?? setUncontrolledTab;
 
   const visibleTabs = TAB_ITEMS.filter(
-    (item) =>
-      (cliMode || item.id !== 'subscription') &&
-      (item.id !== 'pet' || getTauriDesktopBridge()),
+    (item) => (cliMode || item.id !== 'subscription') && (item.id !== 'pet' || getTauriDesktopBridge()),
   );
 
   // Web dashboard has no pet tab — fall back if a desktop-only tab is requested.
   const resolvedTab: SettingsTabId =
     (tab === 'pet' && !getTauriDesktopBridge()) || (tab === 'subscription' && !cliMode) ? 'sync' : tab;
 
-  const activeMeta =
-    visibleTabs.find((item) => item.id === resolvedTab) ?? visibleTabs[0]!;
+  const activeMeta = visibleTabs.find((item) => item.id === resolvedTab) ?? visibleTabs[0]!;
 
   const renderTabContent = () => {
     switch (resolvedTab) {
@@ -219,9 +203,7 @@ export function SettingsPanel({
           <Card className="min-w-0 rounded-2xl p-2.5 shadow-surface">
             <Card.Header className="px-1.5 pt-1 pb-3">
               <Card.Title className="text-base">{activeMeta.label}</Card.Title>
-              <Card.Description className="mt-1 text-sm">
-                {activeMeta.description}
-              </Card.Description>
+              <Card.Description className="mt-1 text-sm">{activeMeta.description}</Card.Description>
             </Card.Header>
             <Card.Content className="p-0 text-left text-sm">
               <div key={resolvedTab} className="panel-fade-in">
@@ -265,9 +247,17 @@ export function SettingsPanel({
             {resolvedTab === 'subscription' && <SubscriptionChannelSettings />}
           </Tabs.Panel>
         ) : null}
-        <Tabs.Panel className={SETTINGS_SCROLL_PANEL} id="pet">{resolvedTab === 'pet' && <TauriPetSettings />}</Tabs.Panel>
+        <Tabs.Panel className={SETTINGS_SCROLL_PANEL} id="pet">
+          {resolvedTab === 'pet' && <TauriPetSettings />}
+        </Tabs.Panel>
         <Tabs.Panel className={SETTINGS_SCROLL_PANEL} id="app">
-          {resolvedTab === 'app' && <div className="flex flex-col gap-5"><TauriAppSettings /><TauriUpdateSettings /><AppSettingsPanel /></div>}
+          {resolvedTab === 'app' && (
+            <div className="flex flex-col gap-5">
+              <TauriAppSettings />
+              <TauriUpdateSettings />
+              <AppSettingsPanel />
+            </div>
+          )}
         </Tabs.Panel>
         <Tabs.Panel className={SETTINGS_SCROLL_PANEL} id="about">
           {resolvedTab === 'about' && <AboutContent />}
@@ -292,11 +282,7 @@ function CliSyncSettings({
   onNotify,
 }: {
   onSaved: () => void;
-  onNotify: (toast: {
-    title: string;
-    description?: string;
-    variant: 'success' | 'danger';
-  }) => void;
+  onNotify: (toast: { title: string; description?: string; variant: 'success' | 'danger' }) => void;
 }) {
   const [config, setConfig] = useState<TudConfigView | null>(null);
   const [enabled, setEnabled] = useState(false);
@@ -373,16 +359,14 @@ function CliSyncSettings({
     return <SettingsLoading />;
   }
 
-  const stripQuotes = (value: string) =>
-    value.replace(/^['"]+|['"]+$/g, '').trim();
+  const stripQuotes = (value: string) => value.replace(/^['"]+|['"]+$/g, '').trim();
   const userId = config?.juejin.userId ?? null;
   const originUserId = stripQuotes(config?.juejin.originUserId?.trim() || '');
   const userName = config?.juejin.userName?.trim() || '';
   const avatarLarge = config?.juejin.avatarLarge?.trim() || '';
   const hasToken = config?.juejin.hasToken ?? false;
   // Prefer originUserId; legacy plain token (non-jau) can still show as fallback.
-  const linkedPlain =
-    userId && !userId.startsWith('jau.') ? stripQuotes(userId) : '';
+  const linkedPlain = userId && !userId.startsWith('jau.') ? stripQuotes(userId) : '';
   const displayUserId = originUserId || linkedPlain || null;
 
   const handleJuejinLogin = () => {
@@ -400,125 +384,95 @@ function CliSyncSettings({
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       {error && <StatusBanner tone="error" title={error} />}
       <div className="min-h-0 flex-1 space-y-4">
-      <Surface className="rounded-xl p-4" variant="secondary">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h3 className="text-sm font-medium text-foreground">自动上报云端</h3>
-            <p className="mt-1 text-xs text-muted">
-              本地统计完成后自动同步用量至掘金云端
-            </p>
-          </div>
-          <Checkbox
-            id="cli-juejin-enabled"
-            isDisabled={saving}
-            isSelected={enabled}
-            onChange={(checked) => {
-              void onEnabledChange(checked);
-            }}
-          >
-            <Checkbox.Content>
-              <Checkbox.Control>
-                <Checkbox.Indicator />
-              </Checkbox.Control>
-              启用
-            </Checkbox.Content>
-          </Checkbox>
-        </div>
-
-        <div className="mt-4 flex items-start justify-between gap-4 text-sm">
-          <div>
-            <p className="text-foreground">关联账号</p>
-            <p className="mt-1 text-xs text-muted">用于识别云端用量归属</p>
-          </div>
-          {userId ? (
-            <div className="flex min-w-0 items-center gap-2.5">
-              {avatarLarge ? (
-                <img
-                  alt={userName || '用户头像'}
-                  className="size-8 shrink-0 rounded-full object-cover"
-                  referrerPolicy="no-referrer"
-                  src={avatarLarge}
-                  title={userName || undefined}
-                />
-              ) : (
-                <span
-                  aria-hidden="true"
-                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-accent/15 text-[13px] text-accent"
-                  title={userName || undefined}
-                >
-                  {(userName || userId).slice(0, 1)}
-                </span>
-              )}
-              <div className="min-w-0 text-right">
-                <p
-                  className="truncate text-foreground"
-                  title={userName || undefined}
-                >
-                  {userName || '已关联'}
-                </p>
-                <p
-                  className="break-all font-mono text-xs text-muted"
-                  title={
-                    displayUserId
-                      ? undefined
-                      : '缺少 originUserId，请重新掘金登录关联'
-                  }
-                >
-                  {displayUserId ?? '缺少用户 ID（请重新登录关联）'}
-                </p>
-              </div>
+        <Surface className="rounded-xl p-4" variant="secondary">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h3 className="text-sm font-medium text-foreground">自动上报云端</h3>
+              <p className="mt-1 text-xs text-muted">本地统计完成后自动同步用量至掘金云端</p>
             </div>
-          ) : (
-            <span className="text-muted">未关联</span>
+            <Checkbox
+              id="cli-juejin-enabled"
+              isDisabled={saving}
+              isSelected={enabled}
+              onChange={(checked) => {
+                void onEnabledChange(checked);
+              }}
+            >
+              <Checkbox.Content>
+                <Checkbox.Control>
+                  <Checkbox.Indicator />
+                </Checkbox.Control>
+                启用
+              </Checkbox.Content>
+            </Checkbox>
+          </div>
+
+          <div className="mt-4 flex items-start justify-between gap-4 text-sm">
+            <div>
+              <p className="text-foreground">关联账号</p>
+              <p className="mt-1 text-xs text-muted">用于识别云端用量归属</p>
+            </div>
+            {userId ? (
+              <div className="flex min-w-0 items-center gap-2.5">
+                {avatarLarge ? (
+                  <img
+                    alt={userName || '用户头像'}
+                    className="size-8 shrink-0 rounded-full object-cover"
+                    referrerPolicy="no-referrer"
+                    src={avatarLarge}
+                    title={userName || undefined}
+                  />
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-accent/15 text-[13px] text-accent"
+                    title={userName || undefined}
+                  >
+                    {(userName || userId).slice(0, 1)}
+                  </span>
+                )}
+                <div className="min-w-0 text-right">
+                  <p className="truncate text-foreground" title={userName || undefined}>
+                    {userName || '已关联'}
+                  </p>
+                  <p
+                    className="break-all font-mono text-xs text-muted"
+                    title={displayUserId ? undefined : '缺少 originUserId，请重新掘金登录关联'}
+                  >
+                    {displayUserId ?? '缺少用户 ID（请重新登录关联）'}
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <span className="text-muted">未关联</span>
+            )}
+          </div>
+
+          {enabled && !userId && (
+            <p className="mt-3 text-xs text-amber-600 dark:text-amber-400">
+              {hasToken ? '尚未通过掘金登录关联账号；关联前不会上报。' : '已开启同步但未关联用户 ID，上报将跳过。'}
+            </p>
           )}
-        </div>
+        </Surface>
 
-        {enabled && !userId && (
-          <p className="mt-3 text-xs text-amber-600 dark:text-amber-400">
-            {hasToken
-              ? '尚未通过掘金登录关联账号；关联前不会上报。'
-              : '已开启同步但未关联用户 ID，上报将跳过。'}
-          </p>
-        )}
-      </Surface>
-
-      <DataCalibrateSection
-        linked={Boolean(userId)}
-        onNotify={onNotify}
-      />
+        <DataCalibrateSection linked={Boolean(userId)} onNotify={onNotify} />
       </div>
 
       <div className="mt-auto flex shrink-0 justify-end gap-2">
         {userId ? (
-          <Button
-            isDisabled={saving}
-            onPress={() => setConfirmLogoutOpen(true)}
-            variant="danger"
-          >
+          <Button isDisabled={saving} onPress={() => setConfirmLogoutOpen(true)} variant="danger">
             退出登录
           </Button>
         ) : (
-          <Button
-            isDisabled={saving}
-            onPress={() => setConsentOpen(true)}
-            variant="primary"
-          >
+          <Button isDisabled={saving} onPress={() => setConsentOpen(true)} variant="primary">
             掘金登录
           </Button>
         )}
       </div>
 
-      <JuejinLoginConsentModal
-        isOpen={consentOpen}
-        onConfirm={handleJuejinLogin}
-        onOpenChange={setConsentOpen}
-      />
+      <JuejinLoginConsentModal isOpen={consentOpen} onConfirm={handleJuejinLogin} onOpenChange={setConsentOpen} />
 
-      <Modal.Backdrop
-        isOpen={confirmLogoutOpen}
-        onOpenChange={setConfirmLogoutOpen}
-        variant="opaque"
-      >
+      <Modal.Backdrop isOpen={confirmLogoutOpen} onOpenChange={setConfirmLogoutOpen} variant="opaque">
         <Modal.Container size="sm">
           <Modal.Dialog>
             <Modal.CloseTrigger aria-label="关闭" />
@@ -585,28 +539,15 @@ function AppSettingsPanel() {
   }
 
   if (!config) {
-    return (
-      <p className="text-sm text-muted">
-        当前为 Web 模式，设备信息仅在本机 CLI / 桌面端可见。
-      </p>
-    );
+    return <p className="text-sm text-muted">当前为 Web 模式，设备信息仅在本机 CLI / 桌面端可见。</p>;
   }
 
   const deviceInfo = (
     <div className="flex flex-col gap-2 text-sm">
       <InfoRow label="设备 ID" value={config.deviceId} />
-      <InfoRow
-        label="上报起点"
-        value={config.statsSince.slice(0, 19).replace('T', ' ')}
-      />
-      <InfoRow
-        label="上次同步"
-        value={config.lastSyncAt ? new Date(config.lastSyncAt).toLocaleString() : '从未'}
-      />
-      <InfoRow
-        label="上次上报"
-        value={config.lastUploadAt ? new Date(config.lastUploadAt).toLocaleString() : '从未'}
-      />
+      <InfoRow label="上报起点" value={config.statsSince.slice(0, 19).replace('T', ' ')} />
+      <InfoRow label="上次同步" value={config.lastSyncAt ? new Date(config.lastSyncAt).toLocaleString() : '从未'} />
+      <InfoRow label="上次上报" value={config.lastUploadAt ? new Date(config.lastUploadAt).toLocaleString() : '从未'} />
     </div>
   );
 
@@ -626,13 +567,7 @@ function readStoredApiBearer(): boolean {
   }
 }
 
-function ServerAuthSettingsPanel({
-  onLoggedOut,
-  onSaved,
-}: {
-  onLoggedOut: () => void;
-  onSaved: () => void;
-}) {
+function ServerAuthSettingsPanel({ onLoggedOut, onSaved }: { onLoggedOut: () => void; onSaved: () => void }) {
   const [token, setToken] = useState('');
   const [hasToken, setHasToken] = useState(false);
   const [hasStoredToken, setHasStoredToken] = useState(false);
@@ -686,9 +621,8 @@ function ServerAuthSettingsPanel({
     <div className="flex h-full flex-col gap-4 overflow-hidden">
       {error && <StatusBanner tone="error" title={error} />}
       <p className="text-sm text-muted">
-        Web 侧由本机 CLI 上报。业务请求通过 header `x-user-id` 标识账号（`jau.`
-        加密 token）；页面会先调 `tud-session`，成功后再拉用量。过渡期也可手动粘贴
-        `jau.` token。
+        Web 侧由本机 CLI 上报。业务请求通过 header `x-user-id` 标识账号（`jau.` 加密 token）；页面会先调
+        `tud-session`，成功后再拉用量。过渡期也可手动粘贴 `jau.` token。
       </p>
       <TextField fullWidth name="bearerToken" type="password">
         <Label>加密用户 ID</Label>
@@ -696,9 +630,7 @@ function ServerAuthSettingsPanel({
           fullWidth
           value={token}
           onChange={(e) => setToken(e.target.value)}
-          placeholder={
-            hasToken ? '已配置（留空并保存可清除）' : 'jau.…'
-          }
+          placeholder={hasToken ? '已配置（留空并保存可清除）' : 'jau.…'}
         />
         <Description>
           {showEnvHint
@@ -708,20 +640,12 @@ function ServerAuthSettingsPanel({
       </TextField>
 
       {!hasToken && !token.trim() && !envFallback && (
-        <StatusBanner
-          tone="info"
-          title="未配置加密用户 ID"
-          description="个人用量接口暂时无法定位账号。"
-        />
+        <StatusBanner tone="info" title="未配置加密用户 ID" description="个人用量接口暂时无法定位账号。" />
       )}
 
       <div className="mt-auto flex justify-end gap-2">
         {hasStoredToken && (
-          <Button
-            isDisabled={saving}
-            onPress={() => setConfirmLogoutOpen(true)}
-            variant="danger"
-          >
+          <Button isDisabled={saving} onPress={() => setConfirmLogoutOpen(true)} variant="danger">
             退出登录
           </Button>
         )}
@@ -730,11 +654,7 @@ function ServerAuthSettingsPanel({
         </Button>
       </div>
 
-      <Modal.Backdrop
-        isOpen={confirmLogoutOpen}
-        onOpenChange={setConfirmLogoutOpen}
-        variant="opaque"
-      >
+      <Modal.Backdrop isOpen={confirmLogoutOpen} onOpenChange={setConfirmLogoutOpen} variant="opaque">
         <Modal.Container size="sm">
           <Modal.Dialog>
             <Modal.CloseTrigger aria-label="关闭" />
@@ -766,14 +686,14 @@ function maskToken(token: string): string {
 
 /** Toggle which auto-detected subscription channels may appear on the dashboard. */
 function SubscriptionChannelSettings() {
-  const { isEnabled, setChannelEnabled, setAllEnabled } =
-    useSubscriptionChannelVisibility();
+  const { isEnabled, setChannelEnabled, setAllEnabled } = useSubscriptionChannelVisibility();
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <Description className="max-w-lg text-xs leading-relaxed">
-          控制用量页展示哪些订阅渠道。默认全部开启；本机未登录或未识别到额度时会自动隐藏。Trae 国内版与国际版分别读取对应客户端的本机登录态。
+          控制用量页展示哪些订阅渠道。默认全部开启；本机未登录或未识别到额度时会自动隐藏。Trae
+          国内版与国际版分别读取对应客户端的本机登录态。
         </Description>
         <div className="flex shrink-0 items-center gap-2">
           <Button size="sm" variant="outline" onPress={() => setAllEnabled(true)}>

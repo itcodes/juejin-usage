@@ -52,7 +52,11 @@ function openNodeSqlite(dbPath: string): SqliteDb | null {
 function queryViaCli(
   dbPath: string,
   sql: string,
-  { timeout = 30_000, maxBuffer = 100 * 1024 * 1024, readOnly = false }: { timeout?: number; maxBuffer?: number; readOnly?: boolean } = {},
+  {
+    timeout = 30_000,
+    maxBuffer = 100 * 1024 * 1024,
+    readOnly = false,
+  }: { timeout?: number; maxBuffer?: number; readOnly?: boolean } = {},
 ): Record<string, unknown>[] {
   // Capture stderr so sqlite3 errors (e.g. missing tables) do not leak to the
   // parent console; callers already treat query failures as best-effort.
@@ -139,10 +143,7 @@ export function isSqliteLockError(err: unknown): boolean {
 /** Copying a multi-GB DB (e.g. Cursor's state.vscdb) to tmp would cause a huge IO/CPU spike. */
 const MAX_SNAPSHOT_BYTES = 512 * 1024 * 1024;
 
-export function readSqliteWithSnapshot<T>(
-  dbPath: string,
-  query: (snapshotPath: string) => T,
-): T {
+export function readSqliteWithSnapshot<T>(dbPath: string, query: (snapshotPath: string) => T): T {
   try {
     return query(dbPath);
   } catch (err) {
@@ -174,10 +175,7 @@ export function sqliteTableExists(dbPath: string, table: string): boolean {
   if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(table)) return false;
   try {
     const rows = readSqliteWithSnapshot(dbPath, (snap) =>
-      queryDbJson(
-        snap,
-        `SELECT 1 AS ok FROM sqlite_master WHERE type='table' AND name='${table}' LIMIT 1`,
-      ),
+      queryDbJson(snap, `SELECT 1 AS ok FROM sqlite_master WHERE type='table' AND name='${table}' LIMIT 1`),
     );
     return rows.length > 0;
   } catch {

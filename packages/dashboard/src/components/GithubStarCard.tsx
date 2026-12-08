@@ -15,18 +15,10 @@ export function GithubStarCard() {
       <GithubMark className="size-8 shrink-0" />
       <span className="min-w-0">
         <span className="flex items-baseline gap-2">
-          <span className="text-base font-medium text-foreground">
-            ⭐️ Star
-          </span>
-          {starLabel ? (
-            <span className="text-sm font-medium tabular-nums text-foreground/55">
-              {starLabel}
-            </span>
-          ) : null}
+          <span className="text-base font-medium text-foreground">⭐️ Star</span>
+          {starLabel ? <span className="text-sm font-medium tabular-nums text-foreground/55">{starLabel}</span> : null}
         </span>
-        <span className="mt-0.5 block text-sm leading-6 text-muted">
-          开源共享，欢迎提 Issue 与贡献代码
-        </span>
+        <span className="mt-0.5 block text-sm leading-6 text-muted">开源共享，欢迎提 Issue 与贡献代码</span>
       </span>
     </a>
   );

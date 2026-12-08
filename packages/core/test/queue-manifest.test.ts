@@ -35,16 +35,12 @@ test('appendBuckets updates manifest incrementally without rewriting untouched m
     );
     await rebuildManifest(dir);
 
-    const before = JSON.parse(
-      await readFile(join(dir, 'queue', 'manifest.json'), 'utf8'),
-    ) as ManifestFile;
+    const before = JSON.parse(await readFile(join(dir, 'queue', 'manifest.json'), 'utf8')) as ManifestFile;
     assert.ok(before.files.some((f) => f.month === '2025-01'));
 
     await appendBuckets(dir, [row('2026-03-01T00:00:00.000Z', 20)]);
 
-    const after = JSON.parse(
-      await readFile(join(dir, 'queue', 'manifest.json'), 'utf8'),
-    ) as ManifestFile;
+    const after = JSON.parse(await readFile(join(dir, 'queue', 'manifest.json'), 'utf8')) as ManifestFile;
     const jan = after.files.find((f) => f.month === '2025-01');
     const mar = after.files.find((f) => f.month === '2026-03');
     assert.ok(jan);

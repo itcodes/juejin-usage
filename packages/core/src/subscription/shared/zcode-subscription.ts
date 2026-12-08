@@ -37,9 +37,7 @@ export interface ZcodeSubscriptionSnapshot {
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown>
-    : null;
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }
 
 function boundedPercent(value: unknown): number | null {
@@ -87,9 +85,11 @@ export function mapZcodeQuota(value: unknown): Pick<ZcodeSubscriptionSnapshot, '
       limits.push({ id: 'five-hour', label: '5h', usedPercent, resetsAt: resetAt(record.nextResetTime) });
     } else if ((type === 'TOKENS_LIMIT' || type === 'CREDIT_LIMIT') && unit === 6) {
       limits.push({ id: 'weekly', label: '7d', usedPercent, resetsAt: resetAt(record.nextResetTime) });
-    } else if (type === 'TIME_LIMIT'
-      && (record.unit === undefined || unit === 5)
-      && (record.number === undefined || Number(record.number) === 1)) {
+    } else if (
+      type === 'TIME_LIMIT' &&
+      (record.unit === undefined || unit === 5) &&
+      (record.number === undefined || Number(record.number) === 1)
+    ) {
       limits.push({ id: 'mcp', label: 'MCP', usedPercent, resetsAt: resetAt(record.nextResetTime) });
     }
   }
@@ -112,7 +112,13 @@ export function zcodeRemainingPercent(usedPercent: number): number {
 export function mapZcodeResetCredits(value: unknown): ZcodeSubscriptionSnapshot['resetCredits'] {
   const root = asRecord(value);
   const data = asRecord(root?.data);
-  if (root?.code !== 0 || !data || !Array.isArray(data.available_five_hour_resets) || !Array.isArray(data.available_week_resets)) return undefined;
+  if (
+    root?.code !== 0 ||
+    !data ||
+    !Array.isArray(data.available_five_hour_resets) ||
+    !Array.isArray(data.available_week_resets)
+  )
+    return undefined;
   const parse = (items: unknown[]) => {
     const cards: { expiresAt: number }[] = [];
     for (const item of items) {

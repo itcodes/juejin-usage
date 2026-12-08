@@ -8,7 +8,17 @@ type UpdateBridge = Pick<
 const CURRENT_VERSION = '1.1.15';
 const NEXT_VERSION = '1.1.16';
 const TOTAL_BYTES = 48 * 1024 * 1024;
-const INITIAL_STATUSES = ['disabled', 'idle', 'checking', 'available', 'downloading', 'downloaded', 'installing', 'notAvailable', 'error'] as const;
+const INITIAL_STATUSES = [
+  'disabled',
+  'idle',
+  'checking',
+  'available',
+  'downloading',
+  'downloaded',
+  'installing',
+  'notAvailable',
+  'error',
+] as const;
 
 /**
  * `VITE_MOCK_TAURI_UPDATE=1` starts idle and walks the real flow on click.
@@ -24,17 +34,27 @@ const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function initialSnapshot(mode: string): TauriUpdateSnapshot {
   const base: TauriUpdateSnapshot = {
-    status: 'idle', currentVersion: CURRENT_VERSION, availableVersion: null, message: null,
+    status: 'idle',
+    currentVersion: CURRENT_VERSION,
+    availableVersion: null,
+    message: null,
   };
   const status = (INITIAL_STATUSES as readonly string[]).includes(mode)
-    ? mode as TauriUpdateSnapshot['status'] : 'idle';
+    ? (mode as TauriUpdateSnapshot['status'])
+    : 'idle';
   switch (status) {
     case 'available':
     case 'downloaded':
     case 'installing':
       return { ...base, status, availableVersion: NEXT_VERSION };
     case 'downloading':
-      return { ...base, status, availableVersion: NEXT_VERSION, downloadedBytes: TOTAL_BYTES * 0.45, totalBytes: TOTAL_BYTES };
+      return {
+        ...base,
+        status,
+        availableVersion: NEXT_VERSION,
+        downloadedBytes: TOTAL_BYTES * 0.45,
+        totalBytes: TOTAL_BYTES,
+      };
     case 'error':
       return { ...base, status, message: '检查更新失败，请稍后重试。' };
     case 'disabled':
@@ -58,7 +78,12 @@ function createMockBridge(mode: string): UpdateBridge {
 
   const download = async () => {
     for (let percent = 0; percent <= 100; percent += 5) {
-      publish({ status: 'downloading', availableVersion: NEXT_VERSION, downloadedBytes: TOTAL_BYTES * percent / 100, totalBytes: TOTAL_BYTES });
+      publish({
+        status: 'downloading',
+        availableVersion: NEXT_VERSION,
+        downloadedBytes: (TOTAL_BYTES * percent) / 100,
+        totalBytes: TOTAL_BYTES,
+      });
       await delay(150);
     }
   };
@@ -67,7 +92,9 @@ function createMockBridge(mode: string): UpdateBridge {
     getUpdateStatus: async () => snapshot,
     onUpdateStatus: (callback) => {
       listeners.add(callback);
-      return () => { listeners.delete(callback); };
+      return () => {
+        listeners.delete(callback);
+      };
     },
     checkForUpdates: async () => {
       if (busy) throw new Error('更新操作正在进行');
@@ -93,8 +120,12 @@ function createMockBridge(mode: string): UpdateBridge {
         }
         // Simulate the relaunch: the new version reports a one-time completion.
         publish({
-          status: 'idle', currentVersion: NEXT_VERSION, availableVersion: null,
-          completedVersion: NEXT_VERSION, downloadedBytes: 0, totalBytes: null,
+          status: 'idle',
+          currentVersion: NEXT_VERSION,
+          availableVersion: null,
+          completedVersion: NEXT_VERSION,
+          downloadedBytes: 0,
+          totalBytes: null,
         });
       } finally {
         busy = false;
@@ -115,7 +146,9 @@ export function withTauriUpdateMock<T extends UpdateBridge>(bridge: T): T {
     mockBridge = created;
     // Mirror the native startup check, which only runs from an idle snapshot.
     if (initialSnapshot(mode).status === 'idle') {
-      setTimeout(() => { void created.checkForUpdates().catch(() => {}); }, 2000);
+      setTimeout(() => {
+        void created.checkForUpdates().catch(() => {});
+      }, 2000);
     }
   }
   return { ...bridge, ...mockBridge };

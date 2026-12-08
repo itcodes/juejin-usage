@@ -38,8 +38,8 @@ const sidebarCardFooterItem =
   'group flex min-h-[44px] w-full items-center justify-center gap-2 border-t border-[#f0f0f0] text-[14px] text-[#8a919f] transition-colors hover:bg-[#f7f8fa] hover:text-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent dark:border-white/10 dark:text-muted dark:hover:bg-surface-secondary sm:max-[761px]:min-h-[42px]';
 
 function useIsMobileViewport() {
-  const [mobile, setMobile] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches,
+  const [mobile, setMobile] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches,
   );
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 639px)');
@@ -53,7 +53,7 @@ function useIsMobileViewport() {
 
 export function WebShell() {
   const navigate = useNavigate();
-  const pathname = useLocation({ select: location => location.pathname });
+  const pathname = useLocation({ select: (location) => location.pathname });
   const isDownloadPage = pathname === '/download';
   const isMobile = useIsMobileViewport();
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -196,14 +196,14 @@ export function WebShell() {
                               side={isMobile ? 'top' : 'right'}
                               align={isMobile ? 'end' : 'center'}
                               label="问题反馈"
-                              icon={(
+                              icon={
                                 <IconMailOpened
                                   size={22}
                                   stroke={1.75}
                                   aria-hidden="true"
                                   className="shrink-0 transition-colors sm:max-[761px]:size-[19px]"
                                 />
-                              )}
+                              }
                               className={sidebarTileItem}
                               labelClassName="mt-2 whitespace-nowrap sm:max-[761px]:hidden"
                             />

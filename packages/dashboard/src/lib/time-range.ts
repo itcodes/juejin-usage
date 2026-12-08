@@ -1,9 +1,4 @@
-import type {
-  DailyUsageRow,
-  ModelBreakdownRow,
-  SourceUsageRow,
-  UsageSummary,
-} from './api.ts';
+import type { DailyUsageRow, ModelBreakdownRow, SourceUsageRow, UsageSummary } from './api.ts';
 import { localDateDaysAgo, localDateNow } from './stats-timezone.ts';
 
 export type TimeRangeKey = 'week' | 'month' | 'all';
@@ -23,7 +18,10 @@ export function daysForRange(key: TimeRangeKey): number {
 }
 
 /** Asia/Shanghai YYYY-MM-DD for today and (today - days + 1). */
-export function rangeDateBounds(days: number, now = new Date()): {
+export function rangeDateBounds(
+  days: number,
+  now = new Date(),
+): {
   start: string;
   end: string;
 } {
@@ -37,11 +35,7 @@ export function rangeDateBounds(days: number, now = new Date()): {
  * Display label for the active query window.
  * For「不限制」, clamp start to statsSince when it falls inside the window.
  */
-export function formatRangeLabel(
-  key: TimeRangeKey,
-  statsSince: string | null | undefined,
-  now = new Date(),
-): string {
+export function formatRangeLabel(key: TimeRangeKey, statsSince: string | null | undefined, now = new Date()): string {
   const days = daysForRange(key);
   const { start, end } = rangeDateBounds(days, now);
   let from = start;
@@ -79,10 +73,7 @@ export function buildSummaryFromRange(
   };
 }
 
-function buildBySourceFromModels(
-  modelRows: ModelBreakdownRow[],
-  totalTokens: number,
-): SourceUsageRow[] {
+function buildBySourceFromModels(modelRows: ModelBreakdownRow[], totalTokens: number): SourceUsageRow[] {
   type Acc = {
     tokens: number;
     costUsd: number;
@@ -105,10 +96,7 @@ function buildBySourceFromModels(
     src.models.set(row.model, m);
   }
 
-  const grand =
-    totalTokens > 0
-      ? totalTokens
-      : [...map.values()].reduce((s, v) => s + v.tokens, 0);
+  const grand = totalTokens > 0 ? totalTokens : [...map.values()].reduce((s, v) => s + v.tokens, 0);
 
   return Array.from(map.entries())
     .map(([source, v]) => ({

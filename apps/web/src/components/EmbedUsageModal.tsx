@@ -76,9 +76,9 @@ type CardDraft = {
 };
 
 function draftFromCard(card: EmbedCardView, catalog: readonly EmbedStyleOption[]): CardDraft {
-  const meta = catalog.find(c => c.id === card.templateId);
-  const allowed = new Set(meta?.fields.map(f => f.key) ?? []);
-  const showFields = card.showFields.filter(key => allowed.has(key));
+  const meta = catalog.find((c) => c.id === card.templateId);
+  const allowed = new Set(meta?.fields.map((f) => f.key) ?? []);
+  const showFields = card.showFields.filter((key) => allowed.has(key));
   return {
     shareId: card.shareId,
     templateId: card.templateId,
@@ -136,10 +136,7 @@ function TemplateSwatch({ templateId }: { templateId: string }) {
   }
   if (templateId === 'badge') {
     return (
-      <span
-        aria-hidden="true"
-        className="flex h-4.5 w-6 shrink-0 items-center justify-center"
-      >
+      <span aria-hidden="true" className="flex h-4.5 w-6 shrink-0 items-center justify-center">
         <span className="flex h-2.5 w-6 overflow-hidden rounded-[2px]">
           <span className="w-2.5 bg-[#555555]" />
           <span className="flex-1 bg-[#007ec6]" />
@@ -174,12 +171,8 @@ function TemplateGrid({
   onChange: (templateId: string) => void;
 }) {
   return (
-    <div
-      role="radiogroup"
-      aria-label={ariaLabel}
-      className="grid grid-cols-2 gap-1.5"
-    >
-      {catalog.map(option => {
+    <div role="radiogroup" aria-label={ariaLabel} className="grid grid-cols-2 gap-1.5">
+      {catalog.map((option) => {
         const active = option.id === value;
         return (
           <button
@@ -239,16 +232,16 @@ function EmbedUsageBody() {
     noticeTimer.current = window.setTimeout(() => setNotice(null), 2200);
   }, []);
 
-  useEffect(() => () => {
-    if (noticeTimer.current) window.clearTimeout(noticeTimer.current);
-    if (copyTimer.current) window.clearTimeout(copyTimer.current);
-    if (shareIdCopyTimer.current) window.clearTimeout(shareIdCopyTimer.current);
-  }, []);
-
-  const selected = useMemo(
-    () => cards.find(c => c.shareId === selectedId) ?? cards[0] ?? null,
-    [cards, selectedId],
+  useEffect(
+    () => () => {
+      if (noticeTimer.current) window.clearTimeout(noticeTimer.current);
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+      if (shareIdCopyTimer.current) window.clearTimeout(shareIdCopyTimer.current);
+    },
+    [],
   );
+
+  const selected = useMemo(() => cards.find((c) => c.shareId === selectedId) ?? cards[0] ?? null, [cards, selectedId]);
 
   useEffect(() => {
     setCopiedFormat(null);
@@ -257,7 +250,7 @@ function EmbedUsageBody() {
       setDraft(null);
       return;
     }
-    setDraft(prev => {
+    setDraft((prev) => {
       if (prev?.shareId === selected.shareId) return prev;
       return draftFromCard(selected, catalog);
     });
@@ -285,15 +278,12 @@ function EmbedUsageBody() {
       return;
     }
     try {
-      const [result, remoteCatalog] = await Promise.all([
-        fetchEmbedCards(),
-        fetchEmbedCatalog().catch(() => null),
-      ]);
+      const [result, remoteCatalog] = await Promise.all([fetchEmbedCards(), fetchEmbedCatalog().catch(() => null)]);
       if (version !== requestVersion.current || user !== getApiBearer()) return;
       setCatalog(mergeEmbedCatalog(remoteCatalog ?? undefined));
       setCards(result);
-      setSelectedId(prev => {
-        if (prev && result.some(c => c.shareId === prev)) return prev;
+      setSelectedId((prev) => {
+        if (prev && result.some((c) => c.shareId === prev)) return prev;
         return result[0]?.shareId ?? null;
       });
     } catch (cause) {
@@ -309,7 +299,9 @@ function EmbedUsageBody() {
 
   useEffect(() => {
     void refresh();
-    const changed = () => { void refresh(); };
+    const changed = () => {
+      void refresh();
+    };
     window.addEventListener('tud:api-identity-changed', changed);
     window.addEventListener(JUEJIN_LINK_CHANGED_EVENT, changed);
     const onStorage = (event: StorageEvent) => {
@@ -360,25 +352,21 @@ function EmbedUsageBody() {
   };
 
   const dirty = Boolean(
-    selected
-    && draft
-    && draft.shareId === selected.shareId
-    && (
-      draft.templateId !== selected.templateId
-      || !sameFieldSet(draft.showFields, selected.showFields)
-      || draft.label !== (selected.label ?? '')
-    ),
+    selected &&
+      draft &&
+      draft.shareId === selected.shareId &&
+      (draft.templateId !== selected.templateId ||
+        !sameFieldSet(draft.showFields, selected.showFields) ||
+        draft.label !== (selected.label ?? '')),
   );
 
   const templateMeta = draft
-    ? catalog.find(c => c.id === draft.templateId) ?? null
+    ? (catalog.find((c) => c.id === draft.templateId) ?? null)
     : selected
-      ? catalog.find(c => c.id === selected.templateId) ?? null
+      ? (catalog.find((c) => c.id === selected.templateId) ?? null)
       : null;
 
-  const selectedMeta = selected
-    ? catalog.find(c => c.id === selected.templateId) ?? null
-    : null;
+  const selectedMeta = selected ? (catalog.find((c) => c.id === selected.templateId) ?? null) : null;
 
   const snippets = useMemo(() => {
     if (!selected) return null;
@@ -430,21 +418,19 @@ function EmbedUsageBody() {
 
   const toggleField = (key: string, checked: boolean) => {
     if (!draft) return;
-    const meta = catalog.find(c => c.id === draft.templateId);
-    const field = meta?.fields.find(f => f.key === key);
+    const meta = catalog.find((c) => c.id === draft.templateId);
+    const field = meta?.fields.find((f) => f.key === key);
     if (!field || field.required) return;
-    setDraft(prev => {
+    setDraft((prev) => {
       if (!prev) return prev;
-      const next = checked
-        ? [...new Set([...prev.showFields, key])]
-        : prev.showFields.filter(f => f !== key);
+      const next = checked ? [...new Set([...prev.showFields, key])] : prev.showFields.filter((f) => f !== key);
       return { ...prev, showFields: next };
     });
   };
 
   const changeTemplate = (templateId: string) => {
     if (!draft || templateId === draft.templateId) return;
-    setDraft(prev => {
+    setDraft((prev) => {
       if (!prev) return prev;
       return {
         ...prev,
@@ -459,39 +445,36 @@ function EmbedUsageBody() {
     const label = draft.label.trim() || null;
     const shareId = selected.shareId;
     void mutate(
-      () => updateEmbedCard(shareId, {
-        templateId: draft.templateId,
-        showFields: draft.showFields,
-        label,
-      }),
+      () =>
+        updateEmbedCard(shareId, {
+          templateId: draft.templateId,
+          showFields: draft.showFields,
+          label,
+        }),
       '已保存',
       (card) => {
-        setCards(prev => prev.map(c => (c.shareId === card.shareId ? card : c)));
+        setCards((prev) => prev.map((c) => (c.shareId === card.shareId ? card : c)));
         setDraft(draftFromCard(card, catalog));
       },
       { refreshMode: 'none' },
     );
   };
 
-  const activeCardDisplayName = selected
-    ? (selected.label || selectedMeta?.label || selected.templateId)
-    : '';
+  const activeCardDisplayName = selected ? selected.label || selectedMeta?.label || selected.templateId : '';
 
   return (
     <div className="flex max-h-[calc(100svh-2rem)] flex-col overflow-hidden font-sans text-sm text-foreground">
       {/* Studio Top Bar: Title + Card Switcher + Create + Close */}
       <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border/80 bg-popover px-5 py-3.5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <DialogTitle className="shrink-0 text-base font-semibold text-foreground">
-            用量卡片
-          </DialogTitle>
+          <DialogTitle className="shrink-0 text-base font-semibold text-foreground">用量卡片</DialogTitle>
 
           {identity && !loading && cards.length > 0 && selected && (
             <>
               <DropdownMenu modal={false}>
                 <DropdownMenuTrigger
                   aria-label="切换卡片"
-                  render={(
+                  render={
                     <Button
                       type="button"
                       variant="outline"
@@ -499,7 +482,7 @@ function EmbedUsageBody() {
                       disabled={busy}
                       className="h-8 max-w-[210px] gap-2 rounded-lg border-border/80 bg-surface-secondary/70 px-2.5 text-xs font-medium text-foreground shadow-none hover:bg-surface-secondary sm:max-w-[260px]"
                     />
-                  )}
+                  }
                 >
                   <span
                     aria-hidden="true"
@@ -514,10 +497,10 @@ function EmbedUsageBody() {
                 <DropdownMenuContent align="start" className="w-64">
                   <DropdownMenuRadioGroup
                     value={selected.shareId}
-                    onValueChange={next => setSelectedId(String(next))}
+                    onValueChange={(next) => setSelectedId(String(next))}
                   >
-                    {cards.map(card => {
-                      const meta = catalog.find(c => c.id === card.templateId);
+                    {cards.map((card) => {
+                      const meta = catalog.find((c) => c.id === card.templateId);
                       const title = card.label || meta?.label || card.templateId;
                       return (
                         <DropdownMenuRadioItem
@@ -572,9 +555,7 @@ function EmbedUsageBody() {
               <span>新建卡片</span>
             </Button>
           )}
-          <DialogClose
-            render={<Button type="button" variant="ghost" size="icon-sm" className="size-8" />}
-          >
+          <DialogClose render={<Button type="button" variant="ghost" size="icon-sm" className="size-8" />}>
             <IconX aria-hidden="true" className="size-4" />
             <span className="sr-only">关闭</span>
           </DialogClose>
@@ -651,7 +632,7 @@ function EmbedUsageBody() {
             <fieldset className="space-y-2">
               <legend className="text-xs font-medium text-muted-foreground">展示字段</legend>
               <div className="flex flex-wrap gap-1.5">
-                {templateMeta.fields.map(field => {
+                {templateMeta.fields.map((field) => {
                   const checked = draft.showFields.includes(field.key);
                   const disabled = busy || field.required;
                   return (
@@ -693,21 +674,16 @@ function EmbedUsageBody() {
                 className="h-9 bg-surface text-sm shadow-none dark:bg-surface"
                 disabled={busy}
                 value={draft.label}
-                onChange={e => {
+                onChange={(e) => {
                   const value = e.target.value;
-                  setDraft(prev => (prev ? { ...prev, label: value } : prev));
+                  setDraft((prev) => (prev ? { ...prev, label: value } : prev));
                 }}
               />
             </div>
 
             {/* Sticky Bottom Action Row: Primary Save + Secondary More Menu */}
             <div className="mt-auto flex items-center gap-2 border-t border-border/80 pt-4">
-              <Button
-                type="button"
-                className="flex-1"
-                disabled={busy || !dirty}
-                onClick={saveDraft}
-              >
+              <Button type="button" className="flex-1" disabled={busy || !dirty} onClick={saveDraft}>
                 {busy && dirty && <IconLoader2 aria-hidden="true" className="motion-safe:animate-spin" />}
                 {dirty ? '保存更改' : '已保存'}
               </Button>
@@ -715,7 +691,7 @@ function EmbedUsageBody() {
               <DropdownMenu modal={false}>
                 <DropdownMenuTrigger
                   aria-label="更多操作"
-                  render={(
+                  render={
                     <Button
                       type="button"
                       variant="outline"
@@ -723,22 +699,20 @@ function EmbedUsageBody() {
                       disabled={busy}
                       className="shrink-0 bg-surface shadow-none dark:bg-surface"
                     />
-                  )}
+                  }
                 >
                   <IconDots aria-hidden="true" className="size-4" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" side="top" className="w-44">
                   <DropdownMenuItem
-                    onClick={() => void mutate(
-                      () => updateEmbedCard(selected.shareId, { enabled: !selected.enabled }),
-                      selected.enabled ? '已停用展示' : '已重新启用',
-                    )}
+                    onClick={() =>
+                      void mutate(
+                        () => updateEmbedCard(selected.shareId, { enabled: !selected.enabled }),
+                        selected.enabled ? '已停用展示' : '已重新启用',
+                      )
+                    }
                   >
-                    {selected.enabled ? (
-                      <IconEyeOff aria-hidden="true" />
-                    ) : (
-                      <IconEye aria-hidden="true" />
-                    )}
+                    {selected.enabled ? <IconEyeOff aria-hidden="true" /> : <IconEye aria-hidden="true" />}
                     <span>{selected.enabled ? '停用展示' : '重新启用'}</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setRotateOpen(true)}>
@@ -746,10 +720,7 @@ function EmbedUsageBody() {
                     <span>重新生成 shareId</span>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    variant="destructive"
-                    onClick={() => setDeleteOpen(true)}
-                  >
+                  <DropdownMenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
                     <IconTrash aria-hidden="true" />
                     <span>删除卡片</span>
                   </DropdownMenuItem>
@@ -800,7 +771,7 @@ function EmbedUsageBody() {
                   title={previewDarkBg ? '切换到浅色预览底色' : '切换到深色预览底色'}
                   aria-label={previewDarkBg ? '切换到浅色预览底色' : '切换到深色预览底色'}
                   className="size-7 bg-surface shadow-none dark:bg-surface"
-                  onClick={() => setPreviewDarkBg(v => !v)}
+                  onClick={() => setPreviewDarkBg((v) => !v)}
                 >
                   {previewDarkBg ? (
                     <IconSun aria-hidden="true" className="size-3.5" />
@@ -816,9 +787,7 @@ function EmbedUsageBody() {
               aria-label="用量卡片预览"
               className={cn(
                 'relative flex min-h-[212px] flex-1 items-center justify-center overflow-hidden rounded-xl border p-5 transition-colors',
-                previewDarkBg
-                  ? 'border-white/10 bg-[#0d1117]'
-                  : 'border-border/80 bg-surface',
+                previewDarkBg ? 'border-white/10 bg-[#0d1117]' : 'border-border/80 bg-surface',
               )}
               style={{
                 backgroundImage: previewDarkBg
@@ -851,7 +820,7 @@ function EmbedUsageBody() {
               <div className="overflow-hidden rounded-xl border border-border/80 bg-surface">
                 <Tabs
                   value={format}
-                  onValueChange={value => setFormat(String(value) as EmbedCopyFormat)}
+                  onValueChange={(value) => setFormat(String(value) as EmbedCopyFormat)}
                   className="flex min-w-0 flex-col gap-0"
                 >
                   <div className="border-b border-border/80 bg-surface-secondary/60 p-1.5 dark:bg-white/[0.03]">
@@ -859,7 +828,7 @@ function EmbedUsageBody() {
                       aria-label="嵌入格式"
                       className="h-8 w-full overflow-x-auto bg-transparent p-0 [scrollbar-width:none]"
                     >
-                      {snippets.formats.map(item => (
+                      {snippets.formats.map((item) => (
                         <TabsTrigger
                           key={item.id}
                           value={item.id}
@@ -871,7 +840,7 @@ function EmbedUsageBody() {
                     </TabsList>
                   </div>
 
-                  {snippets.formats.map(item => {
+                  {snippets.formats.map((item) => {
                     const copied = copiedFormat === item.id;
                     return (
                       <TabsContent key={item.id} value={item.id} className="m-0">
@@ -923,7 +892,12 @@ function EmbedUsageBody() {
       )}
 
       {/* Create Card Sub-Dialog */}
-      <Dialog open={createOpen} onOpenChange={open => { if (!busy) setCreateOpen(open); }}>
+      <Dialog
+        open={createOpen}
+        onOpenChange={(open) => {
+          if (!busy) setCreateOpen(open);
+        }}
+      >
         <DialogContent className="gap-4 p-5 sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-base">新建用量卡片</DialogTitle>
@@ -936,7 +910,7 @@ function EmbedUsageBody() {
                 catalog={catalog}
                 value={createTemplate}
                 disabled={busy}
-                onChange={next => setCreateTemplate(next as EmbedStyle)}
+                onChange={(next) => setCreateTemplate(next as EmbedStyle)}
               />
             </div>
             <div className="space-y-1.5">
@@ -950,7 +924,7 @@ function EmbedUsageBody() {
                 className="h-9 text-sm"
                 disabled={busy}
                 value={createLabel}
-                onChange={e => setCreateLabel(e.target.value)}
+                onChange={(e) => setCreateLabel(e.target.value)}
               />
             </div>
           </div>
@@ -962,15 +936,18 @@ function EmbedUsageBody() {
               type="button"
               size="sm"
               disabled={busy}
-              onClick={() => void mutate(
-                () => createEmbedCard({
-                  templateId: createTemplate,
-                  label: createLabel.trim() || null,
-                  showFields: defaultShowFieldsForTemplate(createTemplate, catalog),
-                }),
-                '已创建卡片',
-                (card) => setSelectedId(card.shareId),
-              )}
+              onClick={() =>
+                void mutate(
+                  () =>
+                    createEmbedCard({
+                      templateId: createTemplate,
+                      label: createLabel.trim() || null,
+                      showFields: defaultShowFieldsForTemplate(createTemplate, catalog),
+                    }),
+                  '已创建卡片',
+                  (card) => setSelectedId(card.shareId),
+                )
+              }
             >
               {busy && <IconLoader2 aria-hidden="true" className="motion-safe:animate-spin" />}
               创建
@@ -980,13 +957,16 @@ function EmbedUsageBody() {
       </Dialog>
 
       {/* Rotate shareId Confirm Dialog */}
-      <Dialog open={rotateOpen} onOpenChange={open => { if (!busy) setRotateOpen(open); }}>
+      <Dialog
+        open={rotateOpen}
+        onOpenChange={(open) => {
+          if (!busy) setRotateOpen(open);
+        }}
+      >
         <DialogContent className="gap-4 p-5 sm:max-w-sm">
           <DialogHeader>
             <DialogTitle className="text-base">重新生成 shareId？</DialogTitle>
-            <DialogDescription>
-              旧链接会立即失效。生成后请重新复制并更新已嵌入的页面。
-            </DialogDescription>
+            <DialogDescription>旧链接会立即失效。生成后请重新复制并更新已嵌入的页面。</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => setRotateOpen(false)}>
@@ -998,11 +978,14 @@ function EmbedUsageBody() {
               size="sm"
               className="bg-destructive text-white hover:bg-destructive/90 dark:bg-destructive dark:hover:bg-destructive/90"
               disabled={busy || !selected}
-              onClick={() => selected && void mutate(
-                () => updateEmbedCard(selected.shareId, { regenerate: true }),
-                '已生成新 shareId',
-                (card) => setSelectedId(card.shareId),
-              )}
+              onClick={() =>
+                selected &&
+                void mutate(
+                  () => updateEmbedCard(selected.shareId, { regenerate: true }),
+                  '已生成新 shareId',
+                  (card) => setSelectedId(card.shareId),
+                )
+              }
             >
               {busy && <IconLoader2 aria-hidden="true" className="motion-safe:animate-spin" />}
               重新生成
@@ -1012,13 +995,16 @@ function EmbedUsageBody() {
       </Dialog>
 
       {/* Delete Confirm Dialog */}
-      <Dialog open={deleteOpen} onOpenChange={open => { if (!busy) setDeleteOpen(open); }}>
+      <Dialog
+        open={deleteOpen}
+        onOpenChange={(open) => {
+          if (!busy) setDeleteOpen(open);
+        }}
+      >
         <DialogContent className="gap-4 p-5 sm:max-w-sm">
           <DialogHeader>
             <DialogTitle className="text-base">删除这张卡片？</DialogTitle>
-            <DialogDescription>
-              删除后公开链接失效，且不可恢复。
-            </DialogDescription>
+            <DialogDescription>删除后公开链接失效，且不可恢复。</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => setDeleteOpen(false)}>
@@ -1030,10 +1016,7 @@ function EmbedUsageBody() {
               size="sm"
               className="bg-destructive text-white hover:bg-destructive/90 dark:bg-destructive dark:hover:bg-destructive/90"
               disabled={busy || !selected}
-              onClick={() => selected && void mutate(
-                () => deleteEmbedCard(selected.shareId),
-                '已删除卡片',
-              )}
+              onClick={() => selected && void mutate(() => deleteEmbedCard(selected.shareId), '已删除卡片')}
             >
               {busy && <IconLoader2 aria-hidden="true" className="motion-safe:animate-spin" />}
               删除
@@ -1046,13 +1029,7 @@ function EmbedUsageBody() {
 }
 
 /** Dedicated Web modal for embeddable usage cards using shadcn/ui + Base UI primitives. */
-export function EmbedUsageModal({
-  isOpen,
-  onOpenChange,
-}: {
-  isOpen: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
+export function EmbedUsageModal({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent

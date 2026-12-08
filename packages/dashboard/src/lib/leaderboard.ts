@@ -1,8 +1,4 @@
-import type {
-  LeaderboardMetric,
-  LeaderboardRange,
-  LeaderboardRow,
-} from '@/lib/api';
+import type { LeaderboardMetric, LeaderboardRange, LeaderboardRow } from '@/lib/api';
 import { modelDisplayName, modelFamilyKey } from './model-family.ts';
 import { getModelProvider, type ModelProvider } from './model-provider.ts';
 
@@ -11,10 +7,7 @@ export type RankRange = LeaderboardRange;
 export const RANK_RANGES = ['today', 'week', 'month', 'all'] as const;
 
 export function isRankRange(value: unknown): value is RankRange {
-  return (
-    typeof value === 'string' &&
-    (RANK_RANGES as readonly string[]).includes(value)
-  );
+  return typeof value === 'string' && (RANK_RANGES as readonly string[]).includes(value);
 }
 
 export interface RankModelOption {
@@ -66,40 +59,27 @@ const PRIORITY_VENDOR_INDEX = new Map<string, number>(
   PRIORITY_RANK_MODEL_VENDORS.map((vendor, index) => [vendor.key, index]),
 );
 
-function rankVendorForProvider(
-  provider: ModelProvider,
-): Omit<RankModelVendorGroup, 'models'> {
+function rankVendorForProvider(provider: ModelProvider): Omit<RankModelVendorGroup, 'models'> {
   const key = RANK_VENDOR_KEYS[provider.key] ?? provider.key;
-  const priorityVendor = PRIORITY_RANK_MODEL_VENDORS.find(
-    (vendor) => vendor.key === key,
-  );
+  const priorityVendor = PRIORITY_RANK_MODEL_VENDORS.find((vendor) => vendor.key === key);
   if (priorityVendor) return priorityVendor;
   if (key === 'unknown') return { key: 'other', label: '其他', icon: 'unknown' };
   return { key, label: provider.label, icon: provider.icon };
 }
 
-function compareRankVendors(
-  a: RankModelVendorGroup,
-  b: RankModelVendorGroup,
-): number {
+function compareRankVendors(a: RankModelVendorGroup, b: RankModelVendorGroup): number {
   if (a.key === 'other') return 1;
   if (b.key === 'other') return -1;
   const aPriority = PRIORITY_VENDOR_INDEX.get(a.key);
   const bPriority = PRIORITY_VENDOR_INDEX.get(b.key);
   if (aPriority !== undefined || bPriority !== undefined) {
-    return (
-      (aPriority ?? Number.MAX_SAFE_INTEGER) -
-      (bPriority ?? Number.MAX_SAFE_INTEGER)
-    );
+    return (aPriority ?? Number.MAX_SAFE_INTEGER) - (bPriority ?? Number.MAX_SAFE_INTEGER);
   }
   return a.label.localeCompare(b.label);
 }
 
 /** 按识别出的模型厂商动态分组，合并同厂商模型族，并支持厂商与模型名模糊搜索。 */
-export function groupRankModelsByVendor(
-  models: readonly string[],
-  query = '',
-): RankModelVendorGroup[] {
+export function groupRankModelsByVendor(models: readonly string[], query = ''): RankModelVendorGroup[] {
   const buckets = new Map<RankModelVendorKey, RankModelVendorGroup>();
   buckets.set('other', {
     key: 'other',
@@ -119,22 +99,13 @@ export function groupRankModelsByVendor(
   const normalizedQuery = query.trim().toLocaleLowerCase();
   return [...buckets.values()]
     .flatMap((group) => {
-      const vendorMatches = group.label
-        .toLocaleLowerCase()
-        .includes(normalizedQuery);
+      const vendorMatches = group.label.toLocaleLowerCase().includes(normalizedQuery);
       const filteredModels =
         normalizedQuery && !vendorMatches
-          ? group.models.filter((model) =>
-              `${group.label} ${model}`
-                .toLocaleLowerCase()
-                .includes(normalizedQuery),
-            )
+          ? group.models.filter((model) => `${group.label} ${model}`.toLocaleLowerCase().includes(normalizedQuery))
           : group.models;
 
-      if (
-        filteredModels.length === 0 &&
-        !(group.key === 'other' && (!normalizedQuery || vendorMatches))
-      ) {
+      if (filteredModels.length === 0 && !(group.key === 'other' && (!normalizedQuery || vendorMatches))) {
         return [];
       }
       return [
@@ -155,10 +126,7 @@ export function groupRankModelsByVendor(
  * the option id (the model name in RankFilter), and duplicate ids corrupt
  * React Aria's collection when the options change asynchronously.
  */
-export function uniqueRankModelOptions(
-  options: readonly RankModelOption[],
-  tool = '',
-): RankModelOption[] {
+export function uniqueRankModelOptions(options: readonly RankModelOption[], tool = ''): RankModelOption[] {
   const seen = new Set<string>();
   const result: RankModelOption[] = [];
 

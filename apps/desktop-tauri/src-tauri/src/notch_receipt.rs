@@ -84,7 +84,10 @@ fn position_under_notch(app: &tauri::AppHandle, logical_height: f64) -> Result<f
     #[cfg(not(target_os = "macos"))]
     let y = monitor.work_area().position.y as f64;
     window
-        .set_position(tauri::PhysicalPosition::new(x.round() as i32, y.round() as i32))
+        .set_position(tauri::PhysicalPosition::new(
+            x.round() as i32,
+            y.round() as i32,
+        ))
         .map_err(|e| e.to_string())?;
     Ok(notch_inset)
 }

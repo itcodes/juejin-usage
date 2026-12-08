@@ -39,15 +39,7 @@ export function hourFloorIso(iso: string): string | null {
   const ms = Date.parse(iso);
   if (!Number.isFinite(ms)) return null;
   const d = new Date(ms);
-  const t = Date.UTC(
-    d.getUTCFullYear(),
-    d.getUTCMonth(),
-    d.getUTCDate(),
-    d.getUTCHours(),
-    0,
-    0,
-    0,
-  );
+  const t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), 0, 0, 0);
   return new Date(t).toISOString();
 }
 
@@ -69,9 +61,7 @@ export function computeUploadWindow(input: {
   ingestMinOccurredAt?: string | null;
   dataThrough?: string | null;
 }): UploadWindow {
-  const effectiveSince =
-    maxIso(input.localStatsSince, input.ingestMinOccurredAt ?? null) ??
-    input.localStatsSince;
+  const effectiveSince = maxIso(input.localStatsSince, input.ingestMinOccurredAt ?? null) ?? input.localStatsSince;
 
   const dataThrough = input.dataThrough?.trim() || null;
   const throughHour = dataThrough ? hourFloorIso(dataThrough) : null;
@@ -80,10 +70,7 @@ export function computeUploadWindow(input: {
   return { effectiveSince, dataThrough, scanFrom };
 }
 
-export function filterBucketsByScanFrom<T extends { hour_start: string }>(
-  buckets: T[],
-  scanFrom: string,
-): T[] {
+export function filterBucketsByScanFrom<T extends { hour_start: string }>(buckets: T[], scanFrom: string): T[] {
   const sinceMs = Date.parse(scanFrom);
   if (!Number.isFinite(sinceMs)) return buckets;
   return buckets.filter((b) => {

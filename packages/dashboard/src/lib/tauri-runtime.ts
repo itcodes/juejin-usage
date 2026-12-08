@@ -7,6 +7,7 @@ export function shouldShowTauriRuntimeRecovery(
 ): boolean {
   // Wait for the update snapshot too: the runtime snapshot may arrive first
   // when a window mounts while the installer is already stopping the sidecar.
-  return update !== null && update.status !== 'installing'
-    && (runtime?.phase === 'failed' || runtime?.phase === 'stopped');
+  return (
+    update !== null && update.status !== 'installing' && (runtime?.phase === 'failed' || runtime?.phase === 'stopped')
+  );
 }

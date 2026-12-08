@@ -3,7 +3,10 @@ import { test } from 'node:test';
 import { getActivityHeatmapLayout as dashboardLayout, ACTIVITY_HEATMAP_LAYOUT } from './activity-heatmap.ts';
 import { getActivityHeatmapLayout as desktopLayout } from '../../../../apps/desktop/src/renderer/lib/activity-heatmap.ts';
 
-for (const [name, layout] of [['dashboard/Tauri', dashboardLayout], ['Electron', desktopLayout]] as const) {
+for (const [name, layout] of [
+  ['dashboard/Tauri', dashboardLayout],
+  ['Electron', desktopLayout],
+] as const) {
   test(`${name}: all cells and selection padding fit at every responsive width`, () => {
     const { labelWidth, gap, edgePadding } = ACTIVITY_HEATMAP_LAYOUT;
     for (const maxWeeks of [1, 26, 52]) {

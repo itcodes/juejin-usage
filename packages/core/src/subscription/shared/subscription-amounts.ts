@@ -13,7 +13,12 @@ export function nonNegativeNumber(value: unknown): number | null {
   return Number.isFinite(number) && number >= 0 ? number : null;
 }
 
-export function subscriptionAmounts(totalValue: unknown, usedValue: unknown, remainingValue?: unknown, unit?: string): SubscriptionAmounts | undefined {
+export function subscriptionAmounts(
+  totalValue: unknown,
+  usedValue: unknown,
+  remainingValue?: unknown,
+  unit?: string,
+): SubscriptionAmounts | undefined {
   const total = nonNegativeNumber(totalValue);
   const used = nonNegativeNumber(usedValue);
   const remaining = nonNegativeNumber(remainingValue);

@@ -1,7 +1,11 @@
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
 
 /** Shared dashboard/pet numeric value; typography inherits the caller's size and weight. */
-export function AnimatedNumber({ value, format, animateFromZero = false }: {
+export function AnimatedNumber({
+  value,
+  format,
+  animateFromZero = false,
+}: {
   value: number;
   format: (value: number) => string;
   animateFromZero?: boolean;

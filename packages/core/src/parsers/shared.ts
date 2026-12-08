@@ -97,10 +97,8 @@ export function sumTokenTotals(a: TokenTotals, b: TokenTotals): TokenTotals {
     input_tokens: a.input_tokens + b.input_tokens,
     output_tokens: a.output_tokens + b.output_tokens,
     cached_input_tokens: a.cached_input_tokens + b.cached_input_tokens,
-    cache_creation_input_tokens:
-      a.cache_creation_input_tokens + b.cache_creation_input_tokens,
-    reasoning_output_tokens:
-      a.reasoning_output_tokens + b.reasoning_output_tokens,
+    cache_creation_input_tokens: a.cache_creation_input_tokens + b.cache_creation_input_tokens,
+    reasoning_output_tokens: a.reasoning_output_tokens + b.reasoning_output_tokens,
     total_tokens: a.total_tokens + b.total_tokens,
     conversation_count: a.conversation_count + b.conversation_count,
     ...(a.local_metrics || b.local_metrics
@@ -109,15 +107,9 @@ export function sumTokenTotals(a: TokenTotals, b: TokenTotals): TokenTotals {
   };
 }
 
-export function computeTotalTokens(
-  t: Omit<TokenTotals, 'total_tokens' | 'conversation_count'>,
-): number {
+export function computeTotalTokens(t: Omit<TokenTotals, 'total_tokens' | 'conversation_count'>): number {
   return (
-    t.input_tokens +
-    t.output_tokens +
-    t.cached_input_tokens +
-    t.cache_creation_input_tokens +
-    t.reasoning_output_tokens
+    t.input_tokens + t.output_tokens + t.cached_input_tokens + t.cache_creation_input_tokens + t.reasoning_output_tokens
   );
 }
 
@@ -154,10 +146,7 @@ export function accumulateBucket(
   }
 }
 
-export function bucketsFromState(
-  state: BucketAccumulator,
-  source: string,
-): QueueBucket[] {
+export function bucketsFromState(state: BucketAccumulator, source: string): QueueBucket[] {
   const buckets = Array.from(state.values()).map((b) => ({
     hour_start: b.hour_start,
     source,

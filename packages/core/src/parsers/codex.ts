@@ -3,22 +3,12 @@ import { createReadStream, type Stats } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { stat } from 'node:fs/promises';
 import { basename } from 'node:path';
-import type {
-  CodexFileCursor,
-  CodexSessionFileMeta,
-  CursorsFile,
-  QueueBucket,
-  TokenTotals,
-} from '../types.js';
+import type { CodexFileCursor, CodexSessionFileMeta, CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { codexSessionsDirs } from '../paths.js';
 import { resolveProjectName } from '../project-name.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
 import { createJsonlLineReader } from './jsonl-tail.js';
-import {
-  modelFromRolloutEvent,
-  readModel,
-  recoverLastModelBeforeOffset,
-} from './rollout-model.js';
+import { modelFromRolloutEvent, readModel, recoverLastModelBeforeOffset } from './rollout-model.js';
 import {
   accumulateBucket,
   bucketsFromState,
@@ -26,11 +16,7 @@ import {
   findJsonlFiles,
   type BucketAccumulator,
 } from './shared.js';
-import {
-  applyCodexLedger,
-  codexLedgerDbPaths,
-  type CodexRolloutScan,
-} from './codex-ledger.js';
+import { applyCodexLedger, codexLedgerDbPaths, type CodexRolloutScan } from './codex-ledger.js';
 
 const MAX_SEEN_HASHES = 50_000;
 
@@ -63,7 +49,9 @@ function extractProject(meta: SessionMeta): string {
   return 'unknown';
 }
 
-function extractTokenCount(obj: Record<string, unknown>): { info: Record<string, unknown> | null; timestamp: string | null } | null {
+function extractTokenCount(
+  obj: Record<string, unknown>,
+): { info: Record<string, unknown> | null; timestamp: string | null } | null {
   const payload = obj.payload as Record<string, unknown> | undefined;
   if (!payload) return null;
   if (payload.type === 'token_count') {
@@ -157,9 +145,7 @@ async function indexSessionFile(filePath: string): Promise<{
       } else if (extractTokenCount(obj)) {
         tokenCountRecords += 1;
       }
-    } catch {
-      continue;
-    }
+    } catch {}
   }
 
   return { sessionId, forkedFromId, sessionProject, tokenCountRecords };
@@ -259,23 +245,11 @@ export async function parseCodexIncremental(
       ? (codexCursor.sessionIndex[meta.forkedFromId]?.tokenCount ?? 0)
       : 0;
 
-    let lastUsageSnapshot =
-      startOffset > 0 ? prev?.lastUsageSnapshot : undefined;
+    let lastUsageSnapshot = startOffset > 0 ? prev?.lastUsageSnapshot : undefined;
 
-    let turnContextModel =
-      sameInode && !truncated
-        ? (readModel(prev?.lastModel) ?? 'unknown')
-        : 'unknown';
-    if (
-      sameInode &&
-      !truncated &&
-      startOffset > 0 &&
-      !readModel(prev?.lastModel)
-    ) {
-      const recovered = await recoverLastModelBeforeOffset(
-        filePath,
-        startOffset,
-      );
+    let turnContextModel = sameInode && !truncated ? (readModel(prev?.lastModel) ?? 'unknown') : 'unknown';
+    if (sameInode && !truncated && startOffset > 0 && !readModel(prev?.lastModel)) {
+      const recovered = await recoverLastModelBeforeOffset(filePath, startOffset);
       if (recovered) turnContextModel = recovered;
     }
     let sessionUuid: string | null = meta.sessionId;
@@ -296,11 +270,7 @@ export async function parseCodexIncremental(
         sessionUuid = payload.id ?? sessionUuid;
       }
 
-      if (
-        obj.type === 'turn_context' ||
-        obj.type === 'thread_settings_applied' ||
-        obj.type === 'world_state'
-      ) {
+      if (obj.type === 'turn_context' || obj.type === 'thread_settings_applied' || obj.type === 'world_state') {
         const model = modelFromRolloutEvent(obj);
         if (model) turnContextModel = model;
         continue;
@@ -326,8 +296,7 @@ export async function parseCodexIncremental(
       const snapshot = totalUsage
         ? [
             totalUsage.input_tokens,
-            totalUsage.cached_input_tokens ??
-              totalUsage.cache_read_input_tokens,
+            totalUsage.cached_input_tokens ?? totalUsage.cache_read_input_tokens,
             totalUsage.cache_creation_input_tokens,
             totalUsage.output_tokens,
             totalUsage.reasoning_output_tokens,
@@ -366,45 +335,20 @@ export async function parseCodexIncremental(
       scan.observed += delta.total_tokens;
       if (new Date(hourStart).getTime() < sinceMs) continue;
 
-      const dedupKey =
-        sessionUuid && ts ? `${sessionUuid}:event:${tokenCountSeen}` : null;
-      if (
-        dedupKey &&
-        (seenHashes.has(dedupKey) ||
-          (startOffset === 0 && seenHashes.has(`${sessionUuid}:${ts}`)))
-      )
+      const dedupKey = sessionUuid && ts ? `${sessionUuid}:event:${tokenCountSeen}` : null;
+      if (dedupKey && (seenHashes.has(dedupKey) || (startOffset === 0 && seenHashes.has(`${sessionUuid}:${ts}`))))
         continue;
       if (dedupKey) seenHashes.add(dedupKey);
 
-      const identifiable =
-        !!lastUsage && Object.keys(lastUsage).length > 0 && !!sessionUuid;
+      const identifiable = !!lastUsage && Object.keys(lastUsage).length > 0 && !!sessionUuid;
       const validCache =
         validUsageFields(
           [rawUsage.input_tokens],
-          [
-            rawUsage.cached_input_tokens,
-            rawUsage.cache_read_input_tokens,
-            rawUsage.cache_creation_input_tokens,
-          ],
-        ) &&
-        (rawUsage.cached_input_tokens ??
-          rawUsage.cache_read_input_tokens ??
-          0) <= rawUsage.input_tokens!;
-      delta.local_metrics = localEvidence(
-        identifiable ? 1 : 0,
-        identifiable,
-        validCache,
-        validCache,
-      );
+          [rawUsage.cached_input_tokens, rawUsage.cache_read_input_tokens, rawUsage.cache_creation_input_tokens],
+        ) && (rawUsage.cached_input_tokens ?? rawUsage.cache_read_input_tokens ?? 0) <= rawUsage.input_tokens!;
+      delta.local_metrics = localEvidence(identifiable ? 1 : 0, identifiable, validCache, validCache);
       const model = readModel(info.model) ?? turnContextModel;
-      accumulateBucket(
-        bucketState,
-        'codex',
-        model,
-        meta.sessionProject,
-        hourStart,
-        delta,
-      );
+      accumulateBucket(bucketState, 'codex', model, meta.sessionProject, hourStart, delta);
       scan.emitted += delta.total_tokens;
       eventsParsed += 1;
     }

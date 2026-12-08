@@ -74,11 +74,7 @@ function codexHome(tempHome: string): string {
 }
 
 /** Build a ledger shaped like `~/.codex/state_5.sqlite`. */
-async function createLedger(
-  dbPath: string,
-  threads: LedgerThreadFixture[],
-  schema?: string,
-): Promise<void> {
+async function createLedger(dbPath: string, threads: LedgerThreadFixture[], schema?: string): Promise<void> {
   await mkdir(join(dbPath, '..'), { recursive: true });
   const db = new DatabaseSync(dbPath);
   db.exec(
@@ -530,11 +526,9 @@ test('parseCodexIncremental seeds an existing file cursor without re-billing it'
       assert.equal(seeded.result.buckets.length, 0);
       assert.deepEqual(cursors.codex?.ledgerTotals, { 'seed-thread': { tokens: 5_000 } });
 
-      await writeFile(
-        rolloutPath,
-        `${tokenLine({ timestamp: '2026-06-09T21:00:00.000Z', input: 200 })}\n`,
-        { flag: 'a' },
-      );
+      await writeFile(rolloutPath, `${tokenLine({ timestamp: '2026-06-09T21:00:00.000Z', input: 200 })}\n`, {
+        flag: 'a',
+      });
       updateTokens(dbPath, 'seed-thread', 5_300);
       delete cursors.codex!.dbMtimes;
       const grown = await parseCodexIncremental(cursors, SINCE);
@@ -582,11 +576,9 @@ test('parseCodexIncremental keeps a JSONL lead from being billed again when the 
       assert.equal(caught.result.buckets.length, 0);
       assert.deepEqual(cursors.codex?.ledgerTotals, { 'lead-thread': { tokens: 1_000 } });
 
-      await writeFile(
-        rolloutPath,
-        `${tokenLine({ timestamp: '2026-06-09T21:10:00.000Z', input: 50 })}\n`,
-        { flag: 'a' },
-      );
+      await writeFile(rolloutPath, `${tokenLine({ timestamp: '2026-06-09T21:10:00.000Z', input: 50 })}\n`, {
+        flag: 'a',
+      });
       updateTokens(dbPath, 'lead-thread', 1_080);
       delete cursors.codex!.dbMtimes;
       const later = await parseCodexIncremental(cursors, SINCE);

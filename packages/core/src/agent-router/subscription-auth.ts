@@ -12,7 +12,14 @@ export function validSubscriptionAuth(value: unknown): value is SubscriptionAuth
 export function normalizeSubscriptionAuth(value: SubscriptionAuth): SubscriptionAuth {
   if (!['success', 'oauth', 'api'].includes(String(value.type))) throw new Error('SUBSCRIPTION_LOGIN_FAILED');
   const { type: _type, ...fields } = value;
-  const kind = value.type === 'api' ? 'api' : value.type === 'oauth' || typeof fields.access === 'string' || typeof fields.refresh === 'string' ? 'oauth' : typeof fields.key === 'string' ? 'api' : 'oauth';
+  const kind =
+    value.type === 'api'
+      ? 'api'
+      : value.type === 'oauth' || typeof fields.access === 'string' || typeof fields.refresh === 'string'
+        ? 'oauth'
+        : typeof fields.key === 'string'
+          ? 'api'
+          : 'oauth';
   const result: SubscriptionAuth = { ...fields, type: kind };
   if (!validSubscriptionAuth(result)) throw new Error('SUBSCRIPTION_LOGIN_FAILED');
   return result;
@@ -20,18 +27,44 @@ export function normalizeSubscriptionAuth(value: SubscriptionAuth): Subscription
 export function validLoginUrl(value: string): boolean {
   try {
     const url = new URL(value);
-    return !url.username && !url.password && (url.protocol === 'https:' || (url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)));
-  } catch { return false; }
+    return (
+      !url.username &&
+      !url.password &&
+      (url.protocol === 'https:' ||
+        (url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)))
+    );
+  } catch {
+    return false;
+  }
 }
 /** Functions stay in the worker; only the prompts relevant to current answers cross IPC. */
-export function subscriptionLoginMethods(channel: SubscriptionChannel, inputs: Record<string, string> = {}): LoginMethod[] {
-  return channel.auth.methods.map((method, index) => ({ index, type: method.type === 'api' ? 'api' : 'oauth', label: method.label || `登录方式 ${index + 1}`,
-    prompts: (method.prompts ?? []).filter(p => !p.condition || p.condition(inputs)).map(({ key, type, message, placeholder, options }) => ({ key, type, message, ...(placeholder ? { placeholder } : {}), ...(options ? { options } : {}) })),
+export function subscriptionLoginMethods(
+  channel: SubscriptionChannel,
+  inputs: Record<string, string> = {},
+): LoginMethod[] {
+  return channel.auth.methods.map((method, index) => ({
+    index,
+    type: method.type === 'api' ? 'api' : 'oauth',
+    label: method.label || `登录方式 ${index + 1}`,
+    prompts: (method.prompts ?? [])
+      .filter((p) => !p.condition || p.condition(inputs))
+      .map(({ key, type, message, placeholder, options }) => ({
+        key,
+        type,
+        message,
+        ...(placeholder ? { placeholder } : {}),
+        ...(options ? { options } : {}),
+      })),
   }));
 }
 
 /** One refresh per account, shared by inference, catalog and usage reads. */
-export function subscriptionAuthReader(get: () => SubscriptionAuth | null, save: (auth: SubscriptionAuth) => Promise<void>, channel: () => Promise<SubscriptionChannel>, now = Date.now): () => Promise<SubscriptionAuth> {
+export function subscriptionAuthReader(
+  get: () => SubscriptionAuth | null,
+  save: (auth: SubscriptionAuth) => Promise<void>,
+  channel: () => Promise<SubscriptionChannel>,
+  now = Date.now,
+): () => Promise<SubscriptionAuth> {
   let refreshing: Promise<void> | null = null;
   // A rotated token must survive a transient vault failure. Never spend the
   // previous refresh token twice while retrying persistence.
@@ -43,7 +76,14 @@ export function subscriptionAuthReader(get: () => SubscriptionAuth | null, save:
     if (!current) throw new Error('SUBSCRIPTION_LOGIN_REQUIRED');
     const expires = Number(current.expires);
     if (pending && pending.previous !== current) pending = null;
-    if (pending || (current.type === 'oauth' && Number.isFinite(expires) && expires > 0 && expires <= now() + (adapter.auth.refreshLead ?? 60000) && adapter.auth.refresh)) {
+    if (
+      pending ||
+      (current.type === 'oauth' &&
+        Number.isFinite(expires) &&
+        expires > 0 &&
+        expires <= now() + (adapter.auth.refreshLead ?? 60000) &&
+        adapter.auth.refresh)
+    ) {
       if (!refreshing) {
         refreshing = (async () => {
           try {
@@ -51,11 +91,20 @@ export function subscriptionAuthReader(get: () => SubscriptionAuth | null, save:
               const next = await adapter.auth.refresh!(current);
               if (next) pending = { previous: current, next: { ...current, ...next, type: 'oauth' } };
             }
-            if (pending) { await save(pending.next); pending = null; }
+            if (pending) {
+              await save(pending.next);
+              pending = null;
+            }
           } catch (error) {
-            throw new Error((error as { signIn?: string })?.signIn === 'expired' ? 'SUBSCRIPTION_LOGIN_REQUIRED' : 'SUBSCRIPTION_REFRESH_FAILED');
+            throw new Error(
+              (error as { signIn?: string })?.signIn === 'expired'
+                ? 'SUBSCRIPTION_LOGIN_REQUIRED'
+                : 'SUBSCRIPTION_REFRESH_FAILED',
+            );
           }
-        })().finally(() => { refreshing = null; });
+        })().finally(() => {
+          refreshing = null;
+        });
       }
       await refreshing;
     }

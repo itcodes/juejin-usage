@@ -5,11 +5,7 @@ import { tmpdir } from 'node:os';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 
-import {
-  diffGeminiTotals,
-  normalizeGeminiTokens,
-  parseGeminiIncremental,
-} from '../src/parsers/gemini.js';
+import { diffGeminiTotals, normalizeGeminiTokens, parseGeminiIncremental } from '../src/parsers/gemini.js';
 import {
   deriveOpencodeMessageKey,
   normalizeOpencodeTokens,
@@ -241,11 +237,9 @@ test('parseOpencodeIncremental waits for a timestamp before advancing message to
       modelID: 'claude-sonnet-4',
       tokens: { input: 100, output: 20, reasoning: 0, cache: { read: 0, write: 0 } },
     };
-    database.prepare('INSERT INTO message (id, session_id, data) VALUES (?, ?, ?)').run(
-      'msg_pending_time',
-      'ses_pending_time',
-      JSON.stringify(pendingMessage),
-    );
+    database
+      .prepare('INSERT INTO message (id, session_id, data) VALUES (?, ?, ?)')
+      .run('msg_pending_time', 'ses_pending_time', JSON.stringify(pendingMessage));
     database.close();
 
     const pendingResult = await parseOpencodeIncremental({}, SINCE);
@@ -299,12 +293,8 @@ test('parseOpencodeIncremental counts v2 session_message calls once', async () =
     `);
     const created = Date.parse('2026-07-22T12:05:00.000Z');
     const insertMessage = db.prepare('INSERT INTO message (id, session_id, data) VALUES (?, ?, ?)');
-    const insertV2 = db.prepare(
-      'INSERT INTO session_message (id, session_id, type, data) VALUES (?, ?, ?, ?)',
-    );
-    const insertSession = db.prepare(
-      'INSERT INTO session_v2 (id, directory, path, tokens_input) VALUES (?, ?, ?, ?)',
-    );
+    const insertV2 = db.prepare('INSERT INTO session_message (id, session_id, type, data) VALUES (?, ?, ?, ?)');
+    const insertSession = db.prepare('INSERT INTO session_v2 (id, directory, path, tokens_input) VALUES (?, ?, ?, ?)');
     insertSession.run('ses_v2', '/Users/me/mobile-app', '', 9_999_999);
     insertSession.run('ses_shared', '/Users/me/v2-app', '', 100);
     insertV2.run(
@@ -537,10 +527,7 @@ test('parseCopilotIncremental keeps the project across incremental reads', async
     // a second row under another project.
     const full = await parseCopilotIncremental({}, SINCE);
     assert.equal(full.result.buckets[0]!.project, 'copilot-demo');
-    assert.deepEqual(
-      { ...second.result.buckets[0]! },
-      { ...full.result.buckets[0]! },
-    );
+    assert.deepEqual({ ...second.result.buckets[0]! }, { ...full.result.buckets[0]! });
   } finally {
     if (prev === undefined) delete process.env.COPILOT_HOME;
     else process.env.COPILOT_HOME = prev;

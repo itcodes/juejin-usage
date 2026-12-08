@@ -2,11 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { dailyModelKey } from '@juejin-opensource/jusage-core/daily-model-key';
 import type { DailyUsageRow, HourlyUsageRow, ModelBreakdownRow } from './api.ts';
-import type {
-  DashboardDailyUsageRow,
-  DashboardHourlyUsageRow,
-  DashboardToolUsageRow,
-} from './dashboard-mock-data.ts';
+import type { DashboardDailyUsageRow, DashboardHourlyUsageRow, DashboardToolUsageRow } from './dashboard-mock-data.ts';
 import {
   buildVisibleMetricTrends,
   buildToolModelDistributions,
@@ -18,10 +14,7 @@ import {
   summarizeTrendRows,
 } from './usage-filter.ts';
 
-const dailyRow = (
-  date: string,
-  totalTokens: number,
-): DashboardDailyUsageRow => ({
+const dailyRow = (date: string, totalTokens: number): DashboardDailyUsageRow => ({
   day: '周一',
   date,
   dateLabel: date,
@@ -35,10 +28,7 @@ const dailyRow = (
   durationMinutes: 10,
 });
 
-const hourlyRow = (
-  hour: number,
-  totalTokens: number,
-): DashboardHourlyUsageRow => ({
+const hourlyRow = (hour: number, totalTokens: number): DashboardHourlyUsageRow => ({
   day: '周一',
   hour,
   hourLabel: String(hour).padStart(2, '0'),
@@ -50,12 +40,7 @@ const hourlyRow = (
   durationMinutes: 1,
 });
 
-const apiHourlyRow = (
-  date: string,
-  hour: number,
-  source: string,
-  tokens: number,
-): HourlyUsageRow => ({
+const apiHourlyRow = (date: string, hour: number, source: string, tokens: number): HourlyUsageRow => ({
   date,
   hour,
   source,
@@ -159,14 +144,8 @@ describe('filterTrendRowsBySources', () => {
       selectedSources: ['claude'],
     });
 
-    assert.equal(
-      result.hourlyRows.find((row) => row.hour === 9)?.totalTokens,
-      0,
-    );
-    assert.equal(
-      result.hourlyRows.find((row) => row.hour === 10)?.totalTokens,
-      300,
-    );
+    assert.equal(result.hourlyRows.find((row) => row.hour === 9)?.totalTokens, 0);
+    assert.equal(result.hourlyRows.find((row) => row.hour === 10)?.totalTokens, 300);
   });
 
   it('zeros hourly rows when selected channel has no usage that hour', () => {
@@ -269,12 +248,14 @@ describe('dashboard card and trend consistency', () => {
 
   it('filters heatmap totals and model details together', () => {
     const [day] = filterHeatmapDaysBySources(
-      [{
-        date: '2026-07-14',
-        tokens: 1000,
-        costUsd: 1,
-        models: { [cursorModel]: 700, [claudeModel]: 300 },
-      }],
+      [
+        {
+          date: '2026-07-14',
+          tokens: 1000,
+          costUsd: 1,
+          models: { [cursorModel]: 700, [claudeModel]: 300 },
+        },
+      ],
       ['cursor'],
       modelRows,
     );
@@ -358,9 +339,7 @@ describe('buildToolModelDistributions', () => {
       tokens: 600,
       costUsd: 0.006,
       pct: 60,
-      models: [
-        { model: 'gpt-4', tokens: 600, costUsd: 0.006, pct: 100 },
-      ],
+      models: [{ model: 'gpt-4', tokens: 600, costUsd: 0.006, pct: 100 }],
     },
   ];
 
@@ -371,9 +350,7 @@ describe('buildToolModelDistributions', () => {
   });
 
   it('assigns distinct chart colors by rank for models in one channel', () => {
-    const { models } = buildToolModelDistributions(
-      toolRows.filter((row) => row.source === 'roocode'),
-    );
+    const { models } = buildToolModelDistributions(toolRows.filter((row) => row.source === 'roocode'));
     assert.equal(models.length, 2);
     assert.equal(models[0]?.color, 'var(--chart-1)');
     assert.equal(models[1]?.color, 'var(--chart-2)');
@@ -464,9 +441,7 @@ describe('tool and model filtering', () => {
       tokens: 300,
       costUsd: 0.003,
       pct: 30,
-      models: [
-        { model: 'sonnet', tokens: 300, costUsd: 0.003, pct: 100 },
-      ],
+      models: [{ model: 'sonnet', tokens: 300, costUsd: 0.003, pct: 100 }],
     },
   ];
   const modelRows: ModelBreakdownRow[] = [
@@ -541,12 +516,7 @@ describe('tool and model filtering', () => {
     });
     assert.equal(dailyRows[0]?.totalTokens, 500);
 
-    const filteredHeatmap = filterHeatmapDaysBySources(
-      heatmapDays,
-      ['claude'],
-      modelRows,
-      ['sonnet'],
-    );
+    const filteredHeatmap = filterHeatmapDaysBySources(heatmapDays, ['claude'], modelRows, ['sonnet']);
     assert.equal(filteredHeatmap[0]?.tokens, 500);
     assert.deepEqual(filteredHeatmap[0]?.models, {
       [dailyModelKey('claude', 'sonnet')]: 500,

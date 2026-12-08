@@ -46,9 +46,7 @@ export function resolveRankUser(
     uid,
     displayName: profile?.userName ?? row.displayName,
     avatarUrl: profile?.avatarUrl ?? detailed.avatarUrl ?? null,
-    profileUrl:
-      profile?.profileUrl ??
-      `https://juejin.cn/user/${encodeURIComponent(uid)}`,
+    profileUrl: profile?.profileUrl ?? `https://juejin.cn/user/${encodeURIComponent(uid)}`,
     tokens: detailed.totalTokens ?? row.tokens,
     costUsd: row.costUsd,
     rank: row.rank,

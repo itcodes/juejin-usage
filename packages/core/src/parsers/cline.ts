@@ -106,8 +106,7 @@ export function resolveClineTaskTargets(): ClineTaskTarget[] {
       if (!row.id) continue;
       const taskId = String(row.id);
       const project = projectFromPath(row.cwdOnTaskInitialization ?? row.shadowGitConfigWorkTree);
-      const fallbackModel =
-        typeof row.modelId === 'string' && row.modelId.trim() ? row.modelId.trim() : 'unknown';
+      const fallbackModel = typeof row.modelId === 'string' && row.modelId.trim() ? row.modelId.trim() : 'unknown';
       const uiMessagesPath = join(extDir, 'tasks', taskId, 'ui_messages.json');
       if (!existsSync(uiMessagesPath)) continue;
       out.push({ extDir, taskId, project, fallbackModel, uiMessagesPath });
@@ -140,33 +139,32 @@ export function resolveClineSdkSessionTargets(): ClineSdkSessionTarget[] {
     const sessionId = entry.name;
     const sessionDir = join(sessionsDir, sessionId);
     const manifest = readJsonSafe(join(sessionDir, `${sessionId}.json`));
-    const row = manifest && typeof manifest === 'object'
-      ? manifest as {
-          session_id?: unknown;
-          cwd?: unknown;
-          workspace_root?: unknown;
-          model?: unknown;
-          messages_path?: unknown;
-        }
-      : null;
+    const row =
+      manifest && typeof manifest === 'object'
+        ? (manifest as {
+            session_id?: unknown;
+            cwd?: unknown;
+            workspace_root?: unknown;
+            model?: unknown;
+            messages_path?: unknown;
+          })
+        : null;
     if (row?.session_id && String(row.session_id) !== sessionId) continue;
 
-    const configuredPath = typeof row?.messages_path === 'string' && row.messages_path.trim()
-      ? row.messages_path.trim()
-      : null;
-    const projectPath = typeof row?.cwd === 'string' && row.cwd.trim()
-      ? row.cwd
-      : row?.workspace_root;
+    const configuredPath =
+      typeof row?.messages_path === 'string' && row.messages_path.trim() ? row.messages_path.trim() : null;
+    const projectPath = typeof row?.cwd === 'string' && row.cwd.trim() ? row.cwd : row?.workspace_root;
     const messagesPath = configuredPath
-      ? (isAbsolute(configuredPath) ? configuredPath : resolve(sessionDir, configuredPath))
+      ? isAbsolute(configuredPath)
+        ? configuredPath
+        : resolve(sessionDir, configuredPath)
       : join(sessionDir, `${sessionId}.messages.json`);
     if (!existsSync(messagesPath)) continue;
 
     out.push({
       sessionId,
       project: projectFromPath(projectPath),
-      fallbackModel:
-        typeof row?.model === 'string' && row.model.trim() ? row.model.trim() : 'unknown',
+      fallbackModel: typeof row?.model === 'string' && row.model.trim() ? row.model.trim() : 'unknown',
       messagesPath,
     });
   }
@@ -204,12 +202,7 @@ export async function parseClineIncremental(
     if (!st?.isFile()) continue;
 
     const prev = fileOffsets[uiMessagesPath];
-    if (
-      prev &&
-      prev.size === st.size &&
-      prev.mtimeMs === st.mtimeMs &&
-      prev.ino === st.ino
-    ) {
+    if (prev && prev.size === st.size && prev.mtimeMs === st.mtimeMs && prev.ino === st.ino) {
       continue;
     }
 
@@ -284,12 +277,7 @@ export async function parseClineIncremental(
     if (!st?.isFile()) continue;
 
     const prev = fileOffsets[messagesPath];
-    if (
-      prev &&
-      prev.size === st.size &&
-      prev.mtimeMs === st.mtimeMs &&
-      prev.ino === st.ino
-    ) {
+    if (prev && prev.size === st.size && prev.mtimeMs === st.mtimeMs && prev.ino === st.ino) {
       continue;
     }
 
@@ -318,9 +306,7 @@ export async function parseClineIncremental(
 
       const ts = Number(row.ts);
       if (!Number.isFinite(ts) || ts <= 0) continue;
-      const messageId = typeof row.id === 'string' && row.id.trim()
-        ? row.id.trim()
-        : `${ts}:${index}`;
+      const messageId = typeof row.id === 'string' && row.id.trim() ? row.id.trim() : `${ts}:${index}`;
       const dedupKey = `sdk:${sessionId}:${messageId}`;
       if (seenIds.has(dedupKey)) continue;
 

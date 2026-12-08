@@ -21,22 +21,14 @@ function formatDayHeading(day: string): string {
   return `${day} · ${WEEKDAY_LABELS[date.getUTCDay()]}`;
 }
 
-export function HeatmapTooltip({
-  cell,
-  heatmapColors,
-  allModelEntries,
-}: HeatmapTooltipRenderProps) {
+export function HeatmapTooltip({ cell, heatmapColors, allModelEntries }: HeatmapTooltipRenderProps) {
   const rows: CompositionTableRow[] = [];
   let attributedTotal = 0;
 
   if (cell.value > 0 && allModelEntries.length > 0) {
     const collapseTail = allModelEntries.length > MAX_INDIVIDUAL_MODELS;
-    const directEntries = collapseTail
-      ? allModelEntries.slice(0, MAX_INDIVIDUAL_MODELS - 1)
-      : allModelEntries;
-    const tailEntries = collapseTail
-      ? allModelEntries.slice(MAX_INDIVIDUAL_MODELS - 1)
-      : [];
+    const directEntries = collapseTail ? allModelEntries.slice(0, MAX_INDIVIDUAL_MODELS - 1) : allModelEntries;
+    const tailEntries = collapseTail ? allModelEntries.slice(MAX_INDIVIDUAL_MODELS - 1) : [];
 
     for (const [index, entry] of directEntries.entries()) {
       attributedTotal += entry.val;
@@ -46,9 +38,7 @@ export function HeatmapTooltip({
         title: entry.source ? `${sourceLabel(entry.source)} · ${entry.name}` : entry.name,
         count: entry.val,
         color: COMPOSITION_COLORS[index % COMPOSITION_COLORS.length],
-        icon: entry.source ? (
-          <ProviderIcon className="shrink-0" provider={entry.source} size={18} />
-        ) : undefined,
+        icon: entry.source ? <ProviderIcon className="shrink-0" provider={entry.source} size={18} /> : undefined,
       });
     }
 
@@ -82,7 +72,7 @@ export function HeatmapTooltip({
           aria-label={`用量强度 ${cell.level} / 4`}
           className="inline-flex shrink-0 items-center gap-px overflow-hidden rounded-full"
         >
-          {[1, 2, 3, 4].map(level => (
+          {[1, 2, 3, 4].map((level) => (
             <span
               key={level}
               aria-hidden="true"

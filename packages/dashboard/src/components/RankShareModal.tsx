@@ -3,12 +3,7 @@ import { Avatar, Button, Chip, Modal, Skeleton } from '@heroui/react';
 import { CircleDollarSign, Coins, Copy } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useEffect, useRef, useState } from 'react';
-import type {
-  LeaderboardBoard,
-  LeaderboardMetric,
-  LeaderboardRow,
-  LeaderboardUserProfile,
-} from '@/lib/api';
+import type { LeaderboardBoard, LeaderboardMetric, LeaderboardRow, LeaderboardUserProfile } from '@/lib/api';
 import { formatTokens, formatUsd } from '@/lib/format';
 import {
   formatRankPosition,
@@ -16,11 +11,7 @@ import {
   resolveRankShareViewer,
   type RankShareFallbackKind,
 } from '@/lib/leaderboard';
-import {
-  copyShareCardPng,
-  downloadShareCardPng,
-  renderSharePosterPng,
-} from '@/lib/share-card-image';
+import { copyShareCardPng, downloadShareCardPng, renderSharePosterPng } from '@/lib/share-card-image';
 import juejinQrLogoUrl from '../assets/juejin-qr-logo.svg?url&inline';
 
 const RANK_PAGE_URL = 'https://juejin.cn/aiusage/rank';
@@ -60,10 +51,7 @@ export function RankShareModal({
     isSignedIn,
   });
   const currentUser = shareViewer.kind === 'row' ? shareViewer.row : null;
-  const fallbackKind =
-    shareViewer.kind === 'anonymous' || shareViewer.kind === 'off_board'
-      ? shareViewer.kind
-      : null;
+  const fallbackKind = shareViewer.kind === 'anonymous' || shareViewer.kind === 'off_board' ? shareViewer.kind : null;
   const posterRef = useRef<HTMLElement>(null);
   const [activeAction, setActiveAction] = useState<ShareAction | null>(null);
   const [result, setResult] = useState<{
@@ -132,11 +120,7 @@ export function RankShareModal({
   return (
     <Modal>
       <Modal.Backdrop isOpen={open} onOpenChange={onOpenChange} variant="blur">
-        <Modal.Container
-          className="px-3 py-8 sm:px-4"
-          scroll="inside"
-          size="sm"
-        >
+        <Modal.Container className="px-3 py-8 sm:px-4" scroll="inside" size="sm">
           <Modal.Dialog
             aria-label="分享排行榜"
             className="!w-full !max-w-[420px] !overflow-visible !border-0 !bg-transparent !p-0 !shadow-none"
@@ -156,9 +140,7 @@ export function RankShareModal({
                       <span className="ml-2">排行榜</span>
                     </h2>
                     <div aria-label="排行榜指标" className="-mr-1.5 -mt-1 shrink-0">
-                      <MetricGlassChip>
-                        {metric === 'tokens' ? '按 Token' : '按消费'}
-                      </MetricGlassChip>
+                      <MetricGlassChip>{metric === 'tokens' ? '按 Token' : '按消费'}</MetricGlassChip>
                     </div>
                   </header>
 
@@ -232,9 +214,7 @@ function ShareLeaderboard({
   rows: LeaderboardRow[];
 }) {
   const topRows = rows.slice(0, SHARE_TOP_RANK_LIMIT);
-  const currentUserInTopRows = currentUser
-    ? topRows.some((row) => isSameLeaderboardUser(row, currentUser))
-    : false;
+  const currentUserInTopRows = currentUser ? topRows.some((row) => isSameLeaderboardUser(row, currentUser)) : false;
 
   return (
     <div className="mt-5" aria-label="排行榜列表">
@@ -250,24 +230,21 @@ function ShareLeaderboard({
           ))}
         </ol>
       ) : (
-        <p className="mt-3 px-2 text-xs text-[#7892ac] dark:text-[#9bb7d2]">
-          暂无排行榜数据
-        </p>
+        <p className="mt-3 px-2 text-xs text-[#7892ac] dark:text-[#9bb7d2]">暂无排行榜数据</p>
       )}
 
       {currentUser && !currentUserInTopRows ? (
         <>
           {topRows.length > 0 && (
-            <div aria-hidden className="py-2 text-center text-sm font-black tracking-[0.3em] text-[#7892ac] dark:text-[#9bb7d2]">
+            <div
+              aria-hidden
+              className="py-2 text-center text-sm font-black tracking-[0.3em] text-[#7892ac] dark:text-[#9bb7d2]"
+            >
               · · ·
             </div>
           )}
           <ol className="my-1.5 py-1.5">
-            <ShareLeaderboardRow
-              isCurrentUser
-              profiles={profiles}
-              row={currentUser}
-            />
+            <ShareLeaderboardRow isCurrentUser profiles={profiles} row={currentUser} />
           </ol>
         </>
       ) : null}
@@ -275,9 +252,7 @@ function ShareLeaderboard({
       {fallbackKind && (
         <div className="mt-4 flex items-center justify-between rounded-xl border border-dashed border-[#b9d8ff] bg-white/[0.32] px-3 py-2.5 text-xs dark:border-white/15 dark:bg-white/[0.05]">
           <span className="font-semibold text-[#5c7d9c] dark:text-[#a8c1da]">我的排名</span>
-          <span className="font-bold text-[#334e69] dark:text-[#f1f8ff]">
-            {rankShareFallbackLabel(fallbackKind)}
-          </span>
+          <span className="font-bold text-[#334e69] dark:text-[#f1f8ff]">{rankShareFallbackLabel(fallbackKind)}</span>
         </div>
       )}
     </div>
@@ -300,11 +275,7 @@ function ShareLeaderboardRow({
 
   return (
     <li
-      className={
-        isCurrentUser
-          ? 'relative mx-5 my-4 origin-center scale-110 py-1.5'
-          : 'relative'
-      }
+      className={isCurrentUser ? 'relative mx-5 my-4 origin-center scale-110 py-1.5' : 'relative'}
       data-current-user={isCurrentUser ? 'true' : undefined}
     >
       {isCurrentUser && (
@@ -321,22 +292,14 @@ function ShareLeaderboardRow({
       >
         <span
           className={`min-w-0 text-center font-black leading-none tabular-nums ${
-            isCurrentUser
-              ? 'text-[#1e80ff] dark:text-[#79b7ff]'
-              : rankColorClass(row.rank)
-          } ${
-            rankLabel === '—' || rankLabel.length >= 3
-              ? 'text-[12px]'
-              : 'text-[17px]'
-          }`}
+            isCurrentUser ? 'text-[#1e80ff] dark:text-[#79b7ff]' : rankColorClass(row.rank)
+          } ${rankLabel === '—' || rankLabel.length >= 3 ? 'text-[12px]' : 'text-[17px]'}`}
         >
           {rankLabel === '—' ? '未上榜' : `#${rankLabel}`}
         </span>
         <div className="flex min-w-0 items-center gap-2">
           <Avatar className="size-7 shrink-0 border border-white/80 shadow-sm dark:border-white/15" size="sm">
-            {details.avatarUrl ? (
-              <Avatar.Image alt="" loading="eager" src={details.avatarUrl} />
-            ) : null}
+            {details.avatarUrl ? <Avatar.Image alt="" loading="eager" src={details.avatarUrl} /> : null}
             <Avatar.Fallback color="accent" delayMs={0}>
               {details.displayName.slice(0, 1).toUpperCase() || 'J'}
             </Avatar.Fallback>
@@ -386,7 +349,10 @@ function ShareLeaderboardSkeleton() {
     <div className="mt-5" aria-label="排行榜加载中">
       <div className="space-y-1.5">
         {Array.from({ length: SHARE_TOP_RANK_LIMIT }, (_, index) => (
-          <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-1 rounded-xl border border-white/55 bg-white/[0.38] px-2 py-2.5 dark:border-white/[0.07] dark:bg-white/[0.045]" key={index}>
+          <div
+            className="grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-1 rounded-xl border border-white/55 bg-white/[0.38] px-2 py-2.5 dark:border-white/[0.07] dark:bg-white/[0.045]"
+            key={index}
+          >
             <Skeleton className="mx-auto h-5 w-7 rounded" />
             <div className="flex items-center gap-2">
               <Skeleton className="size-7 rounded-full" />
@@ -443,9 +409,7 @@ function MetricGlassChip({ children }: { children: React.ReactNode }) {
       size="sm"
       variant="secondary"
     >
-      <Chip.Label className="text-xs font-semibold leading-none">
-        {children}
-      </Chip.Label>
+      <Chip.Label className="text-xs font-semibold leading-none">{children}</Chip.Label>
     </Chip>
   );
 }
@@ -481,9 +445,26 @@ function RankShareBackground() {
         fill="none"
         viewBox="0 0 64 64"
       >
-        <path d="M20 14h24v12c0 8-5.5 14-12 14s-12-6-12-14V14z" fill="#e8f3ff" stroke="#7eb6ff" strokeLinejoin="round" strokeWidth="2" />
-        <path d="M20 18H14c0 8 4 12 8 13M44 18h6c0 8-4 12-8 13" stroke="#5aa2ff" strokeLinecap="round" strokeWidth="2" />
-        <path d="M28 40v6h8v-6M24 50h16" stroke="#8ec0ff" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" />
+        <path
+          d="M20 14h24v12c0 8-5.5 14-12 14s-12-6-12-14V14z"
+          fill="#e8f3ff"
+          stroke="#7eb6ff"
+          strokeLinejoin="round"
+          strokeWidth="2"
+        />
+        <path
+          d="M20 18H14c0 8 4 12 8 13M44 18h6c0 8-4 12-8 13"
+          stroke="#5aa2ff"
+          strokeLinecap="round"
+          strokeWidth="2"
+        />
+        <path
+          d="M28 40v6h8v-6M24 50h16"
+          stroke="#8ec0ff"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="2.5"
+        />
         <circle cx="32" cy="24" fill="#1e80ff" r="3" />
       </svg>
     </div>

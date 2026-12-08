@@ -2,14 +2,15 @@ import type { LeaderboardMetric, ModelLeaderboardRow, ModelLeaderboardTrendPoint
 
 export function ModelTrend({ row, metric }: { row: ModelLeaderboardRow; metric: LeaderboardMetric }) {
   const values = (points: ModelLeaderboardTrendPoint[]) =>
-    points.map((point) => metric === 'tokens' ? point.tokens : point.costUsd);
+    points.map((point) => (metric === 'tokens' ? point.tokens : point.costUsd));
   const current = values(row.trend);
   const previous = row.previousTrend ? values(row.previousTrend) : null;
   const maximum = Math.max(1, ...current, ...(previous ?? []));
-  const points = (series: number[]): Array<[number, number]> => series.map((value, index) => {
-    const x = series.length < 2 ? 52 : 2 + index * 100 / (series.length - 1);
-    return [x, 27 - value / maximum * 22];
-  });
+  const points = (series: number[]): Array<[number, number]> =>
+    series.map((value, index) => {
+      const x = series.length < 2 ? 52 : 2 + (index * 100) / (series.length - 1);
+      return [x, 27 - (value / maximum) * 22];
+    });
   const smoothPath = (series: Array<[number, number]>) => {
     if (series.length === 0) return '';
     const coordinate = ([x, y]: [number, number]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
@@ -38,8 +39,25 @@ export function ModelTrend({ row, metric }: { row: ModelLeaderboardRow; metric: 
       viewBox="0 0 104 32"
     >
       {current.length > 1 && <path d={`${currentLine} L 102 30 Q 52 31 2 30 Z`} fill="currentColor" opacity="0.07" />}
-      {previous && <path d={smoothPath(points(previous))} fill="none" stroke="#94a3b8" strokeDasharray="4 4" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />}
-      <path d={currentLine} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+      {previous && (
+        <path
+          d={smoothPath(points(previous))}
+          fill="none"
+          stroke="#94a3b8"
+          strokeDasharray="4 4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.5"
+        />
+      )}
+      <path
+        d={currentLine}
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2"
+      />
     </svg>
   );
 }

@@ -108,18 +108,13 @@ export function DownloadCliBlock() {
   const [scrolls, setScrolls] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
 
-  const active =
-    PACKAGE_MANAGERS.find((item) => item.id === manager) ?? PACKAGE_MANAGERS[0];
+  const active = PACKAGE_MANAGERS.find((item) => item.id === manager) ?? PACKAGE_MANAGERS[0];
   const lines = useMemo(() => tokenizeBash(active.code), [active.code]);
 
   useLayoutEffect(() => {
     const el = scroller.current;
     if (!el) return;
-    const check = () =>
-      setScrolls(
-        el.scrollWidth > el.clientWidth + 1 ||
-          el.scrollHeight > el.clientHeight + 1,
-      );
+    const check = () => setScrolls(el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1);
     check();
     const ro = new ResizeObserver(check);
     ro.observe(el);
@@ -150,7 +145,11 @@ export function DownloadCliBlock() {
       >
         <figure className="ui-codec relative m-0 flex min-w-0 max-w-[540px] flex-col overflow-hidden rounded-[6px] border border-(--ui-codec-line) bg-(--ui-codec-bg) text-(--ui-codec-ink) antialiased">
           <figcaption className="relative flex h-10 flex-none items-stretch justify-between gap-2 border-b border-(--ui-codec-line) pr-2 pl-1.5">
-            <TabsList variant="line" aria-label="选择包管理器" className="relative flex h-full min-w-0 items-stretch gap-0.5 p-0 group-data-[orientation=horizontal]/tabs:h-full [&_[data-slot=tabs-indicator]]:-bottom-px">
+            <TabsList
+              variant="line"
+              aria-label="选择包管理器"
+              className="relative flex h-full min-w-0 items-stretch gap-0.5 p-0 group-data-[orientation=horizontal]/tabs:h-full [&_[data-slot=tabs-indicator]]:-bottom-px"
+            >
               {PACKAGE_MANAGERS.map((item) => (
                 <TabsTrigger key={item.id} className="h-full px-2 py-0 focus-visible:-outline-offset-2" value={item.id}>
                   {item.id}
@@ -158,7 +157,8 @@ export function DownloadCliBlock() {
               ))}
             </TabsList>
 
-            <Button variant="ghost"
+            <Button
+              variant="ghost"
               aria-label={copied ? '已复制' : '复制命令'}
               className="group relative grid size-6 flex-none self-center cursor-pointer place-items-center rounded-md bg-transparent p-0 text-(--ui-codec-icon) active:bg-(--ui-codec-wash) hover:bg-(--ui-codec-wash) hover:text-(--ui-codec-ink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-codec-focus) data-copied:text-(--ui-codec-ink) motion-safe:transition-colors pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5"
               data-copied={copied || undefined}
@@ -166,10 +166,12 @@ export function DownloadCliBlock() {
               title={copied ? '已复制' : '复制命令'}
               type="button"
             >
-              <IconCopy aria-hidden="true"
+              <IconCopy
+                aria-hidden="true"
                 className={`${copyIcon} group-data-copied:scale-60 group-data-copied:opacity-0 group-data-copied:blur-[2px]`}
               />
-              <IconCheck aria-hidden="true"
+              <IconCheck
+                aria-hidden="true"
                 className={`${copyIcon} scale-60 opacity-0 blur-[2px] group-data-copied:scale-100 group-data-copied:opacity-100 group-data-copied:blur-none`}
               />
             </Button>
@@ -187,7 +189,10 @@ export function DownloadCliBlock() {
               role={scrolls ? 'region' : undefined}
               tabIndex={scrolls ? 0 : undefined}
             >
-              <pre className="m-0 py-3 text-left font-code text-[14px] leading-[1.6] text-(--ui-codec-ink) [tab-size:2]" dir="ltr">
+              <pre
+                className="m-0 py-3 text-left font-code text-[14px] leading-[1.6] text-(--ui-codec-ink) [tab-size:2]"
+                dir="ltr"
+              >
                 <code className="block w-max min-w-full [font:inherit]">
                   {lines.map((line, i) => (
                     <span key={i} className="flex min-h-[1.6em] px-3.5">

@@ -20,12 +20,7 @@ interface AgentShareCardProps {
  * One white card → thin share bar → nested metric wells → secondary well for models.
  * Depth via gray nesting (card → muted well), not nested Cards.
  */
-export function AgentShareCard({
-  rows,
-  selectedSource,
-  selectedRow,
-  onSelectSource,
-}: AgentShareCardProps) {
+export function AgentShareCard({ rows, selectedSource, selectedRow, onSelectSource }: AgentShareCardProps) {
   return (
     <Card>
       <Card.Header>
@@ -33,9 +28,7 @@ export function AgentShareCard({
       </Card.Header>
       <Card.Content className="flex flex-col gap-4">
         {rows.length === 0 ? (
-          <p className="text-sm font-medium text-muted">
-            暂无数据。使用 Claude Code 对话后运行同步。
-          </p>
+          <p className="text-sm font-medium text-muted">暂无数据。使用 Claude Code 对话后运行同步。</p>
         ) : (
           <>
             <SourceStackBar rows={rows} />
@@ -65,9 +58,7 @@ export function AgentShareCard({
 }
 
 function SourceStackBar({ rows }: { rows: SourceUsageRow[] }) {
-  const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number } | null>(
-    null,
-  );
+  const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number } | null>(null);
 
   return (
     <div
@@ -96,10 +87,7 @@ function SourceStackBar({ rows }: { rows: SourceUsageRow[] }) {
       </div>
       {tooltipPos &&
         createPortal(
-          <div
-            className="pointer-events-none fixed z-[9999]"
-            style={{ left: tooltipPos.x, top: tooltipPos.y }}
-          >
+          <div className="pointer-events-none fixed z-[9999]" style={{ left: tooltipPos.x, top: tooltipPos.y }}>
             <div
               className="rounded-[10px] border border-border bg-overlay px-3 py-2.5 text-sm font-medium text-overlay-foreground"
               style={{
@@ -113,10 +101,7 @@ function SourceStackBar({ rows }: { rows: SourceUsageRow[] }) {
             >
               <ul className="flex flex-col gap-2">
                 {rows.map((row) => (
-                  <li
-                    key={row.source}
-                    className="flex items-center justify-between gap-4"
-                  >
+                  <li key={row.source} className="flex items-center justify-between gap-4">
                     <span className="flex min-w-0 items-center gap-1.5">
                       <span
                         className="size-1.5 shrink-0 rounded-full"
@@ -127,9 +112,7 @@ function SourceStackBar({ rows }: { rows: SourceUsageRow[] }) {
                         {sourceLabel(row.source)}
                       </span>
                     </span>
-                    <span className="shrink-0 text-xs font-medium text-muted">
-                      {formatPct(row.pct)}
-                    </span>
+                    <span className="shrink-0 text-xs font-medium text-muted">{formatPct(row.pct)}</span>
                   </li>
                 ))}
               </ul>
@@ -141,15 +124,7 @@ function SourceStackBar({ rows }: { rows: SourceUsageRow[] }) {
   );
 }
 
-function AgentMetric({
-  row,
-  selected,
-  onSelect,
-}: {
-  row: SourceUsageRow;
-  selected: boolean;
-  onSelect: () => void;
-}) {
+function AgentMetric({ row, selected, onSelect }: { row: SourceUsageRow; selected: boolean; onSelect: () => void }) {
   const modelCount = row.models.filter((m) => m.tokens > 0).length;
 
   return (
@@ -166,16 +141,10 @@ function AgentMetric({
     >
       <div className="mb-1.5 flex items-center gap-1.5">
         <ProviderIcon provider={row.source} size={16} />
-        <span className="text-xs font-medium tracking-[0.15px] text-muted">
-          {sourceLabel(row.source)}
-        </span>
+        <span className="text-xs font-medium tracking-[0.15px] text-muted">{sourceLabel(row.source)}</span>
       </div>
-      <div className="text-2xl font-medium leading-[34px] tracking-normal text-foreground">
-        {formatPct(row.pct)}
-      </div>
-      <div className="mt-0.5 text-xs font-medium text-muted">
-        {modelCount} 个模型
-      </div>
+      <div className="text-2xl font-medium leading-[34px] tracking-normal text-foreground">{formatPct(row.pct)}</div>
+      <div className="mt-0.5 text-xs font-medium text-muted">{modelCount} 个模型</div>
     </button>
   );
 }
@@ -188,9 +157,7 @@ function ModelBreakdownWell({ row }: { row: SourceUsageRow }) {
       <div className="mb-3 flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <ProviderIcon provider={row.source} size={16} />
-          <span className="truncate text-sm font-medium text-foreground">
-            {sourceLabel(row.source)}
-          </span>
+          <span className="truncate text-sm font-medium text-foreground">{sourceLabel(row.source)}</span>
         </div>
         <span className="shrink-0 text-xs font-medium text-muted">
           {formatTokens(row.tokens)} · {formatUsd(row.costUsd)}
@@ -204,15 +171,11 @@ function ModelBreakdownWell({ row }: { row: SourceUsageRow }) {
           {models.map((model) => (
             <li key={model.model}>
               <div className="mb-1.5 flex items-baseline justify-between gap-4">
-                <span
-                  className="min-w-0 flex-1 truncate text-sm font-medium text-foreground"
-                  title={model.model}
-                >
+                <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground" title={model.model}>
                   {model.model}
                 </span>
                 <span className="whitespace-nowrap text-xs font-medium text-muted">
-                  {formatTokens(model.tokens)} · {formatUsd(model.costUsd)} ·{' '}
-                  {formatPct(model.pct)}
+                  {formatTokens(model.tokens)} · {formatUsd(model.costUsd)} · {formatPct(model.pct)}
                 </span>
               </div>
               <SourceProgress source={row.source} pct={model.pct} hasData />

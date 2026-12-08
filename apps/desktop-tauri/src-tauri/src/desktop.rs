@@ -106,8 +106,7 @@ pub fn create_main(app: &tauri::AppHandle) -> tauri::Result<()> {
 }
 fn show_main_now(app: &tauri::AppHandle) -> tauri::Result<()> {
     crate::tray_popover::hide(app);
-    *app
-        .state::<DesktopState>()
+    *app.state::<DesktopState>()
         .main_hidden_at
         .lock()
         .unwrap_or_else(|e| e.into_inner()) = None;
@@ -136,8 +135,7 @@ pub fn close_main(app: &tauri::AppHandle) -> Result<(), String> {
         .map_err(|e| e.to_string())?;
     if let Some(window) = app.get_webview_window("main") {
         window.hide().map_err(|e| e.to_string())?;
-        *app
-            .state::<DesktopState>()
+        *app.state::<DesktopState>()
             .main_hidden_at
             .lock()
             .unwrap_or_else(|e| e.into_inner()) = Some(Instant::now());
@@ -351,29 +349,31 @@ pub fn install_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
             | "usage-style-stacked"
             | "usage-style-compact"
             | "usage-chinese-units" => {
-                let result = app.state::<crate::pet::PetState>().update(|prefs| {
-                    match event.id.as_ref() {
-                        "usage-enabled" => prefs.show_tray_usage = !prefs.show_tray_usage,
-                        "usage-style-stacked" => prefs.tray_usage_style = "stacked".into(),
-                        "usage-style-compact" => prefs.tray_usage_style = "compact".into(),
-                        "usage-chinese-units" => {
-                            prefs.tray_usage_chinese_units = !prefs.tray_usage_chinese_units
-                        }
-                        id => {
-                            if let Some(mode) = id.strip_prefix("usage-") {
-                                prefs.tray_usage_mode = mode.into();
+                let result =
+                    app.state::<crate::pet::PetState>()
+                        .update(|prefs| match event.id.as_ref() {
+                            "usage-enabled" => prefs.show_tray_usage = !prefs.show_tray_usage,
+                            "usage-style-stacked" => prefs.tray_usage_style = "stacked".into(),
+                            "usage-style-compact" => prefs.tray_usage_style = "compact".into(),
+                            "usage-chinese-units" => {
+                                prefs.tray_usage_chinese_units = !prefs.tray_usage_chinese_units
                             }
-                        }
-                    }
-                });
+                            id => {
+                                if let Some(mode) = id.strip_prefix("usage-") {
+                                    prefs.tray_usage_mode = mode.into();
+                                }
+                            }
+                        });
                 match result {
                     Ok(prefs) => {
                         let _ = usage_enabled.set_checked(prefs.show_tray_usage);
                         let _ = usage_both.set_checked(prefs.tray_usage_mode == "both");
                         let _ = usage_tokens.set_checked(prefs.tray_usage_mode == "tokens");
                         let _ = usage_cost.set_checked(prefs.tray_usage_mode == "cost");
-                        let _ = usage_style_stacked.set_checked(prefs.tray_usage_style != "compact");
-                        let _ = usage_style_compact.set_checked(prefs.tray_usage_style == "compact");
+                        let _ =
+                            usage_style_stacked.set_checked(prefs.tray_usage_style != "compact");
+                        let _ =
+                            usage_style_compact.set_checked(prefs.tray_usage_style == "compact");
                         let _ = usage_chinese_units.set_checked(prefs.tray_usage_chinese_units);
                         refresh_usage(app.clone());
                     }
@@ -751,11 +751,7 @@ fn compact_tokens_zh(tokens: f64) -> String {
 }
 
 fn format_usage_cost(cost: f64) -> String {
-    let cost = if cost.is_finite() {
-        cost.max(0.0)
-    } else {
-        0.0
-    };
+    let cost = if cost.is_finite() { cost.max(0.0) } else { 0.0 };
     if cost > 0.0 && cost < 0.01 {
         "<$0.01".into()
     } else {

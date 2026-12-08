@@ -1,10 +1,8 @@
 /** Dashboard / tray subscription channel ids and display preferences. */
 
-export const SUBSCRIPTION_CHANNEL_VISIBILITY_KEY =
-  'tud.subscriptionChannelVisibility';
+export const SUBSCRIPTION_CHANNEL_VISIBILITY_KEY = 'tud.subscriptionChannelVisibility';
 
-export const SUBSCRIPTION_CHANNEL_VISIBILITY_EVENT =
-  'tud:subscription-channel-visibility';
+export const SUBSCRIPTION_CHANNEL_VISIBILITY_EVENT = 'tud:subscription-channel-visibility';
 
 /** Channels served by the local subscription API. */
 export const SUBSCRIPTION_CHANNELS = [
@@ -25,36 +23,26 @@ export const SUBSCRIPTION_CHANNELS = [
   { id: 'deepseek', label: 'DeepSeek' },
 ] as const;
 
-export type SubscriptionChannelId =
-  (typeof SUBSCRIPTION_CHANNELS)[number]['id'];
+export type SubscriptionChannelId = (typeof SUBSCRIPTION_CHANNELS)[number]['id'];
 
 /** All allowance cards use the same local channel settings. */
 export const SUBSCRIPTION_CARD_CHANNELS = SUBSCRIPTION_CHANNELS;
 export type SubscriptionCardChannelId = SubscriptionChannelId;
 
 /** Missing keys default to visible (`true`). */
-export type SubscriptionChannelVisibility = Partial<
-  Record<SubscriptionCardChannelId, boolean>
->;
+export type SubscriptionChannelVisibility = Partial<Record<SubscriptionCardChannelId, boolean>>;
 
-export function isSubscriptionChannelId(
-  value: unknown,
-): value is SubscriptionChannelId {
-  return (
-    typeof value === 'string' &&
-    SUBSCRIPTION_CHANNELS.some((channel) => channel.id === value)
-  );
+export function isSubscriptionChannelId(value: unknown): value is SubscriptionChannelId {
+  return typeof value === 'string' && SUBSCRIPTION_CHANNELS.some((channel) => channel.id === value);
 }
 
-export function isSubscriptionChannelVisibility(
-  value: unknown,
-): value is SubscriptionChannelVisibility {
+export function isSubscriptionChannelVisibility(value: unknown): value is SubscriptionChannelVisibility {
   if (value == null || typeof value !== 'object' || Array.isArray(value)) {
     return false;
   }
   return Object.entries(value as Record<string, unknown>).every(
     ([key, enabled]) =>
-      SUBSCRIPTION_CARD_CHANNELS.some(channel => channel.id === key) && typeof enabled === 'boolean',
+      SUBSCRIPTION_CARD_CHANNELS.some((channel) => channel.id === key) && typeof enabled === 'boolean',
   );
 }
 
@@ -73,7 +61,10 @@ export function readSubscriptionChannelVisibility(): SubscriptionChannelVisibili
     const parsed: unknown = JSON.parse(raw);
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && 'trae' in parsed) {
       const { trae, ...rest } = parsed as Record<string, unknown>;
-      const migrated = { ...rest, ...(!('trae-global' in rest) && typeof trae === 'boolean' ? { 'trae-global': trae } : {}) };
+      const migrated = {
+        ...rest,
+        ...(!('trae-global' in rest) && typeof trae === 'boolean' ? { 'trae-global': trae } : {}),
+      };
       return isSubscriptionChannelVisibility(migrated) ? migrated : {};
     }
     return isSubscriptionChannelVisibility(parsed) ? parsed : {};
@@ -82,18 +73,11 @@ export function readSubscriptionChannelVisibility(): SubscriptionChannelVisibili
   }
 }
 
-export function writeSubscriptionChannelVisibility(
-  visibility: SubscriptionChannelVisibility,
-): void {
+export function writeSubscriptionChannelVisibility(visibility: SubscriptionChannelVisibility): void {
   try {
-    localStorage.setItem(
-      SUBSCRIPTION_CHANNEL_VISIBILITY_KEY,
-      JSON.stringify(visibility),
-    );
+    localStorage.setItem(SUBSCRIPTION_CHANNEL_VISIBILITY_KEY, JSON.stringify(visibility));
   } catch {
     // ignore private mode / quota
   }
-  window.dispatchEvent(
-    new CustomEvent(SUBSCRIPTION_CHANNEL_VISIBILITY_EVENT),
-  );
+  window.dispatchEvent(new CustomEvent(SUBSCRIPTION_CHANNEL_VISIBILITY_EVENT));
 }

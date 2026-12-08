@@ -45,9 +45,7 @@ export function useDesktopDownload() {
     );
   });
   const [targetConfirmed, setTargetConfirmed] = useState(() => readSessionTarget() !== null);
-  const [assetUrls, setAssetUrls] = useState<
-    Partial<Record<DownloadTargetId, string>>
-  >({});
+  const [assetUrls, setAssetUrls] = useState<Partial<Record<DownloadTargetId, string>>>({});
   const [loadingAssets, setLoadingAssets] = useState(true);
   const [release, setRelease] = useState<DesktopReleaseAssets>();
   const userPickedRef = useRef(readSessionTarget() !== null);
@@ -57,17 +55,16 @@ export function useDesktopDownload() {
     const nav = navigator as Navigator & {
       userAgentData?: {
         platform?: string;
-        getHighEntropyValues?: (
-          hints: string[],
-        ) => Promise<{ architecture?: string; platform?: string }>;
+        getHighEntropyValues?: (hints: string[]) => Promise<{ architecture?: string; platform?: string }>;
       };
     };
 
     const apply = (architecture?: string, uaPlatform?: string) => {
       if (cancelled || userPickedRef.current) return;
       const os = detectOsFamily(nav.userAgent, nav.platform, uaPlatform ?? nav.userAgentData?.platform ?? '');
-      const mobile = /iphone|ipad|ipod|android|windows phone/i.test(nav.userAgent)
-        || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
+      const mobile =
+        /iphone|ipad|ipod|android|windows phone/i.test(nav.userAgent) ||
+        (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
       // Apple Silicon browsers can report “Intel Mac OS X” in the UA.
       const chip = detectMacArch('', architecture);
       setTargetConfirmed(!mobile && (os === 'windows' || (os === 'macos' && chip !== 'unknown')));
@@ -120,5 +117,13 @@ export function useDesktopDownload() {
     setTargetId(id);
   }
 
-  return { target: getDownloadTarget(targetId), targetConfirmed, selectTarget, assetUrls, loadingAssets, release, releasesFallback: fallbackReleasePage(release?.source) };
+  return {
+    target: getDownloadTarget(targetId),
+    targetConfirmed,
+    selectTarget,
+    assetUrls,
+    loadingAssets,
+    release,
+    releasesFallback: fallbackReleasePage(release?.source),
+  };
 }

@@ -41,9 +41,7 @@ test('upsertClaudeHook keeps Otty Stop hooks next to the jusage notify command',
     const settings = JSON.parse(await readFile(join(claudeDir, 'settings.json'), 'utf8')) as {
       hooks?: Record<string, Array<{ hooks?: Array<{ type?: string; command?: string }> }>>;
     };
-    const stopCommands = (settings.hooks?.Stop ?? []).flatMap((entry) =>
-      (entry.hooks ?? []).map((h) => h.command),
-    );
+    const stopCommands = (settings.hooks?.Stop ?? []).flatMap((entry) => (entry.hooks ?? []).map((h) => h.command));
     assert.ok(stopCommands.includes(OTTY_STOP_HOOK), `Otty hook missing: ${JSON.stringify(stopCommands)}`);
     assert.ok(
       stopCommands.includes(buildHookCommand(notifyPath, 'claude')),

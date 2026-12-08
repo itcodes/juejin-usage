@@ -18,11 +18,7 @@ export function PanelHeaderSlotProvider({
   slotEl,
   children,
 }: PanelHeaderSlotContextValue & { children: ReactNode }) {
-  return (
-    <PanelHeaderSlotContext.Provider value={{ enabled, slotEl }}>
-      {children}
-    </PanelHeaderSlotContext.Provider>
-  );
+  return <PanelHeaderSlotContext.Provider value={{ enabled, slotEl }}>{children}</PanelHeaderSlotContext.Provider>;
 }
 
 export function usePanelHeaderSlot(): PanelHeaderSlotContextValue {

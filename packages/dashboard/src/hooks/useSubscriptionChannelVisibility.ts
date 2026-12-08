@@ -19,8 +19,8 @@ export function useSubscriptionChannelVisibility(): {
   setChannelEnabled: (id: SubscriptionCardChannelId, enabled: boolean) => void;
   setAllEnabled: (enabled: boolean) => void;
 } {
-  const [visibility, setVisibility] = useState<SubscriptionChannelVisibility>(
-    () => readSubscriptionChannelVisibility(),
+  const [visibility, setVisibility] = useState<SubscriptionChannelVisibility>(() =>
+    readSubscriptionChannelVisibility(),
   );
 
   useEffect(() => {
@@ -33,16 +33,13 @@ export function useSubscriptionChannelVisibility(): {
     };
   }, []);
 
-  const setChannelEnabled = useCallback(
-    (id: SubscriptionCardChannelId, enabled: boolean) => {
-      setVisibility((current) => {
-        const next = { ...current, [id]: enabled };
-        writeSubscriptionChannelVisibility(next);
-        return next;
-      });
-    },
-    [],
-  );
+  const setChannelEnabled = useCallback((id: SubscriptionCardChannelId, enabled: boolean) => {
+    setVisibility((current) => {
+      const next = { ...current, [id]: enabled };
+      writeSubscriptionChannelVisibility(next);
+      return next;
+    });
+  }, []);
 
   const setAllEnabled = useCallback((enabled: boolean) => {
     const next: SubscriptionChannelVisibility = {};
@@ -54,8 +51,7 @@ export function useSubscriptionChannelVisibility(): {
   }, []);
 
   const isEnabled = useCallback(
-    (id: SubscriptionCardChannelId) =>
-      isSubscriptionChannelEnabled(visibility, id),
+    (id: SubscriptionCardChannelId) => isSubscriptionChannelEnabled(visibility, id),
     [visibility],
   );
 

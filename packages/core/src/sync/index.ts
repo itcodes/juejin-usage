@@ -61,11 +61,7 @@ import {
   syncMutatedCursors,
 } from '../queue/index.js';
 import { bucketKey, monthFromHourStart } from '../queue/keys.js';
-import {
-  alignUnknownIntoDominant,
-  UNKNOWN_MODEL,
-  unknownAlignGroupKey,
-} from '../queue/align-unknown.js';
+import { alignUnknownIntoDominant, UNKNOWN_MODEL, unknownAlignGroupKey } from '../queue/align-unknown.js';
 
 export interface SyncResult {
   source: string;
@@ -96,14 +92,11 @@ function mergeBuckets(a: QueueBucket, b: QueueBucket): QueueBucket {
     source: a.source,
     model: a.model,
     project: a.project,
-    ...(a.collector || b.collector
-      ? { collector: a.collector || b.collector }
-      : {}),
+    ...(a.collector || b.collector ? { collector: a.collector || b.collector } : {}),
     input_tokens: a.input_tokens + b.input_tokens,
     output_tokens: a.output_tokens + b.output_tokens,
     cached_input_tokens: a.cached_input_tokens + b.cached_input_tokens,
-    cache_creation_input_tokens:
-      a.cache_creation_input_tokens + b.cache_creation_input_tokens,
+    cache_creation_input_tokens: a.cache_creation_input_tokens + b.cache_creation_input_tokens,
     reasoning_output_tokens: a.reasoning_output_tokens + b.reasoning_output_tokens,
     total_tokens: a.total_tokens + b.total_tokens,
     conversation_count: a.conversation_count + b.conversation_count,
@@ -112,8 +105,7 @@ function mergeBuckets(a: QueueBucket, b: QueueBucket): QueueBucket {
       : {}),
     ...(a.reported_cost_usd != null || b.reported_cost_usd != null
       ? {
-          reported_cost_usd:
-            (a.reported_cost_usd ?? 0) + (b.reported_cost_usd ?? 0),
+          reported_cost_usd: (a.reported_cost_usd ?? 0) + (b.reported_cost_usd ?? 0),
         }
       : {}),
   };
@@ -227,14 +219,8 @@ async function syncSourceBuckets(
   // Only buckets in months touched by this incremental parser can be merged.
   // Scanning every historical queue file here turns one Codex hook event into
   // a multi-gigabyte read as the append-only queue grows.
-  const touchedMonths = Array.from(
-    new Set(result.buckets.map((bucket) => monthFromHourStart(bucket.hour_start))),
-  );
-  const existing = await loadBucketsForRange(
-    dataDir,
-    collectSince,
-    touchedMonths,
-  );
+  const touchedMonths = Array.from(new Set(result.buckets.map((bucket) => monthFromHourStart(bucket.hour_start))));
+  const existing = await loadBucketsForRange(dataDir, collectSince, touchedMonths);
   const existingMap = new Map(existing.map((r) => [bucketKey(r), r]));
 
   // Widening the local range (7D → 90D) clears cursors so parsers backfill.
@@ -298,11 +284,7 @@ async function syncSourceBuckets(
   };
 }
 
-export async function syncClaude(
-  dataDir: string,
-  config: TudConfig,
-  opts?: SyncSourceOptions,
-): Promise<SyncResult> {
+export async function syncClaude(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
   return syncSourceBuckets(dataDir, config, 'claude', parseClaudeIncremental, {
     sharedCursors: opts?.sharedCursors,
   });
@@ -317,24 +299,29 @@ export async function syncQoder(dataDir: string, config: TudConfig, opts?: SyncS
 }
 
 export async function syncTrae(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
-  const cursors = opts?.sharedCursors ?? await loadCursors(dataDir);
+  const cursors = opts?.sharedCursors ?? (await loadCursors(dataDir));
   const remote = await syncTraeApi(
     dataDir,
     resolveLocalCollectSince(config),
     opts?.cursorMinFetchIntervalMs ? TRAE_API_MIN_FETCH_INTERVAL_MS : 0,
   );
   const local = await syncSourceBuckets(
-    dataDir, config, 'trae',
+    dataDir,
+    config,
+    'trae',
     (cursors, statsSince) => parseTraeIncremental(cursors, statsSince, { dataDir, skipGlobal: remote.ownsGlobal }),
     { sharedCursors: cursors },
   );
   await saveCursors(dataDir, cursors);
   return {
-    source: 'trae', eventsParsed: local.eventsParsed + remote.result.eventsParsed,
+    source: 'trae',
+    eventsParsed: local.eventsParsed + remote.result.eventsParsed,
     filesProcessed: local.filesProcessed + remote.result.filesProcessed,
     bucketsWritten: local.bucketsWritten + remote.result.bucketsWritten,
     writtenBuckets: [...local.writtenBuckets, ...remote.result.writtenBuckets],
-    ...(local.error || remote.result.error ? { error: [local.error, remote.result.error].filter(Boolean).join('; ') } : {}),
+    ...(local.error || remote.result.error
+      ? { error: [local.error, remote.result.error].filter(Boolean).join('; ') }
+      : {}),
   };
 }
 
@@ -347,23 +334,39 @@ export async function syncDeveco(dataDir: string, config: TudConfig, opts?: Sync
 }
 
 export async function syncOpencode(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
-  return syncSourceBuckets(dataDir, config, 'opencode', parseOpencodeIncremental, { sharedCursors: opts?.sharedCursors });
+  return syncSourceBuckets(dataDir, config, 'opencode', parseOpencodeIncremental, {
+    sharedCursors: opts?.sharedCursors,
+  });
 }
 
-export async function syncCodeartsAgent(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
-  return syncSourceBuckets(dataDir, config, 'codearts-agent', parseCodeartsAgentIncremental, { sharedCursors: opts?.sharedCursors });
+export async function syncCodeartsAgent(
+  dataDir: string,
+  config: TudConfig,
+  opts?: SyncSourceOptions,
+): Promise<SyncResult> {
+  return syncSourceBuckets(dataDir, config, 'codearts-agent', parseCodeartsAgentIncremental, {
+    sharedCursors: opts?.sharedCursors,
+  });
 }
 
 export async function syncCopilot(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
   return syncSourceBuckets(dataDir, config, 'copilot', parseCopilotIncremental, { sharedCursors: opts?.sharedCursors });
 }
 
-export async function syncAntigravity(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
-  return syncSourceBuckets(dataDir, config, 'antigravity', parseAntigravityIncremental, { sharedCursors: opts?.sharedCursors });
+export async function syncAntigravity(
+  dataDir: string,
+  config: TudConfig,
+  opts?: SyncSourceOptions,
+): Promise<SyncResult> {
+  return syncSourceBuckets(dataDir, config, 'antigravity', parseAntigravityIncremental, {
+    sharedCursors: opts?.sharedCursors,
+  });
 }
 
 export async function syncOpenclaw(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
-  return syncSourceBuckets(dataDir, config, 'openclaw', parseOpenclawIncremental, { sharedCursors: opts?.sharedCursors });
+  return syncSourceBuckets(dataDir, config, 'openclaw', parseOpenclawIncremental, {
+    sharedCursors: opts?.sharedCursors,
+  });
 }
 
 /**
@@ -407,9 +410,7 @@ export async function syncAutoclaw(dataDir: string, config: TudConfig, opts?: Sy
     };
   }
 
-  const touchedMonths = Array.from(
-    new Set(result.buckets.map((bucket) => monthFromHourStart(bucket.hour_start))),
-  );
+  const touchedMonths = Array.from(new Set(result.buckets.map((bucket) => monthFromHourStart(bucket.hour_start))));
   const existing = await loadBucketsForRange(dataDir, collectSince, touchedMonths);
   const existingMap = new Map(existing.map((r) => [bucketKey(r), r]));
 
@@ -496,7 +497,9 @@ export async function syncDsh(dataDir: string, config: TudConfig, opts?: SyncSou
 }
 
 export async function syncKinetaios(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
-  return syncSourceBuckets(dataDir, config, 'kinetaios', parseKinetaiosIncremental, { sharedCursors: opts?.sharedCursors });
+  return syncSourceBuckets(dataDir, config, 'kinetaios', parseKinetaiosIncremental, {
+    sharedCursors: opts?.sharedCursors,
+  });
 }
 
 export async function syncPi(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
@@ -504,7 +507,9 @@ export async function syncPi(dataDir: string, config: TudConfig, opts?: SyncSour
 }
 
 export async function syncPiDesktop(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
-  return syncSourceBuckets(dataDir, config, 'pi-desktop', parsePiDesktopIncremental, { sharedCursors: opts?.sharedCursors });
+  return syncSourceBuckets(dataDir, config, 'pi-desktop', parsePiDesktopIncremental, {
+    sharedCursors: opts?.sharedCursors,
+  });
 }
 
 export async function syncKimi(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
@@ -536,13 +541,12 @@ export async function syncQwen(dataDir: string, config: TudConfig, opts?: SyncSo
 }
 
 export async function syncCodebuddy(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
-  return syncSourceBuckets(dataDir, config, 'codebuddy', parseCodebuddyIncremental, { sharedCursors: opts?.sharedCursors });
+  return syncSourceBuckets(dataDir, config, 'codebuddy', parseCodebuddyIncremental, {
+    sharedCursors: opts?.sharedCursors,
+  });
 }
 
-function workbuddyUnknownRowsNeedMigration(
-  rows: QueueBucket[],
-  collectSince: string,
-): boolean {
+function workbuddyUnknownRowsNeedMigration(rows: QueueBucket[], collectSince: string): boolean {
   const sinceMs = new Date(collectSince).getTime();
   return rows.some(
     (row) =>
@@ -616,9 +620,7 @@ export async function syncWorkbuddy(dataDir: string, config: TudConfig, opts?: S
     };
   }
 
-  const touchedMonths = Array.from(
-    new Set(result.buckets.map((bucket) => monthFromHourStart(bucket.hour_start))),
-  );
+  const touchedMonths = Array.from(new Set(result.buckets.map((bucket) => monthFromHourStart(bucket.hour_start))));
   const existing = await loadBucketsForRange(dataDir, collectSince, touchedMonths);
   const existingMap = new Map(existing.map((r) => [bucketKey(r), r]));
 
@@ -700,7 +702,9 @@ export async function syncMimo(dataDir: string, config: TudConfig, opts?: SyncSo
 }
 
 export async function syncEveryCode(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
-  return syncSourceBuckets(dataDir, config, 'every-code', parseEveryCodeIncremental, { sharedCursors: opts?.sharedCursors });
+  return syncSourceBuckets(dataDir, config, 'every-code', parseEveryCodeIncremental, {
+    sharedCursors: opts?.sharedCursors,
+  });
 }
 
 export async function syncOmp(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
@@ -708,11 +712,15 @@ export async function syncOmp(dataDir: string, config: TudConfig, opts?: SyncSou
 }
 
 export async function syncKiloCli(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
-  return syncSourceBuckets(dataDir, config, 'kilo-cli', parseKiloCliIncremental, { sharedCursors: opts?.sharedCursors });
+  return syncSourceBuckets(dataDir, config, 'kilo-cli', parseKiloCliIncremental, {
+    sharedCursors: opts?.sharedCursors,
+  });
 }
 
 export async function syncKilocode(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
-  return syncSourceBuckets(dataDir, config, 'kilocode', parseKilocodeIncremental, { sharedCursors: opts?.sharedCursors });
+  return syncSourceBuckets(dataDir, config, 'kilocode', parseKilocodeIncremental, {
+    sharedCursors: opts?.sharedCursors,
+  });
 }
 
 export async function syncGoose(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
@@ -728,25 +736,33 @@ export async function syncWarp(dataDir: string, config: TudConfig, opts?: SyncSo
 }
 
 export async function syncQwenwork(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
-  return syncSourceBuckets(dataDir, config, 'qwenwork', parseQwenworkIncremental, { sharedCursors: opts?.sharedCursors });
+  return syncSourceBuckets(dataDir, config, 'qwenwork', parseQwenworkIncremental, {
+    sharedCursors: opts?.sharedCursors,
+  });
 }
 
 export async function syncWpsComate(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
-  return syncSourceBuckets(dataDir, config, 'wps-comate', parseWpsComateIncremental, { sharedCursors: opts?.sharedCursors });
+  return syncSourceBuckets(dataDir, config, 'wps-comate', parseWpsComateIncremental, {
+    sharedCursors: opts?.sharedCursors,
+  });
 }
 export async function syncTeleagent(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
-  return syncSourceBuckets(dataDir, config, 'teleagent', parseTeleagentIncremental, { sharedCursors: opts?.sharedCursors });
+  return syncSourceBuckets(dataDir, config, 'teleagent', parseTeleagentIncremental, {
+    sharedCursors: opts?.sharedCursors,
+  });
 }
 
-export async function syncCommandCode(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
-  return syncSourceBuckets(dataDir, config, 'command-code', parseCommandCodeIncremental, { sharedCursors: opts?.sharedCursors });
-}
-
-export async function syncCursor(
+export async function syncCommandCode(
   dataDir: string,
   config: TudConfig,
   opts?: SyncSourceOptions,
 ): Promise<SyncResult> {
+  return syncSourceBuckets(dataDir, config, 'command-code', parseCommandCodeIncremental, {
+    sharedCursors: opts?.sharedCursors,
+  });
+}
+
+export async function syncCursor(dataDir: string, config: TudConfig, opts?: SyncSourceOptions): Promise<SyncResult> {
   const collectSince = resolveLocalCollectSince(config);
   const shared = opts?.sharedCursors;
   let cursors = shared ?? (await loadCursors(dataDir));
@@ -780,9 +796,7 @@ export async function syncCursor(
     };
   }
 
-  const touchedMonths = Array.from(
-    new Set(result.buckets.map((bucket) => monthFromHourStart(bucket.hour_start))),
-  );
+  const touchedMonths = Array.from(new Set(result.buckets.map((bucket) => monthFromHourStart(bucket.hour_start))));
   const existing = await loadBucketsForRange(dataDir, collectSince, touchedMonths);
   const existingMap = new Map(existing.map((r) => [bucketKey(r), r]));
   const newKeys = new Set(result.buckets.map((b) => bucketKey(b)));
@@ -926,9 +940,7 @@ const SYNC_SOURCE_ALIASES: Record<string, SyncSourceId> = {
  * - anything else → `null`; the caller must reject it instead of passing it
  *   on, otherwise the sync silently runs zero parsers while reporting success.
  */
-export function normalizeSyncSource(
-  raw: string | undefined | null,
-): SyncSourceId | undefined | null {
+export function normalizeSyncSource(raw: string | undefined | null): SyncSourceId | undefined | null {
   if (raw == null) return undefined;
   const value = raw.trim().toLowerCase();
   if (!value || value === 'all') return undefined;
@@ -950,7 +962,9 @@ async function syncOneSource(
     case 'codex':
       return syncCodex(dataDir, config, opts);
     case 'minimax-code':
-      return syncSourceBuckets(dataDir, config, 'minimax-code', parseMiniMaxCodeIncremental, { sharedCursors: opts?.sharedCursors });
+      return syncSourceBuckets(dataDir, config, 'minimax-code', parseMiniMaxCodeIncremental, {
+        sharedCursors: opts?.sharedCursors,
+      });
     case 'cursor':
       return syncCursor(dataDir, config, opts);
     case 'qoder':
@@ -1059,11 +1073,7 @@ function sleep(ms: number): Promise<void> {
 /**
  * Fast path: sync one or all sources back-to-back (manual / hook).
  */
-export async function syncAll(
-  dataDir: string,
-  config: TudConfig,
-  source?: string,
-): Promise<SyncResult[]> {
+export async function syncAll(dataDir: string, config: TudConfig, source?: string): Promise<SyncResult[]> {
   // CLI / local API validate and normalize before calling in; treat `all`
   // as a full sweep here too so no direct caller can hit the
   // unknown-source branch with it.
@@ -1077,9 +1087,7 @@ export async function syncAll(
 
   // One cursors.json load/save per round instead of per channel.
   const logPath = syncLogPath(dataDir);
-  const sharedCursors = await measureCpuPhase(logPath, 'load_cursors', {}, () =>
-    loadCursors(dataDir),
-  );
+  const sharedCursors = await measureCpuPhase(logPath, 'load_cursors', {}, () => loadCursors(dataDir));
   const results: SyncResult[] = [];
   try {
     for (const id of SYNC_SOURCE_IDS) {
@@ -1092,9 +1100,7 @@ export async function syncAll(
     }
   } finally {
     if (syncMutatedCursors(results)) {
-      await measureCpuPhase(logPath, 'save_cursors', {}, () =>
-        saveCursors(dataDir, sharedCursors),
-      );
+      await measureCpuPhase(logPath, 'save_cursors', {}, () => saveCursors(dataDir, sharedCursors));
     }
   }
   return results;
@@ -1124,9 +1130,7 @@ export async function syncAllStaggered(
 
   // One cursors.json load/save per round instead of per channel. Background
   // polls also throttle the cursor channel's remote fetch.
-  const sharedCursors = await measureCpuPhase(logPath, 'load_cursors', {}, () =>
-    loadCursors(dataDir),
-  );
+  const sharedCursors = await measureCpuPhase(logPath, 'load_cursors', {}, () => loadCursors(dataDir));
   const sourceOpts: SyncSourceOptions = {
     sharedCursors,
     cursorMinFetchIntervalMs: CURSOR_POLL_MIN_FETCH_INTERVAL_MS,
@@ -1158,11 +1162,8 @@ export async function syncAllStaggered(
           error: 'not installed / no local data',
         };
       } else {
-        result = await measureCpuPhase(
-          logPath,
-          'source',
-          { source: id },
-          () => syncOneSource(dataDir, config, id, sourceOpts),
+        result = await measureCpuPhase(logPath, 'source', { source: id }, () =>
+          syncOneSource(dataDir, config, id, sourceOpts),
         );
       }
 
@@ -1177,9 +1178,7 @@ export async function syncAllStaggered(
     }
   } finally {
     if (syncMutatedCursors(results)) {
-      await measureCpuPhase(logPath, 'save_cursors', {}, () =>
-        saveCursors(dataDir, sharedCursors),
-      );
+      await measureCpuPhase(logPath, 'save_cursors', {}, () => saveCursors(dataDir, sharedCursors));
     }
   }
 

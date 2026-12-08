@@ -3,8 +3,16 @@ import test from 'node:test';
 import { createSubscriptionApi } from '../src/server/subscription-api.js';
 import type { readSubscription } from '../src/subscription/read.js';
 
-const snapshot = { status: 'ready', planLabel: 'Plus', fiveHour: null, weekly: null,
-  hasAccount: true, fetchedAt: 1800000000, stale: false, message: null };
+const snapshot = {
+  status: 'ready',
+  planLabel: 'Plus',
+  fiveHour: null,
+  weekly: null,
+  hasAccount: true,
+  fetchedAt: 1800000000,
+  stale: false,
+  message: null,
+};
 function fixture(value: unknown = snapshot) {
   const calls: unknown[] = [];
   const reader = (async (channel, options) => {
@@ -15,7 +23,11 @@ function fixture(value: unknown = snapshot) {
   return { calls, app: createSubscriptionApi(reader) };
 }
 test('returns a snapshot and forwards only the exact forceRefresh value', async () => {
-  for (const [query, forceRefresh] of [['', false], ['?forceRefresh=1', true], ['?forceRefresh=true', false]] as const) {
+  for (const [query, forceRefresh] of [
+    ['', false],
+    ['?forceRefresh=1', true],
+    ['?forceRefresh=true', false],
+  ] as const) {
     const { app, calls } = fixture();
     const res = await app.request(`http://127.0.0.1:8452/codex${query}`);
     assert.equal(res.status, 200);
@@ -53,9 +65,12 @@ test('allows same-origin and the CLI dev origins', async () => {
 });
 test('rejects foreign origins, cross-site requests and rebinding hosts before reading', async () => {
   for (const headers of [
-    { Origin: 'https://evil.example' }, { Origin: 'null' },
-    { 'Sec-Fetch-Site': 'cross-site' }, { Host: 'evil.example:8452' },
-    { Origin: 'http://localhost:9999' }, { Host: 'localhost:8452@evil.example' },
+    { Origin: 'https://evil.example' },
+    { Origin: 'null' },
+    { 'Sec-Fetch-Site': 'cross-site' },
+    { Host: 'evil.example:8452' },
+    { Origin: 'http://localhost:9999' },
+    { Host: 'localhost:8452@evil.example' },
   ] as Record<string, string>[]) {
     const { app, calls } = fixture();
     const res = await app.request('http://127.0.0.1:8452/codex', { headers });
@@ -65,11 +80,13 @@ test('rejects foreign origins, cross-site requests and rebinding hosts before re
   assert.equal((await fixture().app.request('http://evil.example/codex')).status, 403);
 });
 test('one failing channel does not block another concurrent channel', async () => {
-  const app = createSubscriptionApi((async channel => {
+  const app = createSubscriptionApi((async (channel) => {
     if (channel === 'cursor') throw new Error('failed');
     return snapshot;
   }) as typeof readSubscription);
-  const [bad, good] = await Promise.all(['cursor', 'codex'].map(channel => app.request(`http://127.0.0.1:8452/${channel}`)));
+  const [bad, good] = await Promise.all(
+    ['cursor', 'codex'].map((channel) => app.request(`http://127.0.0.1:8452/${channel}`)),
+  );
   assert.equal(bad.status, 500);
   assert.equal(good.status, 200);
 });
@@ -90,12 +107,18 @@ test('legacy Trae API routes to the international edition', async () => {
   assert.deepEqual(calls, [['trae-global', { forceRefresh: false }]]);
 });
 
-test('legacy Trae visibility migrates without losing other preferences', async t => {
+test('legacy Trae visibility migrates without losing other preferences', async (t) => {
   const { readSubscriptionChannelVisibility } = await import('../src/subscription/shared/subscription-channels.js');
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   let stored = { trae: false, codex: false };
-  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: () => JSON.stringify(stored) } });
-  t.after(() => { if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor); else Reflect.deleteProperty(globalThis, 'localStorage'); });
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { getItem: () => JSON.stringify(stored) },
+  });
+  t.after(() => {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
+    else Reflect.deleteProperty(globalThis, 'localStorage');
+  });
   assert.deepEqual(readSubscriptionChannelVisibility(), { 'trae-global': false, codex: false });
   stored = { ...stored, ...{ 'trae-global': true } };
   assert.deepEqual(readSubscriptionChannelVisibility(), { 'trae-global': true, codex: false });

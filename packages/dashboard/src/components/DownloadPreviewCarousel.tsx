@@ -34,8 +34,7 @@ export const PREVIEW_SLIDES: readonly PreviewSlide[] = [
     height: 1560,
     compact: false,
     headline: ['订阅还剩多少额度', '费用、Token 和请求数', '打开看板就能看到。'],
-    description:
-      'Codex、Claude、Cursor 的剩余额度，Token 消耗与费用，都可以分开看。',
+    description: 'Codex、Claude、Cursor 的剩余额度，Token 消耗与费用，都可以分开看。',
   },
   {
     id: 'usage',
@@ -113,9 +112,7 @@ const DEMO_PETS = [
 
 type DemoPetId = (typeof DEMO_PETS)[number]['id'];
 
-type PetBubbleState =
-  | { kind: 'usage'; id: DemoPetId }
-  | { kind: 'sync'; id: DemoPetId; added: string };
+type PetBubbleState = { kind: 'usage'; id: DemoPetId } | { kind: 'sync'; id: DemoPetId; added: string };
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -124,21 +121,16 @@ function prefersReducedMotion(): boolean {
 /** A plausible sync delta, then the same K/M/B compact format as the desktop pet. */
 function randomAddedTokens(): string {
   const roll = Math.random();
-  const tokens = roll < 0.3
-    ? 80 + Math.random() * 900
-    : roll < 0.75
-      ? 1_000 + Math.random() * 180_000
-      : 200_000 + Math.random() * 4_000_000;
+  const tokens =
+    roll < 0.3
+      ? 80 + Math.random() * 900
+      : roll < 0.75
+        ? 1_000 + Math.random() * 180_000
+        : 200_000 + Math.random() * 4_000_000;
   return formatCompactTokenCount(tokens);
 }
 
-function PetBubbleFrame({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+function PetBubbleFrame({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
       className={cn(
@@ -173,9 +165,7 @@ function PetSyncBubble({ added }: { added: string }) {
 function PetBubble({ tokens, cost }: { tokens: string; cost: string }) {
   return (
     <PetBubbleFrame className="w-[136px]">
-      <p className="mb-1.5 text-center text-xs leading-[1.2] tracking-[0.02em] text-[#737373]">
-        近 7 天
-      </p>
+      <p className="mb-1.5 text-center text-xs leading-[1.2] tracking-[0.02em] text-[#737373]">近 7 天</p>
       <div className="flex items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-1.5 text-xs leading-[1.2] text-[#737373]">
           <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[#0485f7]" />
@@ -264,10 +254,7 @@ function DownloadPetStage() {
         const syncAdded = bubble?.kind === 'sync' && bubble.id === pet.id ? bubble.added : null;
         return (
           <div
-            className={cn(
-              'relative flex w-24 flex-col items-center sm:w-28',
-              (usageOpen || syncAdded) && 'z-20',
-            )}
+            className={cn('relative flex w-24 flex-col items-center sm:w-28', (usageOpen || syncAdded) && 'z-20')}
             key={pet.id}
           >
             {usageOpen ? <PetBubble cost={pet.cost} tokens={pet.tokens} /> : null}
@@ -285,8 +272,7 @@ function DownloadPetStage() {
                   className={cn(
                     'h-20 w-auto max-w-full object-contain sm:h-24',
                     hopId === pet.id && 'motion-safe:animate-[download-pet-hop_420ms_ease-out]',
-                    hopId !== pet.id &&
-                      'motion-safe:animate-[download-pet-float_2.8s_ease-in-out_infinite]',
+                    hopId !== pet.id && 'motion-safe:animate-[download-pet-float_2.8s_ease-in-out_infinite]',
                   )}
                   draggable={false}
                   height={208}
@@ -298,12 +284,7 @@ function DownloadPetStage() {
                   width={192}
                 />
               </span>
-              <span
-                className={cn(
-                  'mt-1 text-xs font-medium',
-                  usageOpen ? 'text-foreground' : 'text-muted',
-                )}
-              >
+              <span className={cn('mt-1 text-xs font-medium', usageOpen ? 'text-foreground' : 'text-muted')}>
                 {pet.name}
               </span>
             </button>
@@ -339,59 +320,50 @@ export function DownloadPreviewCarousel({
     <div className="mx-auto flex w-full max-w-3xl flex-col items-center">
       {/* Fixed stage at the wide slide's height so autoplay never shifts the content
           below (on narrow screens the download button sits under the carousel). */}
-      <div
-        className="flex w-full items-center justify-center [container-type:inline-size]"
-      >
-      <div
-        className="flex w-full items-center justify-center"
-        style={{ height: PREVIEW_STAGE_HEIGHT }}
-      >
-      <figure
-        aria-label="产品预览"
-        aria-roledescription="carousel"
-        className={cn(
-          'mx-auto overflow-hidden rounded-2xl border border-border/80 bg-surface shadow-[0_24px_48px_-28px_rgb(15_23_42/0.45)] motion-safe:transition-[width] motion-safe:duration-500 dark:shadow-[0_24px_48px_-24px_rgb(0_0_0/0.65)]',
-          active.compact ? null : 'w-full',
-        )}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
-        }}
-        onFocus={() => setPaused(true)}
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        style={active.compact ? { width: compactSlideWidth(active) } : undefined}
-      >
-        <div
-          className="relative w-full motion-safe:transition-[aspect-ratio] motion-safe:duration-500"
-          style={{ aspectRatio: `${active.width} / ${active.height}` }}
-        >
-          {PREVIEW_SLIDES.map((slide) => (
-            <img
-              alt={slide.alt}
-              aria-hidden={slide.id !== active.id}
-              className={cn(
-                'absolute inset-0 h-full w-full object-contain motion-safe:transition-opacity motion-safe:duration-500',
-                slide.id === active.id ? 'opacity-100' : 'pointer-events-none opacity-0',
-              )}
-              decoding="async"
-              height={slide.height}
-              inert={slide.id !== active.id}
-              key={slide.id}
-              src={slide.src}
-              width={slide.width}
-            />
-          ))}
+      <div className="flex w-full items-center justify-center [container-type:inline-size]">
+        <div className="flex w-full items-center justify-center" style={{ height: PREVIEW_STAGE_HEIGHT }}>
+          <figure
+            aria-label="产品预览"
+            aria-roledescription="carousel"
+            className={cn(
+              'mx-auto overflow-hidden rounded-2xl border border-border/80 bg-surface shadow-[0_24px_48px_-28px_rgb(15_23_42/0.45)] motion-safe:transition-[width] motion-safe:duration-500 dark:shadow-[0_24px_48px_-24px_rgb(0_0_0/0.65)]',
+              active.compact ? null : 'w-full',
+            )}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
+            }}
+            onFocus={() => setPaused(true)}
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            style={active.compact ? { width: compactSlideWidth(active) } : undefined}
+          >
+            <div
+              className="relative w-full motion-safe:transition-[aspect-ratio] motion-safe:duration-500"
+              style={{ aspectRatio: `${active.width} / ${active.height}` }}
+            >
+              {PREVIEW_SLIDES.map((slide) => (
+                <img
+                  alt={slide.alt}
+                  aria-hidden={slide.id !== active.id}
+                  className={cn(
+                    'absolute inset-0 h-full w-full object-contain motion-safe:transition-opacity motion-safe:duration-500',
+                    slide.id === active.id ? 'opacity-100' : 'pointer-events-none opacity-0',
+                  )}
+                  decoding="async"
+                  height={slide.height}
+                  inert={slide.id !== active.id}
+                  key={slide.id}
+                  src={slide.src}
+                  width={slide.width}
+                />
+              ))}
+            </div>
+          </figure>
         </div>
-      </figure>
-      </div>
       </div>
       <p className="mt-3 text-center text-sm font-normal text-foreground">{active.label}</p>
       {count > 1 ? (
-        <div
-          aria-label="切换预览"
-          className="mt-2 flex items-center justify-center gap-1.5"
-          role="tablist"
-        >
+        <div aria-label="切换预览" className="mt-2 flex items-center justify-center gap-1.5" role="tablist">
           {PREVIEW_SLIDES.map((slide, slideIndex) => {
             const selected = slideIndex === index;
             return (

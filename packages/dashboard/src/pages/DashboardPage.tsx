@@ -99,28 +99,19 @@ export function DashboardPage({
   const [range, setRange] = useLocalStorage<DashboardRange>(
     'tud.dashboardRange',
     'last-7-days',
-    (value): value is DashboardRange =>
-      typeof value === 'string' && value in DASHBOARD_RANGE_DAYS,
+    (value): value is DashboardRange => typeof value === 'string' && value in DASHBOARD_RANGE_DAYS,
   );
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedTools, setSelectedTools] = useState<string[]>([]);
   const { publishSnapshot } = useShareSnapshot();
   const dataRange = useDeferredDashboardRange(range);
   const rangeDays = DASHBOARD_RANGE_DAYS[dataRange];
-  const { data, error, loading, refreshing, reload, source } =
-    useDashboardData(rangeDays, selectedDate, active);
-  const view = useMemo(
-    () => (selectedDate ? projectDashboardForDate(data, selectedDate) : data),
-    [data, selectedDate],
-  );
+  const { data, error, loading, refreshing, reload, source } = useDashboardData(rangeDays, selectedDate, active);
+  const view = useMemo(() => (selectedDate ? projectDashboardForDate(data, selectedDate) : data), [data, selectedDate]);
   const dayScoped = selectedDate != null;
   const isHourly = dayScoped || rangeDays === 1;
-  const shareRangeLabel = selectedDate
-    ? formatFilterDayLabel(selectedDate)
-    : SHARE_RANGE_LABELS[range];
-  const shareToolLabel = selectedTools.length > 0
-    ? selectedTools.map(sourceLabel).join('、')
-    : '全部工具';
+  const shareRangeLabel = selectedDate ? formatFilterDayLabel(selectedDate) : SHARE_RANGE_LABELS[range];
+  const shareToolLabel = selectedTools.length > 0 ? selectedTools.map(sourceLabel).join('、') : '全部工具';
   const showProjectDistribution = isCliBackend();
   const belowMetricsNode = useMemo(
     () =>
@@ -153,18 +144,12 @@ export function DashboardPage({
     setRange(next);
   };
 
-  const visibleToolRows = useMemo(
-    () => {
-      if (selectedTools.length === 0) return view.toolModelUsage;
-      const selected = new Set(selectedTools);
-      return view.toolModelUsage.filter((row) => selected.has(row.source));
-    },
-    [selectedTools, view.toolModelUsage],
-  );
-  const visibleDistributions = useMemo(
-    () => buildToolModelDistributions(visibleToolRows),
-    [visibleToolRows],
-  );
+  const visibleToolRows = useMemo(() => {
+    if (selectedTools.length === 0) return view.toolModelUsage;
+    const selected = new Set(selectedTools);
+    return view.toolModelUsage.filter((row) => selected.has(row.source));
+  }, [selectedTools, view.toolModelUsage]);
+  const visibleDistributions = useMemo(() => buildToolModelDistributions(visibleToolRows), [visibleToolRows]);
   const visibleTrendRows = useMemo(
     () =>
       filterTrendRowsBySources({
@@ -189,14 +174,8 @@ export function DashboardPage({
       view.toolModelUsage,
     ],
   );
-  const metricTrendRows = isHourly
-    ? visibleTrendRows.hourlyRows
-    : visibleTrendRows.dailyRows;
-  const metricTrendPeriodLabel = isHourly
-    ? dayScoped
-      ? '当日小时'
-      : '今日小时'
-    : `近 ${rangeDays} 日`;
+  const metricTrendRows = isHourly ? visibleTrendRows.hourlyRows : visibleTrendRows.dailyRows;
+  const metricTrendPeriodLabel = isHourly ? (dayScoped ? '当日小时' : '今日小时') : `近 ${rangeDays} 日`;
   const visibleProjectRows = useMemo(
     () => filterProjectRowsBySources(view.projectModelUsage, selectedTools),
     [selectedTools, view.projectModelUsage],
@@ -240,12 +219,7 @@ export function DashboardPage({
     ],
   );
   const visibleHeatmapDays = useMemo(
-    () =>
-      filterHeatmapDaysBySources(
-        data.heatmapDays,
-        selectedTools,
-        data.modelRows,
-      ),
+    () => filterHeatmapDaysBySources(data.heatmapDays, selectedTools, data.modelRows),
     [data.heatmapDays, data.modelRows, selectedTools],
   );
   const visibleModelRows = useMemo(
@@ -270,15 +244,7 @@ export function DashboardPage({
           costUsd: row.costUsd,
         })),
     });
-  }, [
-    loading,
-    publishSnapshot,
-    refreshing,
-    shareRangeLabel,
-    shareToolLabel,
-    visibleSummary,
-    visibleToolRows,
-  ]);
+  }, [loading, publishSnapshot, refreshing, shareRangeLabel, shareToolLabel, visibleSummary, visibleToolRows]);
 
   // Keep heatmap array reference stable across range switches when its content didn't change,
   // so the 364-tile HeatmapSection never re-renders during KPI NumberFlow rolls.
@@ -348,10 +314,7 @@ export function DashboardPage({
   }, []);
 
   return (
-    <div
-      aria-busy={loading || refreshing}
-      className="dashboard-page flex w-full min-w-0 flex-col"
-    >
+    <div aria-busy={loading || refreshing} className="dashboard-page flex w-full min-w-0 flex-col">
       <DashboardFilter
         RangeControl={RangeControl}
         active={active}
@@ -403,10 +366,7 @@ export function DashboardPage({
             summary={visibleSummary}
           />
 
-          <section
-            aria-label="用量图表"
-            className="mt-4 grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2"
-          >
+          <section aria-label="用量图表" className="mt-4 grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
             <MemoTokenUsageTrendCard
               dailyRows={tokenChartStage.trendRows.dailyRows}
               dayScoped={tokenChartStage.dayScoped}
@@ -423,12 +383,7 @@ export function DashboardPage({
             {/* 分时活跃热力图：按天热力图已并入概览大卡片，此处注释便于以后恢复
             <HourlyActivityHeatmap rows={data.hourlyUsage} />
             */}
-            {showProjectDistribution && (
-              <MemoProjectUsagePanel
-                className="md:col-span-2"
-                rows={projectStage}
-              />
-            )}
+            {showProjectDistribution && <MemoProjectUsagePanel className="md:col-span-2" rows={projectStage} />}
             {/* 终端分布：暂无真实 API，先隐藏 mock 占位
             <UsageDistributionCard
               description="按编辑器与终端来源查看用量占比"

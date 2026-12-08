@@ -3,16 +3,8 @@ import { writeFile } from 'node:fs/promises';
 import type { QueueBucket } from '../types.js';
 import { pricingOverlayPath } from '../paths.js';
 import pricingData from './pricing.json' with { type: 'json' };
-import {
-  BAKED_PRICING_TTL_MS,
-  BAKED_PRICING_URL,
-} from './baked-defaults.js';
-import {
-  hasNonZeroPricing,
-  lookupPricingStacked,
-  type ModelPricingRates,
-  type PricingData,
-} from './matcher.js';
+import { BAKED_PRICING_TTL_MS, BAKED_PRICING_URL } from './baked-defaults.js';
+import { hasNonZeroPricing, lookupPricingStacked, type ModelPricingRates, type PricingData } from './matcher.js';
 
 export type ModelPricing = Required<{
   input: number;
@@ -247,10 +239,7 @@ export function loadCachedPricingOverlay(dataDir: string): boolean {
 }
 
 /** Persist the current overlay so the next cold start can apply it synchronously. */
-export async function saveCachedPricingOverlay(
-  dataDir: string,
-  data: PricingData,
-): Promise<void> {
+export async function saveCachedPricingOverlay(dataDir: string, data: PricingData): Promise<void> {
   await writeFile(pricingOverlayPath(dataDir), `${JSON.stringify(data)}\n`, 'utf8');
 }
 
@@ -285,11 +274,7 @@ export function resetPricingRuntime(): void {
   lastOverlayFingerprint = null;
 }
 
-async function fetchAndApplyOverlay(
-  url: string,
-  fetchImpl: typeof fetch,
-  dataDir?: string,
-): Promise<boolean> {
+async function fetchAndApplyOverlay(url: string, fetchImpl: typeof fetch, dataDir?: string): Promise<boolean> {
   const res = await fetchImpl(url, {
     headers: { Accept: 'application/json' },
   });
@@ -322,9 +307,7 @@ async function fetchAndApplyOverlay(
  * Failures keep the previous overlay (or builtin-only). Never throws to caller.
  * Returns a stop() function; `ready` waits for the optional first-fetch timeout.
  */
-export function startPricingRefresh(
-  opts: StartPricingRefreshOptions,
-): PricingRefreshHandle {
+export function startPricingRefresh(opts: StartPricingRefreshOptions): PricingRefreshHandle {
   const url = opts.url.trim();
   if (!url) {
     const noop = (() => {}) as PricingRefreshHandle;
@@ -344,9 +327,7 @@ export function startPricingRefresh(
   pricingRefreshUrl = url;
   const fetchImpl = opts.fetchImpl ?? fetch;
   const firstFetchTimeoutMs =
-    opts.firstFetchTimeoutMs != null &&
-    Number.isFinite(opts.firstFetchTimeoutMs) &&
-    opts.firstFetchTimeoutMs > 0
+    opts.firstFetchTimeoutMs != null && Number.isFinite(opts.firstFetchTimeoutMs) && opts.firstFetchTimeoutMs > 0
       ? opts.firstFetchTimeoutMs
       : 0;
 
@@ -394,10 +375,10 @@ export function startPricingRefresh(
  * Env overrides for the process only (does not rewrite config).
  * Empty strings are treated as unset.
  */
-export function resolvePricingRefreshConfig(opts?: {
-  url?: string | null;
-  ttlMs?: number | null;
-}): { url: string | null; ttlMs: number } {
+export function resolvePricingRefreshConfig(opts?: { url?: string | null; ttlMs?: number | null }): {
+  url: string | null;
+  ttlMs: number;
+} {
   const envUrl = process.env.TUD_PRICING_URL?.trim() || process.env.PRICING_URL?.trim() || '';
   const configUrl = opts?.url?.trim() || '';
   const bakedUrl = BAKED_PRICING_URL.trim();
@@ -416,12 +397,7 @@ export function resolvePricingRefreshConfig(opts?: {
 }
 
 export function getModelPricing(model: string, opts?: { source?: string }): ModelPricing {
-  const result = lookupPricingStacked(
-    model,
-    remoteOverlay,
-    builtinPricing,
-    opts?.source ?? null,
-  );
+  const result = lookupPricingStacked(model, remoteOverlay, builtinPricing, opts?.source ?? null);
   return toModelPricing(result.value);
 }
 
@@ -447,9 +423,7 @@ export function computeRowCost(row: QueueBucket): number {
 
   const pricing = getModelPricing(row.model, { source: row.source });
   const reasoningIncludedInOutput = row.source === 'codex' || row.source === 'every-code';
-  const reasoningCost = reasoningIncludedInOutput
-    ? 0
-    : (row.reasoning_output_tokens || 0) * pricing.output;
+  const reasoningCost = reasoningIncludedInOutput ? 0 : (row.reasoning_output_tokens || 0) * pricing.output;
 
   return (
     ((row.input_tokens || 0) * pricing.input +

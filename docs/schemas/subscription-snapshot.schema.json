@@ -4,9 +4,15 @@
   "title": "Subscription Snapshot",
   "description": "Vendor-neutral documentation schema for the current desktop subscription snapshot shapes.",
   "oneOf": [
-    { "$ref": "#/$defs/namedWindowSnapshot" },
-    { "$ref": "#/$defs/modelPoolSnapshot" },
-    { "$ref": "#/$defs/limitCollectionSnapshot" }
+    {
+      "$ref": "#/$defs/namedWindowSnapshot"
+    },
+    {
+      "$ref": "#/$defs/modelPoolSnapshot"
+    },
+    {
+      "$ref": "#/$defs/limitCollectionSnapshot"
+    }
   ],
   "$defs": {
     "status": {
@@ -28,73 +34,135 @@
     },
     "nullableTimestamp": {
       "oneOf": [
-        { "type": "integer", "minimum": 1 },
-        { "type": "null" }
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
       ],
       "description": "Unix timestamp in seconds, or null when unknown."
     },
     "nullableLabel": {
       "oneOf": [
-        { "type": "string", "minLength": 1 },
-        { "type": "null" }
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
       ]
     },
     "nullableMessage": {
       "oneOf": [
-        { "type": "string", "minLength": 1 },
-        { "type": "null" }
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
       ]
     },
     "rateWindow": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["usedPercent", "resetsAt"],
+      "required": [
+        "usedPercent",
+        "resetsAt"
+      ],
       "properties": {
         "usedPercent": {
           "type": "number",
           "minimum": 0,
           "maximum": 100
         },
-        "resetsAt": { "$ref": "#/$defs/nullableTimestamp" }
+        "resetsAt": {
+          "$ref": "#/$defs/nullableTimestamp"
+        }
       }
     },
     "nullableRateWindow": {
       "oneOf": [
-        { "$ref": "#/$defs/rateWindow" },
-        { "type": "null" }
+        {
+          "$ref": "#/$defs/rateWindow"
+        },
+        {
+          "type": "null"
+        }
       ]
     },
     "commonProperties": {
       "type": "object",
-      "required": ["status", "planLabel", "message"],
+      "required": [
+        "status",
+        "planLabel",
+        "message"
+      ],
       "properties": {
-        "status": { "$ref": "#/$defs/status" },
-        "planLabel": { "$ref": "#/$defs/nullableLabel" },
-        "message": { "$ref": "#/$defs/nullableMessage" }
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "planLabel": {
+          "$ref": "#/$defs/nullableLabel"
+        },
+        "message": {
+          "$ref": "#/$defs/nullableMessage"
+        }
       }
     },
     "namedWindowSnapshot": {
       "type": "object",
       "allOf": [
-        { "$ref": "#/$defs/commonProperties" },
+        {
+          "$ref": "#/$defs/commonProperties"
+        },
         {
           "type": "object",
-          "required": ["fiveHour"],
+          "required": [
+            "fiveHour"
+          ],
           "properties": {
-            "fiveHour": { "$ref": "#/$defs/nullableRateWindow" },
-            "weekly": { "$ref": "#/$defs/nullableRateWindow" },
-            "sevenDay": { "$ref": "#/$defs/nullableRateWindow" },
-            "fetchedAt": { "$ref": "#/$defs/nullableTimestamp" },
-            "stale": { "type": "boolean" }
+            "fiveHour": {
+              "$ref": "#/$defs/nullableRateWindow"
+            },
+            "weekly": {
+              "$ref": "#/$defs/nullableRateWindow"
+            },
+            "sevenDay": {
+              "$ref": "#/$defs/nullableRateWindow"
+            },
+            "fetchedAt": {
+              "$ref": "#/$defs/nullableTimestamp"
+            },
+            "stale": {
+              "type": "boolean"
+            }
           },
           "oneOf": [
             {
-              "required": ["weekly"],
-              "not": { "required": ["sevenDay"] }
+              "required": [
+                "weekly"
+              ],
+              "not": {
+                "required": [
+                  "sevenDay"
+                ]
+              }
             },
             {
-              "required": ["sevenDay", "fetchedAt", "stale"],
-              "not": { "required": ["weekly"] }
+              "required": [
+                "sevenDay",
+                "fetchedAt",
+                "stale"
+              ],
+              "not": {
+                "required": [
+                  "weekly"
+                ]
+              }
             }
           ]
         }
@@ -104,7 +172,9 @@
     "modelPoolSnapshot": {
       "type": "object",
       "allOf": [
-        { "$ref": "#/$defs/commonProperties" },
+        {
+          "$ref": "#/$defs/commonProperties"
+        },
         {
           "type": "object",
           "required": [
@@ -115,11 +185,21 @@
             "stale"
           ],
           "properties": {
-            "primaryModels": { "$ref": "#/$defs/nullableRateWindow" },
-            "otherModels": { "$ref": "#/$defs/nullableRateWindow" },
-            "plan": { "$ref": "#/$defs/nullableRateWindow" },
-            "fetchedAt": { "$ref": "#/$defs/nullableTimestamp" },
-            "stale": { "type": "boolean" }
+            "primaryModels": {
+              "$ref": "#/$defs/nullableRateWindow"
+            },
+            "otherModels": {
+              "$ref": "#/$defs/nullableRateWindow"
+            },
+            "plan": {
+              "$ref": "#/$defs/nullableRateWindow"
+            },
+            "fetchedAt": {
+              "$ref": "#/$defs/nullableTimestamp"
+            },
+            "stale": {
+              "type": "boolean"
+            }
           }
         }
       ],
@@ -128,16 +208,29 @@
     "percentLimit": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "label", "usedPercent", "resetsAt"],
+      "required": [
+        "id",
+        "label",
+        "usedPercent",
+        "resetsAt"
+      ],
       "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "label": { "type": "string", "minLength": 1 },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
         "usedPercent": {
           "type": "number",
           "minimum": 0,
           "maximum": 100
         },
-        "resetsAt": { "$ref": "#/$defs/nullableTimestamp" }
+        "resetsAt": {
+          "$ref": "#/$defs/nullableTimestamp"
+        }
       }
     },
     "balanceLimit": {
@@ -153,54 +246,96 @@
         "resetsAt"
       ],
       "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "label": { "type": "string", "minLength": 1 },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
         "usedPercent": {
           "type": "number",
           "minimum": 0,
           "maximum": 100
         },
-        "description": { "$ref": "#/$defs/nullableMessage" },
+        "description": {
+          "$ref": "#/$defs/nullableMessage"
+        },
         "remaining": {
           "oneOf": [
-            { "type": "number", "minimum": 0 },
-            { "type": "null" }
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "total": {
           "oneOf": [
-            { "type": "number", "minimum": 0 },
-            { "type": "null" }
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
           ]
         },
-        "resetsAt": { "$ref": "#/$defs/nullableTimestamp" }
+        "resetsAt": {
+          "$ref": "#/$defs/nullableTimestamp"
+        }
       }
     },
     "limitCollectionSnapshot": {
       "type": "object",
       "allOf": [
-        { "$ref": "#/$defs/commonProperties" },
+        {
+          "$ref": "#/$defs/commonProperties"
+        },
         {
           "type": "object",
-          "required": ["limits", "fetchedAt", "stale"],
+          "required": [
+            "limits",
+            "fetchedAt",
+            "stale"
+          ],
           "properties": {
             "region": {
               "oneOf": [
-                { "type": "string", "enum": ["global", "mainland"] },
-                { "type": "null" }
+                {
+                  "type": "string",
+                  "enum": [
+                    "global",
+                    "mainland"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "limits": {
               "type": "array",
               "items": {
                 "oneOf": [
-                  { "$ref": "#/$defs/percentLimit" },
-                  { "$ref": "#/$defs/balanceLimit" }
+                  {
+                    "$ref": "#/$defs/percentLimit"
+                  },
+                  {
+                    "$ref": "#/$defs/balanceLimit"
+                  }
                 ]
               }
             },
-            "fetchedAt": { "$ref": "#/$defs/nullableTimestamp" },
-            "stale": { "type": "boolean" }
+            "fetchedAt": {
+              "$ref": "#/$defs/nullableTimestamp"
+            },
+            "stale": {
+              "type": "boolean"
+            }
           }
         }
       ],

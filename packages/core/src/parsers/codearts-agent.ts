@@ -6,18 +6,10 @@ import { localEvidence } from '../local-metrics.js';
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { resolveProjectName } from '../project-name.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, type BucketAccumulator } from './shared.js';
 import { queryDbJson, readSqliteWithSnapshot, sqliteTableExists } from './sqlite.js';
 import { diffGeminiTotals, sameGeminiTotals } from './gemini.js';
-import {
-  deriveOpencodeMessageKey,
-  normalizeOpencodeTokens,
-  opencodeModelName,
-} from './opencode.js';
+import { deriveOpencodeMessageKey, normalizeOpencodeTokens, opencodeModelName } from './opencode.js';
 
 export const CODEARTS_AGENT_COLLECTOR = 'codearts-agent';
 
@@ -63,28 +55,17 @@ export function codeartsAgentDbPath(): string {
   return join(codeartsAgentDataDir(), 'opencode.db');
 }
 
-function ingestMessage(
-  opts: {
-    messageKey: string | null;
-    currentTotals: CodeartsAgentTotals;
-    model: string;
-    project: string;
-    timestampMs: number | null;
-    sinceMs: number;
-    messageIndex: Record<string, { lastTotals: CodeartsAgentTotals }>;
-    bucketState: BucketAccumulator;
-  },
-): number {
-  const {
-    messageKey,
-    currentTotals,
-    model,
-    project,
-    timestampMs,
-    sinceMs,
-    messageIndex,
-    bucketState,
-  } = opts;
+function ingestMessage(opts: {
+  messageKey: string | null;
+  currentTotals: CodeartsAgentTotals;
+  model: string;
+  project: string;
+  timestampMs: number | null;
+  sinceMs: number;
+  messageIndex: Record<string, { lastTotals: CodeartsAgentTotals }>;
+  bucketState: BucketAccumulator;
+}): number {
+  const { messageKey, currentTotals, model, project, timestampMs, sinceMs, messageIndex, bucketState } = opts;
 
   const prev = messageKey ? messageIndex[messageKey]?.lastTotals : undefined;
   const delta = diffGeminiTotals(currentTotals, prev);
@@ -182,9 +163,7 @@ function parseFromSqlite(
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     if (/ENOENT|sqlite3 CLI not found/i.test(msg)) {
-      throw new Error(
-        'sqlite3 CLI not found. Install sqlite3 (or use Node >= 22.5) to sync CodeArts Agent data.',
-      );
+      throw new Error('sqlite3 CLI not found. Install sqlite3 (or use Node >= 22.5) to sync CodeArts Agent data.');
     }
     throw err;
   }
@@ -221,23 +200,18 @@ function parseFromSqlite(
       (typeof row.session_id === 'string' && row.session_id) ||
       (typeof data.sessionID === 'string' && data.sessionID) ||
       null;
-    const msgId =
-      (typeof row.id === 'string' && row.id) ||
-      (typeof data.id === 'string' && data.id) ||
-      null;
+    const msgId = (typeof row.id === 'string' && row.id) || (typeof data.id === 'string' && data.id) || null;
     const messageKey = deriveOpencodeMessageKey(sessionId, msgId);
     const origin = typeof row.origin === 'string' ? row.origin : 'legacy';
     if (origin === 'v2' && messageKey) v2UsageKeys.add(messageKey);
     const project = projectFromMessage(data);
     const timestampMs =
       coerceEpochMs(row.completed) ||
-      coerceEpochMs(data.time && typeof data.time === 'object'
-        ? (data.time as { completed?: unknown }).completed
-        : null) ||
+      coerceEpochMs(
+        data.time && typeof data.time === 'object' ? (data.time as { completed?: unknown }).completed : null,
+      ) ||
       coerceEpochMs(row.created) ||
-      coerceEpochMs(data.time && typeof data.time === 'object'
-        ? (data.time as { created?: unknown }).created
-        : null);
+      coerceEpochMs(data.time && typeof data.time === 'object' ? (data.time as { created?: unknown }).created : null);
 
     parsed.push({
       origin,

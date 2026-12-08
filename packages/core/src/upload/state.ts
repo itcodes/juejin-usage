@@ -109,22 +109,11 @@ export async function loadUploadStateFile(dataDir: string): Promise<UploadStateF
   }
 }
 
-export async function saveUploadStateFile(
-  dataDir: string,
-  state: UploadStateFileV2,
-): Promise<void> {
-  await writeFile(
-    uploadStatePath(dataDir),
-    `${JSON.stringify(state, null, 2)}\n`,
-    'utf8',
-  );
+export async function saveUploadStateFile(dataDir: string, state: UploadStateFileV2): Promise<void> {
+  await writeFile(uploadStatePath(dataDir), `${JSON.stringify(state, null, 2)}\n`, 'utf8');
 }
 
-export function getUploadSlot(
-  state: UploadStateFileV2,
-  apiUrl: string,
-  deviceId: string,
-): UploadSlotState {
+export function getUploadSlot(state: UploadStateFileV2, apiUrl: string, deviceId: string): UploadSlotState {
   const url = normalizeApiUrl(apiUrl);
   const remote = state.remotes[url];
   return cloneSlot(remote?.devices?.[deviceId]);
@@ -148,11 +137,7 @@ export function setUploadSlot(
   return { version: 2, remotes };
 }
 
-export function clearUploadSlot(
-  state: UploadStateFileV2,
-  apiUrl: string,
-  deviceId: string,
-): UploadStateFileV2 {
+export function clearUploadSlot(state: UploadStateFileV2, apiUrl: string, deviceId: string): UploadStateFileV2 {
   return setUploadSlot(state, apiUrl, deviceId, {
     buckets: {},
     backfill: { items: [] },
@@ -171,10 +156,7 @@ export async function loadUploadState(dataDir: string): Promise<UploadSlotState>
 }
 
 /** @deprecated Prefer saveUploadStateFile + setUploadSlot. */
-export async function saveUploadState(
-  dataDir: string,
-  slot: UploadSlotState,
-): Promise<void> {
+export async function saveUploadState(dataDir: string, slot: UploadSlotState): Promise<void> {
   await saveUploadStateFile(dataDir, {
     version: 2,
     remotes: {
@@ -201,10 +183,7 @@ export function diffUploadBuckets(
   return { delta, nextState };
 }
 
-export function findUploadDelta(
-  buckets: IngestBucket[],
-  state: UploadSlotState,
-): IngestBucket[] {
+export function findUploadDelta(buckets: IngestBucket[], state: UploadSlotState): IngestBucket[] {
   const delta: IngestBucket[] = [];
   for (const bucket of buckets) {
     const key = ingestBucketKey(bucket);
@@ -214,10 +193,7 @@ export function findUploadDelta(
   return delta;
 }
 
-export function commitBucketHashes(
-  state: UploadSlotState,
-  buckets: IngestBucket[],
-): UploadSlotState {
+export function commitBucketHashes(state: UploadSlotState, buckets: IngestBucket[]): UploadSlotState {
   const next = cloneSlot(state);
   for (const bucket of buckets) {
     next.buckets[ingestBucketKey(bucket)] = bucketHash(bucket);

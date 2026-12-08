@@ -2,7 +2,10 @@ import { subscriptionApi } from '../lib/subscription-api';
 import { codexSubscriptionDetails } from '../lib/codex-subscription-details';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PlayingCardsFan } from 'lucide-react';
-import { codexRemainingPercent, type CodexSubscriptionSnapshot } from '@juejin-opensource/jusage-core/subscription/shared/codex-subscription';
+import {
+  codexRemainingPercent,
+  type CodexSubscriptionSnapshot,
+} from '@juejin-opensource/jusage-core/subscription/shared/codex-subscription';
 import {
   INITIAL_CODEX_SUBSCRIPTION_STATE,
   shouldRefreshCodexOnFocus,
@@ -68,15 +71,15 @@ export function CodexSubscriptionCard() {
   return (
     <SubscriptionUsageCard
       data={{
-        detailRows: hasQuotaWindow || snapshot.credits || snapshot.resetCredits ? codexSubscriptionDetails(snapshot) : undefined,
+        detailRows:
+          hasQuotaWindow || snapshot.credits || snapshot.resetCredits ? codexSubscriptionDetails(snapshot) : undefined,
         headerAccessory: snapshot.resetCredits ? (
           <span
             aria-label={`重置卡 ${snapshot.resetCredits.availableCount} 张`}
             title={`重置卡 ${snapshot.resetCredits.availableCount} 张`}
             className="inline-flex h-4.5 shrink-0 items-center gap-1 rounded-full bg-default px-1.5 text-xs leading-4 tabular-nums text-muted"
           >
-            <PlayingCardsFan aria-hidden="true" className="size-3" />
-            x{snapshot.resetCredits.availableCount}
+            <PlayingCardsFan aria-hidden="true" className="size-3" />x{snapshot.resetCredits.availableCount}
           </span>
         ) : undefined,
         icon: <SubscriptionBrandIcon brand="codex" />,
@@ -84,26 +87,24 @@ export function CodexSubscriptionCard() {
           {
             color: '#7dcf00',
             label: '5h',
-            remainingPercent: snapshot.fiveHour
-              ? codexRemainingPercent(snapshot.fiveHour.usedPercent)
-              : null,
+            remainingPercent: snapshot.fiveHour ? codexRemainingPercent(snapshot.fiveHour.usedPercent) : null,
             resetsAt: snapshot.fiveHour?.resetsAt,
           },
           {
             color: '#2b7eff',
             label: '7d',
-            remainingPercent: snapshot.weekly
-              ? codexRemainingPercent(snapshot.weekly.usedPercent)
-              : null,
+            remainingPercent: snapshot.weekly ? codexRemainingPercent(snapshot.weekly.usedPercent) : null,
             resetsAt: snapshot.weekly?.resetsAt,
           },
           ...(snapshot.monthly
-            ? [{
-                color: '#2b7eff',
-                label: '30d',
-                remainingPercent: codexRemainingPercent(snapshot.monthly.usedPercent),
-                resetsAt: snapshot.monthly.resetsAt,
-              }]
+            ? [
+                {
+                  color: '#2b7eff',
+                  label: '30d',
+                  remainingPercent: codexRemainingPercent(snapshot.monthly.usedPercent),
+                  resetsAt: snapshot.monthly.resetsAt,
+                },
+              ]
             : []),
           ...(snapshot.extraWindows ?? []).map((window) => ({
             color: '#2b7eff',

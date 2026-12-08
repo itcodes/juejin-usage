@@ -45,16 +45,7 @@ export function vscodeHostRoots(): string[] {
   const override = process.env.AI_USAGE_VSCODE_ROOTS?.trim();
   if (override) return splitRootsEnv(override);
   const base = appSupportBase();
-  const names = [
-    'Code',
-    'Code - Insiders',
-    'Cursor',
-    'VSCodium',
-    'Windsurf',
-    'Trae',
-    'Trae CN',
-    'CodeBuddy',
-  ];
+  const names = ['Code', 'Code - Insiders', 'Cursor', 'VSCodium', 'Windsurf', 'Trae', 'Trae CN', 'CodeBuddy'];
   return names.map((name) => join(base, name));
 }
 
@@ -112,7 +103,10 @@ function normalizeRoocodeModel(explicitModel: string | null, apiProtocol: unknow
   const trimmed = typeof explicitModel === 'string' ? explicitModel.trim() : '';
   if (trimmed) return trimmed;
   if (typeof apiProtocol === 'string' && apiProtocol.trim()) {
-    const slug = apiProtocol.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+    const slug = apiProtocol
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]/g, '');
     if (slug) return `protocol:${slug}`;
   }
   return 'unknown';
@@ -154,12 +148,7 @@ export async function parseRoocodeIncremental(
     if (!st?.isFile()) continue;
 
     const prev = fileOffsets[filePath];
-    if (
-      prev &&
-      prev.size === st.size &&
-      prev.mtimeMs === st.mtimeMs &&
-      prev.ino === st.ino
-    ) {
+    if (prev && prev.size === st.size && prev.mtimeMs === st.mtimeMs && prev.ino === st.ino) {
       continue;
     }
 

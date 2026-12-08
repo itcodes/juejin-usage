@@ -17,7 +17,9 @@ import type { TudConfig } from '../src/types.js';
 const SINCE = '2020-01-01T00:00:00.000Z';
 const created = Date.parse('2026-10-10T06:50:00.000Z');
 const sample = {
-  role: 'assistant', modelID: 'deepseek-flash', time: { created, completed: created + 1000 },
+  role: 'assistant',
+  modelID: 'deepseek-flash',
+  time: { created, completed: created + 1000 },
   tokens: { total: 26253, input: 26163, output: 9, reasoning: 81, cache: { read: 0, write: 0 } },
 };
 
@@ -30,12 +32,16 @@ async function fixture() {
     CREATE TABLE session_message (id TEXT PRIMARY KEY, session_id TEXT, type TEXT, data TEXT);
     CREATE TABLE session (id TEXT PRIMARY KEY, directory TEXT, path TEXT, tokens_input INTEGER);`);
   db.prepare('INSERT INTO session VALUES (?, ?, ?, ?)').run('ses_a', '/projects/harmony-app', '', 999999);
-  return { dir, db, async close() {
-    db.close();
-    if (previous === undefined) delete process.env.AI_USAGE_DEVECO_HOME;
-    else process.env.AI_USAGE_DEVECO_HOME = previous;
-    await rm(dir, { recursive: true, force: true });
-  } };
+  return {
+    dir,
+    db,
+    async close() {
+      db.close();
+      if (previous === undefined) delete process.env.AI_USAGE_DEVECO_HOME;
+      else process.env.AI_USAGE_DEVECO_HOME = previous;
+      await rm(dir, { recursive: true, force: true });
+    },
+  };
 }
 
 function message(db: DatabaseSync, id: string, data: unknown) {
@@ -79,7 +85,9 @@ test('DevEco reads real-shaped usage and ignores session totals and zero-token m
     assert.equal(next.result.buckets[0]!.cache_creation_input_tokens, 5);
     assert.equal(next.result.buckets[0]!.local_metrics?.requestCount, 0);
     assert.equal((await parseDevecoIncremental(next.cursors, SINCE)).result.eventsParsed, 0);
-  } finally { await f.close(); }
+  } finally {
+    await f.close();
+  }
 });
 
 test('DevEco counts projected calls and compaction once, with isolated OpenCode cursors', async () => {
@@ -89,7 +97,12 @@ test('DevEco counts projected calls and compaction once, with isolated OpenCode 
   try {
     message(f.db, 'msg_a', sample);
     projection(f.db, 'msg_a', 'assistant', sample);
-    projection(f.db, 'msg_compact', 'compaction', { ...sample, modelID: undefined, model: { id: 'deepseek-flash' }, tokens: { input: 10, output: 2, reasoning: 1, cache: { read: 3, write: 4 } } });
+    projection(f.db, 'msg_compact', 'compaction', {
+      ...sample,
+      modelID: undefined,
+      model: { id: 'deepseek-flash' },
+      tokens: { input: 10, output: 2, reasoning: 1, cache: { read: 3, write: 4 } },
+    });
     message(f.db, 'msg_pending', { ...sample, tokens: { input: 1, output: 1 } });
     projection(f.db, 'msg_pending', 'assistant', { time: { created } });
     const result = await parseDevecoIncremental({}, SINCE);
@@ -120,7 +133,9 @@ test('DevEco filters historical usage and reports unreadable schemas', async () 
     const result = await parseDevecoIncremental({}, SINCE);
     assert.equal(result.result.skipped, true);
     assert.match(result.result.error!, /no supported message tables/);
-  } finally { await f.close(); }
+  } finally {
+    await f.close();
+  }
 });
 
 test('DevEco waits for a timestamp before advancing message totals', async () => {
@@ -135,10 +150,7 @@ test('DevEco waits for a timestamp before advancing message totals', async () =>
     const pendingResult = await parseDevecoIncremental({}, SINCE);
     assert.equal(pendingResult.result.eventsParsed, 0);
 
-    f.db.prepare('UPDATE message SET data = ? WHERE id = ?').run(
-      JSON.stringify(sample),
-      'msg_pending_time',
-    );
+    f.db.prepare('UPDATE message SET data = ? WHERE id = ?').run(JSON.stringify(sample), 'msg_pending_time');
 
     const completedResult = await parseDevecoIncremental(pendingResult.cursors, SINCE);
     assert.equal(completedResult.result.eventsParsed, 1);
@@ -153,8 +165,13 @@ test('DevEco synchronizes into the local queue once', async () => {
   try {
     message(f.db, 'msg_a', sample);
     const dataDir = join(f.dir, 'usage');
-    const config: TudConfig = { deviceId: 'device', hostname: 'test', dataDir, statsSince: SINCE,
-      juejin: { enabled: false, apiUrl: 'https://example.invalid', authMode: 'bearer', token: null } };
+    const config: TudConfig = {
+      deviceId: 'device',
+      hostname: 'test',
+      dataDir,
+      statsSince: SINCE,
+      juejin: { enabled: false, apiUrl: 'https://example.invalid', authMode: 'bearer', token: null },
+    };
     const first = await syncAll(dataDir, config, 'deveco');
     assert.equal(first[0]!.eventsParsed, 1);
     const second = await syncAll(dataDir, config, 'deveco');
@@ -162,7 +179,9 @@ test('DevEco synchronizes into the local queue once', async () => {
     const rows = await loadRecentBuckets(dataDir, SINCE);
     assert.equal(rows.length, 1);
     assert.equal(rows[0]!.total_tokens, 26253);
-  } finally { await f.close(); }
+  } finally {
+    await f.close();
+  }
 });
 
 test('DevEco supports XDG data roots and an explicit collector override', () => {
@@ -175,11 +194,12 @@ test('DevEco supports XDG data roots and an explicit collector override', () => 
     process.env.AI_USAGE_DEVECO_HOME = join(tmpdir(), 'custom-deveco');
     assert.equal(devecoDataDir(), join(tmpdir(), 'custom-deveco'));
   } finally {
-    if (old === undefined) delete process.env.AI_USAGE_DEVECO_HOME; else process.env.AI_USAGE_DEVECO_HOME = old;
-    if (xdg === undefined) delete process.env.XDG_DATA_HOME; else process.env.XDG_DATA_HOME = xdg;
+    if (old === undefined) delete process.env.AI_USAGE_DEVECO_HOME;
+    else process.env.AI_USAGE_DEVECO_HOME = old;
+    if (xdg === undefined) delete process.env.XDG_DATA_HOME;
+    else process.env.XDG_DATA_HOME = xdg;
   }
 });
-
 
 test('DevEco supports legacy databases with no projection or session tables', async () => {
   const f = await fixture();

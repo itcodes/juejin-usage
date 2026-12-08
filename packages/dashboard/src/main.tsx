@@ -12,9 +12,7 @@ if (getTauriDesktopBridge()?.platform === 'darwin') {
   document.documentElement.classList.add('tauri-darwin');
 }
 
-const desktopView = getTauriDesktopBridge()
-  ? new URLSearchParams(location.search).get('view')
-  : null;
+const desktopView = getTauriDesktopBridge() ? new URLSearchParams(location.search).get('view') : null;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

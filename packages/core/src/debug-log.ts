@@ -15,10 +15,7 @@ export async function rotateLogIfNeeded(logPath: string): Promise<void> {
   await rename(logPath, backupPath);
 }
 
-export async function appendJsonLog(
-  logPath: string,
-  entry: Record<string, unknown>,
-): Promise<void> {
+export async function appendJsonLog(logPath: string, entry: Record<string, unknown>): Promise<void> {
   try {
     await mkdir(dirname(logPath), { recursive: true });
     await rotateLogIfNeeded(logPath);
@@ -57,10 +54,15 @@ export async function measureCpuPhase<T>(
     const cpuSystemMs = Math.round(cpu.system / 1000);
     const cpuMs = cpuUserMs + cpuSystemMs;
     const memoryAfter = memoryBefore ? process.memoryUsage() : undefined;
-    const memoryDelta = memoryBefore && memoryAfter
-      ? Object.fromEntries(Object.entries(memoryAfter).map(([key, bytes]) =>
-        [key, bytes - memoryBefore[key as keyof NodeJS.MemoryUsage]]))
-      : undefined;
+    const memoryDelta =
+      memoryBefore && memoryAfter
+        ? Object.fromEntries(
+            Object.entries(memoryAfter).map(([key, bytes]) => [
+              key,
+              bytes - memoryBefore[key as keyof NodeJS.MemoryUsage],
+            ]),
+          )
+        : undefined;
     if (wallMs >= 2 || cpuMs >= 2 || (memoryDelta && Math.abs(memoryDelta.rss) >= 1024 * 1024)) {
       await appendJsonLog(logPath, {
         event: 'cpu_phase',

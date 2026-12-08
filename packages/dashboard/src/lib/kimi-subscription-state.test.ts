@@ -4,16 +4,28 @@ import type { KimiSubscriptionSnapshot } from '@juejin-opensource/jusage-core/su
 import { selectKimiSubscription, isKimiSubscriptionVisible } from './kimi-subscription-state.ts';
 
 const firstFailure: KimiSubscriptionSnapshot = {
-  status: 'temporarily-unavailable', source: 'desktop', planLabel: null,
-  limits: [], fetchedAt: null, stale: false, message: '暂时无法读取 Kimi 订阅额度',
+  status: 'temporarily-unavailable',
+  source: 'desktop',
+  planLabel: null,
+  limits: [],
+  fetchedAt: null,
+  stale: false,
+  message: '暂时无法读取 Kimi 订阅额度',
 };
 
 const desktop: KimiSubscriptionSnapshot = {
-  ...firstFailure, status: 'ready', source: 'desktop', planLabel: 'Plus', fetchedAt: 100, message: null,
+  ...firstFailure,
+  status: 'ready',
+  source: 'desktop',
+  planLabel: 'Plus',
+  fetchedAt: 100,
+  message: null,
   limits: [{ id: 'subscription', label: '订阅额度', usedPercent: 30, resetsAt: null }],
 };
 const code: KimiSubscriptionSnapshot = {
-  ...desktop, source: 'code', limits: [
+  ...desktop,
+  source: 'code',
+  limits: [
     { id: 'limit_5h', label: '5h', usedPercent: 10, resetsAt: null },
     { id: 'limit_7d', label: '7d', usedPercent: 20, resetsAt: null },
     { id: 'limit_month_total', label: '月度共享额度', usedPercent: 30, resetsAt: null },
@@ -28,7 +40,13 @@ test('selects one complete subscription when either or both clients are signed i
 });
 
 test('uses the healthy source when the other client is unavailable or signed out', () => {
-  for (const status of ['not-installed', 'not-signed-in', 'temporarily-unavailable', 'expired', 'custom-provider'] as const) {
+  for (const status of [
+    'not-installed',
+    'not-signed-in',
+    'temporarily-unavailable',
+    'expired',
+    'custom-provider',
+  ] as const) {
     assert.equal(selectKimiSubscription([{ ...firstFailure, status }, code]), code);
     assert.equal(selectKimiSubscription([desktop, { ...firstFailure, source: 'code', status }]), desktop);
   }
@@ -78,7 +96,10 @@ for (const planLabel of ['Go', 'Plus', 'Pro', 'Max', 'Future Tier']) {
     assert.equal(isKimiSubscriptionVisible({ ...firstFailure, planLabel }), false);
 
     const ready: KimiSubscriptionSnapshot = {
-      ...firstFailure, status: 'ready', planLabel, fetchedAt: 1_800_000_000,
+      ...firstFailure,
+      status: 'ready',
+      planLabel,
+      fetchedAt: 1_800_000_000,
       limits: [{ id: 'subscription', label: '订阅额度', usedPercent: 30, resetsAt: null }],
       message: null,
     };
@@ -94,10 +115,14 @@ for (const planLabel of ['Go', 'Plus', 'Pro', 'Max', 'Future Tier']) {
 test('hides the card when neither desktop nor Code has an active login', () => {
   for (const desktopStatus of ['not-installed', 'not-signed-in', 'expired'] as const) {
     for (const codeStatus of ['not-installed', 'not-signed-in', 'expired'] as const) {
-      assert.equal(selectKimiSubscription([
-        { ...firstFailure, source: 'desktop', status: desktopStatus },
-        { ...firstFailure, source: 'code', status: codeStatus },
-      ]), null, `${desktopStatus} desktop / ${codeStatus} Code`);
+      assert.equal(
+        selectKimiSubscription([
+          { ...firstFailure, source: 'desktop', status: desktopStatus },
+          { ...firstFailure, source: 'code', status: codeStatus },
+        ]),
+        null,
+        `${desktopStatus} desktop / ${codeStatus} Code`,
+      );
     }
   }
 });

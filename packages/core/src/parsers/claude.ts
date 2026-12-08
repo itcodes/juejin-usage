@@ -6,11 +6,7 @@ import { existsSync } from 'node:fs';
 import { sep } from 'node:path';
 
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
-import {
-  claudeCliProjectsDirs,
-  claudeDesktopProjectsDirs,
-  claudeProjectsDirs,
-} from '../paths.js';
+import { claudeCliProjectsDirs, claudeDesktopProjectsDirs, claudeProjectsDirs } from '../paths.js';
 import { resolveProjectName } from '../project-name.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
 import { createJsonlLineReader } from './jsonl-tail.js';
@@ -101,10 +97,7 @@ export function normalizeClaudeUsage(u: ClaudeUsage): TokenTotals {
   };
 }
 
-function diffClaudeUsage(
-  next: TokenTotals,
-  prev: TokenTotals | undefined,
-): TokenTotals | null {
+function diffClaudeUsage(next: TokenTotals, prev: TokenTotals | undefined): TokenTotals | null {
   if (!prev) {
     return next.total_tokens > 0 ? { ...next, conversation_count: 1 } : null;
   }
@@ -112,14 +105,8 @@ function diffClaudeUsage(
     input_tokens: Math.max(0, next.input_tokens - prev.input_tokens),
     output_tokens: Math.max(0, next.output_tokens - prev.output_tokens),
     cached_input_tokens: Math.max(0, next.cached_input_tokens - prev.cached_input_tokens),
-    cache_creation_input_tokens: Math.max(
-      0,
-      next.cache_creation_input_tokens - prev.cache_creation_input_tokens,
-    ),
-    reasoning_output_tokens: Math.max(
-      0,
-      next.reasoning_output_tokens - prev.reasoning_output_tokens,
-    ),
+    cache_creation_input_tokens: Math.max(0, next.cache_creation_input_tokens - prev.cache_creation_input_tokens),
+    reasoning_output_tokens: Math.max(0, next.reasoning_output_tokens - prev.reasoning_output_tokens),
   };
   const total = computeTotalTokens(body);
   if (total === 0) return null;
@@ -131,10 +118,7 @@ function diffClaudeUsage(
   };
 }
 
-function projectRelativePath(
-  filePath: string,
-  projectsDir: string,
-): string | null {
+function projectRelativePath(filePath: string, projectsDir: string): string | null {
   const prefix = projectsDir + sep;
   return filePath.startsWith(prefix) ? filePath.slice(prefix.length) : null;
 }
@@ -179,10 +163,7 @@ export async function peekClaudeCwd(filePath: string): Promise<string | null> {
 }
 
 /** Prefer git toplevel from session cwd; fall back to encoded-path heuristic. */
-export async function resolveClaudeProject(
-  filePath: string,
-  relative: string | null,
-): Promise<string> {
+export async function resolveClaudeProject(filePath: string, relative: string | null): Promise<string> {
   const cwd = await peekClaudeCwd(filePath);
   if (cwd) return resolveProjectName(cwd);
   return extractProject(relative);
@@ -280,15 +261,7 @@ export async function parseClaudeIncremental(
       }
       seenUsage[dedup] = snapshot;
       if (!delta) return;
-      accumulateBucket(
-        bucketState,
-        'claude',
-        row.model,
-        row.project,
-        row.hourStart,
-        delta,
-        row.collector,
-      );
+      accumulateBucket(bucketState, 'claude', row.model, row.project, row.hourStart, delta, row.collector);
       eventsParsed += 1;
       return;
     }
@@ -296,20 +269,9 @@ export async function parseClaudeIncremental(
       ...row.totals.local_metrics!,
       requestCount: 0,
       requestCountComplete: false,
-      missingReasons: [
-        ...row.totals.local_metrics!.missingReasons,
-        'ambiguous_request',
-      ],
+      missingReasons: [...row.totals.local_metrics!.missingReasons, 'ambiguous_request'],
     };
-    accumulateBucket(
-      bucketState,
-      'claude',
-      row.model,
-      row.project,
-      row.hourStart,
-      row.totals,
-      row.collector,
-    );
+    accumulateBucket(bucketState, 'claude', row.model, row.project, row.hourStart, row.totals, row.collector);
     eventsParsed += 1;
   };
 
@@ -331,10 +293,7 @@ export async function parseClaudeIncremental(
 
     const projectsDir = allProjectsDirs.find((d) => filePath.startsWith(d + sep));
     const relative = projectsDir ? projectRelativePath(filePath, projectsDir) : null;
-    const project =
-      sameInode && prev.project
-        ? prev.project
-        : await resolveClaudeProject(filePath, relative);
+    const project = sameInode && prev.project ? prev.project : await resolveClaudeProject(filePath, relative);
     const collector = claudeCollectorForFile(filePath);
 
     const reader = createJsonlLineReader(filePath, startOffset);
@@ -394,13 +353,8 @@ export async function parseClaudeIncremental(
 
   // Retain identities for as long as logs can be replayed (truncation/range changes).
   claudeCursor.seenUsage = seenUsage;
-  const remainingLegacy = Array.from(legacyHashes).filter(
-    (k) => !claudeCursor.seenUsage![k],
-  );
-  claudeCursor.seenHashes = [
-    ...remainingLegacy,
-    ...Object.keys(claudeCursor.seenUsage),
-  ];
+  const remainingLegacy = Array.from(legacyHashes).filter((k) => !claudeCursor.seenUsage![k]);
+  claudeCursor.seenHashes = [...remainingLegacy, ...Object.keys(claudeCursor.seenUsage)];
 
   return {
     result: {

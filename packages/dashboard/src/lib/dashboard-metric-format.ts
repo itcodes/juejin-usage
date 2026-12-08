@@ -1,19 +1,13 @@
 import type { DashboardChartMetric } from '@/lib/dashboard-mock-data';
 import { formatTokens, formatUsd } from '@/lib/format';
 
-export function formatDashboardMetric(
-  metric: DashboardChartMetric,
-  value: number,
-) {
+export function formatDashboardMetric(metric: DashboardChartMetric, value: number) {
   if (metric === 'tokens') return formatTokens(value);
   if (metric === 'cost') return formatUsd(value);
   return formatDashboardDuration(value);
 }
 
-export function formatDashboardMetricCompact(
-  metric: DashboardChartMetric,
-  value: number,
-) {
+export function formatDashboardMetricCompact(metric: DashboardChartMetric, value: number) {
   if (metric === 'tokens') return formatTokens(value);
   if (metric === 'cost') {
     return value >= 10 ? `$${value.toFixed(0)}` : `$${value.toFixed(1)}`;
@@ -31,7 +25,5 @@ export function formatDashboardDuration(value: number) {
 
   const hours = Math.floor(minutes / 60);
   const remainder = minutes % 60;
-  return remainder === 0
-    ? `${hours} 小时`
-    : `${hours} 小时 ${remainder} 分钟`;
+  return remainder === 0 ? `${hours} 小时` : `${hours} 小时 ${remainder} 分钟`;
 }

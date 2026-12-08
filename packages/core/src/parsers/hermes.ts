@@ -9,12 +9,7 @@ import { join } from 'node:path';
 
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  computeTotalTokens,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, computeTotalTokens, type BucketAccumulator } from './shared.js';
 import { queryDbJson, readSqliteWithSnapshot } from './sqlite.js';
 
 export const HERMES_COLLECTOR = 'hermes';
@@ -129,13 +124,9 @@ function readHermesSessions(
   lastCompletedStartedAt: number,
   unfinishedIds: string[],
 ): Record<string, unknown>[] {
-  const since =
-    Number.isFinite(lastCompletedStartedAt) && lastCompletedStartedAt > 0
-      ? lastCompletedStartedAt
-      : 0;
+  const since = Number.isFinite(lastCompletedStartedAt) && lastCompletedStartedAt > 0 ? lastCompletedStartedAt : 0;
   const forceIds = [...new Set(unfinishedIds.filter((id) => typeof id === 'string' && id.length > 0))];
-  const forceIncludeSql =
-    forceIds.length > 0 ? ` OR id IN (${forceIds.map(sqliteStringLiteral).join(',')})` : '';
+  const forceIncludeSql = forceIds.length > 0 ? ` OR id IN (${forceIds.map(sqliteStringLiteral).join(',')})` : '';
 
   const whereSql = `FROM sessions
     WHERE (started_at >= ${since} OR ended_at IS NULL${forceIncludeSql})
@@ -144,10 +135,7 @@ function readHermesSessions(
 
   return readSqliteWithSnapshot(dbPath, (snap) => {
     try {
-      return queryDbJson(
-        snap,
-        `SELECT ${SESSION_COLUMNS}, ${LAST_ACTIVITY_COLUMN} ${whereSql}`,
-      );
+      return queryDbJson(snap, `SELECT ${SESSION_COLUMNS}, ${LAST_ACTIVITY_COLUMN} ${whereSql}`);
     } catch {
       // A schema without a `messages` table keeps the legacy timeline; the
       // caller then falls back to ended_at / started_at.
@@ -191,10 +179,7 @@ function diffHermesSnapshot(
   const dInput = Math.max(0, current.input_tokens - previous.input_tokens);
   const dOutput = Math.max(0, current.output_tokens - previous.output_tokens);
   const dCacheRead = Math.max(0, current.cached_input_tokens - previous.cached_input_tokens);
-  const dCacheWrite = Math.max(
-    0,
-    current.cache_creation_input_tokens - previous.cache_creation_input_tokens,
-  );
+  const dCacheWrite = Math.max(0, current.cache_creation_input_tokens - previous.cache_creation_input_tokens);
   const dReasoning = Math.max(0, current.reasoning_output_tokens - previous.reasoning_output_tokens);
   const dMessageCount = Math.max(0, current.message_count - previous.message_count);
 
@@ -222,13 +207,8 @@ function diffHermesSnapshot(
  * dating their usage by `started_at` pushes every later day's usage back onto
  * the day the session was created.
  */
-function sessionActivitySec(
-  row: Record<string, unknown>,
-  startedAt: number,
-  endedAt: number | null,
-): number | null {
-  const lastMessageAt =
-    row.last_message_at == null ? null : Number(row.last_message_at);
+function sessionActivitySec(row: Record<string, unknown>, startedAt: number, endedAt: number | null): number | null {
+  const lastMessageAt = row.last_message_at == null ? null : Number(row.last_message_at);
   for (const candidate of [lastMessageAt, endedAt, startedAt]) {
     if (candidate != null && Number.isFinite(candidate) && candidate > 0) {
       return candidate;
@@ -255,9 +235,7 @@ function ingestHermesProfile(
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     if (/ENOENT|sqlite3 CLI not found/i.test(msg)) {
-      throw new Error(
-        'sqlite3 CLI not found. Install sqlite3 (or use Node >= 22.5) to sync Hermes data.',
-      );
+      throw new Error('sqlite3 CLI not found. Install sqlite3 (or use Node >= 22.5) to sync Hermes data.');
     }
     throw err;
   }
@@ -299,15 +277,7 @@ function ingestHermesProfile(
     if (new Date(hourStart).getTime() < sinceMs) continue;
 
     const model = typeof row.model === 'string' && row.model ? row.model : 'hermes-agent';
-    accumulateBucket(
-      bucketState,
-      'hermes',
-      model,
-      profile,
-      hourStart,
-      delta,
-      collector,
-    );
+    accumulateBucket(bucketState, 'hermes', model, profile, hourStart, delta, collector);
     eventsParsed += 1;
   }
 

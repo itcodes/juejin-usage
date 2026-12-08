@@ -150,7 +150,10 @@ const PROVIDER_ALIASES: Record<string, string> = {
 
 /** Collapse local collector names and server integration slugs to one icon key. */
 function normalizeProviderKey(provider: string): string {
-  const key = provider.trim().toLowerCase().replace(/[\s_]+/g, '-');
+  const key = provider
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, '-');
   if (key === 't3-code' || key === 't3code' || key === 't3') return 't3code';
 
   if (key === 'claude-code' || key.startsWith('claude')) return 'claude-code';
@@ -265,23 +268,21 @@ export function ProviderIcon({
     }
 
     const monoClass = asset.invertInDark
-      ? !onLightBackground ? 'dark:invert' : ''
+      ? !onLightBackground
+        ? 'dark:invert'
+        : ''
       : asset.monochrome
-      ? isSelected
-        ? 'invert'
-        : !onLightBackground && !asset.darkSrc
-          ? 'dark:invert'
-          : ''
-      : '';
+        ? isSelected
+          ? 'invert'
+          : !onLightBackground && !asset.darkSrc
+            ? 'dark:invert'
+            : ''
+        : '';
 
     // Fixed light containers (bg-white) keep the light artwork even in dark mode.
     if (asset.darkSrc && !onLightBackground) {
       return (
-        <span
-          aria-hidden
-          className={`inline-grid shrink-0 ${className}`}
-          style={{ height: size, width: size }}
-        >
+        <span aria-hidden className={`inline-grid shrink-0 ${className}`} style={{ height: size, width: size }}>
           <img
             alt=""
             className={`col-start-1 row-start-1 object-contain dark:hidden ${monoClass}`}
@@ -316,43 +317,19 @@ export function ProviderIcon({
   }
 
   if (key === 'droid') {
-    return (
-      <DroidIcon
-        className={className}
-        size={size}
-        style={{ color: svgColor }}
-      />
-    );
+    return <DroidIcon className={className} size={size} style={{ color: svgColor }} />;
   }
 
   if (key === 'zed') {
-    return (
-      <ZedIcon
-        className={className}
-        size={size}
-        style={{ color: svgColor }}
-      />
-    );
+    return <ZedIcon className={className} size={size} style={{ color: svgColor }} />;
   }
 
   if (key === 'warp') {
-    return (
-      <WarpIcon
-        className={className}
-        size={size}
-        style={{ color: svgColor }}
-      />
-    );
+    return <WarpIcon className={className} size={size} style={{ color: svgColor }} />;
   }
 
   if (key === 'dsh') {
-    return (
-      <DeepSeekHarnessIcon
-        className={className}
-        size={size}
-        style={{ color: svgColor }}
-      />
-    );
+    return <DeepSeekHarnessIcon className={className} size={size} style={{ color: svgColor }} />;
   }
 
   return <PlaceholderIcon className={className} size={size} style={{ color: svgColor }} />;
@@ -460,15 +437,7 @@ export function ProviderSvgIcon({
   );
 }
 
-function ZedIcon({
-  className,
-  size,
-  style,
-}: {
-  className: string;
-  size: number;
-  style?: CSSProperties;
-}): ReactNode {
+function ZedIcon({ className, size, style }: { className: string; size: number; style?: CSSProperties }): ReactNode {
   return (
     <svg
       aria-hidden
@@ -488,15 +457,7 @@ function ZedIcon({
   );
 }
 
-function WarpIcon({
-  className,
-  size,
-  style,
-}: {
-  className: string;
-  size: number;
-  style?: CSSProperties;
-}): ReactNode {
+function WarpIcon({ className, size, style }: { className: string; size: number; style?: CSSProperties }): ReactNode {
   return (
     <svg
       aria-hidden
@@ -536,15 +497,7 @@ function DeepSeekHarnessIcon({
   );
 }
 
-function DroidIcon({
-  className,
-  size,
-  style,
-}: {
-  className: string;
-  size: number;
-  style?: CSSProperties;
-}): ReactNode {
+function DroidIcon({ className, size, style }: { className: string; size: number; style?: CSSProperties }): ReactNode {
   return (
     <svg
       aria-hidden
@@ -569,15 +522,7 @@ function DroidIcon({
   );
 }
 
-function PlaceholderIcon({
-  className,
-  size,
-  style,
-}: {
-  className: string;
-  size: number;
-  style: CSSProperties;
-}) {
+function PlaceholderIcon({ className, size, style }: { className: string; size: number; style: CSSProperties }) {
   return (
     <svg
       aria-hidden

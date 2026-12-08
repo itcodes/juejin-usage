@@ -17,12 +17,7 @@ import { dailyModelKey } from './daily-model-key.js';
 import { normalizeProjectName } from './project-label.js';
 import { computeRowCost, computeTokens, roundCostUsd } from './pricing/index.js';
 import { ingestBucketKey } from './queue/keys.js';
-import {
-  DEFAULT_STATS_TIMEZONE,
-  localDateAndHour,
-  localDateDaysAgo,
-  localDateNow,
-} from './timezone.js';
+import { DEFAULT_STATS_TIMEZONE, localDateAndHour, localDateDaysAgo, localDateNow } from './timezone.js';
 
 export function aggregateUsageSummary(
   rows: QueueBucket[],
@@ -35,10 +30,7 @@ export function aggregateUsageSummary(
       tokens: number;
       costUsd: number;
       localMetrics: LocalUsageMetrics;
-      models: Map<
-        string,
-        { tokens: number; costUsd: number; localMetrics: LocalUsageMetrics }
-      >;
+      models: Map<string, { tokens: number; costUsd: number; localMetrics: LocalUsageMetrics }>;
     }
   >();
   let totalTokens = 0;
@@ -58,17 +50,11 @@ export function aggregateUsageSummary(
       tokens: 0,
       costUsd: 0,
       localMetrics: emptyLocalMetrics(),
-      models: new Map<
-        string,
-        { tokens: number; costUsd: number; localMetrics: LocalUsageMetrics }
-      >(),
+      models: new Map<string, { tokens: number; costUsd: number; localMetrics: LocalUsageMetrics }>(),
     };
     src.tokens += tokens;
     src.costUsd += cost;
-    src.localMetrics = mergeLocalMetrics([
-      src.localMetrics,
-      metricsFromBucket(row),
-    ]);
+    src.localMetrics = mergeLocalMetrics([src.localMetrics, metricsFromBucket(row)]);
 
     const model = src.models.get(row.model) ?? {
       tokens: 0,
@@ -77,10 +63,7 @@ export function aggregateUsageSummary(
     };
     model.tokens += tokens;
     model.costUsd += cost;
-    model.localMetrics = mergeLocalMetrics([
-      model.localMetrics,
-      metricsFromBucket(row),
-    ]);
+    model.localMetrics = mergeLocalMetrics([model.localMetrics, metricsFromBucket(row)]);
     src.models.set(row.model, model);
     bySourceMap.set(row.source, src);
 
@@ -113,9 +96,7 @@ export function aggregateUsageSummary(
   return {
     localMetrics: aggregateLocalMetrics(rows),
     todayLocalMetrics: aggregateLocalMetrics(
-      rows.filter(
-        (row) => localDateAndHour(row.hour_start, timeZone).date === today,
-      ),
+      rows.filter((row) => localDateAndHour(row.hour_start, timeZone).date === today),
     ),
     totalTokens,
     totalCostUsd: roundCostUsd(totalCostUsd),
@@ -133,9 +114,7 @@ export function aggregateForIngest(rows: QueueBucket[]): IngestBucket[] {
     if (row.collector === 'trae-global-api') continue;
     const key = ingestBucketKey(row);
     const reported =
-      row.reported_cost_usd != null &&
-      Number.isFinite(row.reported_cost_usd) &&
-      row.reported_cost_usd > 0
+      row.reported_cost_usd != null && Number.isFinite(row.reported_cost_usd) && row.reported_cost_usd > 0
         ? row.reported_cost_usd
         : undefined;
     const existing = map.get(key);
@@ -175,10 +154,7 @@ function pct(part: number, total: number): number {
   return Math.round((part / total) * 1000) / 10;
 }
 
-function statsSinceLocalDate(
-  statsSince: string,
-  timeZone: string,
-): string {
+function statsSinceLocalDate(statsSince: string, timeZone: string): string {
   if (/^\d{4}-\d{2}-\d{2}$/.test(statsSince)) return statsSince;
   return localDateAndHour(statsSince, timeZone).date;
 }
@@ -206,12 +182,7 @@ export function aggregateDaily(
   timeZone: string = DEFAULT_STATS_TIMEZONE,
   options?: { fromDate?: string; toDate?: string },
 ): DailyUsageResponse {
-  const { fromDate, toDate, statsSinceDate } = resolveAggregateWindow(
-    days,
-    statsSince,
-    timeZone,
-    options,
-  );
+  const { fromDate, toDate, statsSinceDate } = resolveAggregateWindow(days, statsSince, timeZone, options);
 
   const byDay = new Map<
     string,
@@ -223,10 +194,7 @@ export function aggregateDaily(
       cachedInputTokens: number;
       cacheCreationInputTokens: number;
       localMetrics: LocalUsageMetrics;
-      sources: Map<
-        string,
-        { tokens: number; costUsd: number; localMetrics: LocalUsageMetrics }
-      >;
+      sources: Map<string, { tokens: number; costUsd: number; localMetrics: LocalUsageMetrics }>;
       models: Map<string, number>;
       projects: Map<string, { tokens: number; models: Map<string, number> }>;
     }
@@ -241,20 +209,18 @@ export function aggregateDaily(
     const inputTokens = row.input_tokens || 0;
     const outputTokens = row.output_tokens || 0;
     const cost = computeRowCost(row);
-    const day =
-      byDay.get(date) ??
-      {
-        tokens: 0,
-        costUsd: 0,
-        inputTokens: 0,
-        outputTokens: 0,
-        cachedInputTokens: 0,
-        cacheCreationInputTokens: 0,
-        localMetrics: emptyLocalMetrics(),
-        sources: new Map(),
-        models: new Map<string, number>(),
-        projects: new Map(),
-      };
+    const day = byDay.get(date) ?? {
+      tokens: 0,
+      costUsd: 0,
+      inputTokens: 0,
+      outputTokens: 0,
+      cachedInputTokens: 0,
+      cacheCreationInputTokens: 0,
+      localMetrics: emptyLocalMetrics(),
+      sources: new Map(),
+      models: new Map<string, number>(),
+      projects: new Map(),
+    };
     day.tokens += tokens;
     day.costUsd += cost;
     day.inputTokens += inputTokens;
@@ -301,16 +267,12 @@ export function aggregateDaily(
         source,
         costUsd: roundCostUsd(data.costUsd),
       })),
-      models: Object.fromEntries(
-        Array.from(v.models.entries()).sort((a, b) => b[1] - a[1]),
-      ),
+      models: Object.fromEntries(Array.from(v.models.entries()).sort((a, b) => b[1] - a[1])),
       projects: Array.from(v.projects.entries())
         .map(([project, p]) => ({
           project,
           tokens: p.tokens,
-          models: Object.fromEntries(
-            Array.from(p.models.entries()).sort((a, b) => b[1] - a[1]),
-          ),
+          models: Object.fromEntries(Array.from(p.models.entries()).sort((a, b) => b[1] - a[1])),
         }))
         .sort((a, b) => b.tokens - a.tokens),
     }))
@@ -330,12 +292,7 @@ export function aggregateHourly(
   timeZone: string = DEFAULT_STATS_TIMEZONE,
   bounds?: { fromDate?: string; toDate?: string },
 ): HourlyUsageResponse {
-  const { fromDate, toDate, statsSinceDate } = resolveAggregateWindow(
-    days,
-    statsSince,
-    timeZone,
-    bounds,
-  );
+  const { fromDate, toDate, statsSinceDate } = resolveAggregateWindow(days, statsSince, timeZone, bounds);
 
   const byHour = new Map<
     string,
@@ -376,10 +333,7 @@ export function aggregateHourly(
     existing.inputTokens += row.input_tokens || 0;
     existing.outputTokens += row.output_tokens || 0;
     existing.cachedInputTokens += row.cached_input_tokens || 0;
-    existing.localMetrics = mergeLocalMetrics([
-      existing.localMetrics,
-      metricsFromBucket(row),
-    ]);
+    existing.localMetrics = mergeLocalMetrics([existing.localMetrics, metricsFromBucket(row)]);
     byHour.set(key, existing);
   }
 
@@ -388,12 +342,7 @@ export function aggregateHourly(
       ...h,
       costUsd: roundCostUsd(h.costUsd),
     }))
-    .sort(
-      (a, b) =>
-        a.date.localeCompare(b.date) ||
-        a.hour - b.hour ||
-        a.source.localeCompare(b.source),
-    );
+    .sort((a, b) => a.date.localeCompare(b.date) || a.hour - b.hour || a.source.localeCompare(b.source));
 
   return { hours, timeZone };
 }
@@ -405,12 +354,7 @@ export function aggregateModelBreakdown(
   timeZone: string = DEFAULT_STATS_TIMEZONE,
   bounds?: { fromDate?: string; toDate?: string },
 ): ModelBreakdownResponse {
-  const { fromDate, toDate, statsSinceDate } = resolveAggregateWindow(
-    days,
-    statsSince,
-    timeZone,
-    bounds,
-  );
+  const { fromDate, toDate, statsSinceDate } = resolveAggregateWindow(days, statsSince, timeZone, bounds);
 
   const byModel = new Map<
     string,
@@ -459,10 +403,7 @@ export function aggregateModelBreakdown(
     };
     entry.tokens += tokens;
     entry.costUsd += cost;
-    entry.localMetrics = mergeLocalMetrics([
-      entry.localMetrics,
-      metricsFromBucket(row),
-    ]);
+    entry.localMetrics = mergeLocalMetrics([entry.localMetrics, metricsFromBucket(row)]);
     byModel.set(key, entry);
 
     const projectName = normalizeProjectName(row.project || 'unknown');
@@ -475,10 +416,7 @@ export function aggregateModelBreakdown(
     };
     project.tokens += tokens;
     project.costUsd += cost;
-    project.localMetrics = mergeLocalMetrics([
-      project.localMetrics,
-      metricsFromBucket(row),
-    ]);
+    project.localMetrics = mergeLocalMetrics([project.localMetrics, metricsFromBucket(row)]);
     const projectModel = project.models.get(key) ?? {
       model: row.model,
       source: row.source,
@@ -488,10 +426,7 @@ export function aggregateModelBreakdown(
     };
     projectModel.tokens += tokens;
     projectModel.costUsd += cost;
-    projectModel.localMetrics = mergeLocalMetrics([
-      projectModel.localMetrics,
-      metricsFromBucket(row),
-    ]);
+    projectModel.localMetrics = mergeLocalMetrics([projectModel.localMetrics, metricsFromBucket(row)]);
     project.models.set(key, projectModel);
     byProject.set(projectName, project);
     totalTokens += tokens;

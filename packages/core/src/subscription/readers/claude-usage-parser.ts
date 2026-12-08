@@ -3,28 +3,51 @@ import type { ClaudeRateLimitWindow } from '../shared/claude-subscription.js';
 const HOUR_MS = 3_600_000;
 const MONTH_NAMES = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
 const ACCOUNT_ERRORS = [
-  'unauthorized', 'forbidden', 'signed out', 'not signed in', 'not logged in',
-  'sign-in expired', 'sign-in has expired', 'authentication failed',
-  'authentication required', 'invalid token', 'invalid access token',
-  'session limit', 'usage limit', 'hit your limit', 'using your overages',
+  'unauthorized',
+  'forbidden',
+  'signed out',
+  'not signed in',
+  'not logged in',
+  'sign-in expired',
+  'sign-in has expired',
+  'authentication failed',
+  'authentication required',
+  'invalid token',
+  'invalid access token',
+  'session limit',
+  'usage limit',
+  'hit your limit',
+  'using your overages',
 ];
 
 function refused(text: string): boolean {
   const lower = text.toLowerCase();
-  return /\b(?:401|403)\b/.test(lower) || ACCOUNT_ERRORS.some(message => lower.includes(message));
+  return /\b(?:401|403)\b/.test(lower) || ACCOUNT_ERRORS.some((message) => lower.includes(message));
 }
 
 function calendarFormatter(zone: string): Intl.DateTimeFormat {
   return new Intl.DateTimeFormat('en-GB', {
-    timeZone: zone, year: 'numeric', month: 'numeric', day: 'numeric',
-    hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23',
+    timeZone: zone,
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+    second: 'numeric',
+    hourCycle: 'h23',
   });
 }
 
 function calendarStamp(formatter: Intl.DateTimeFormat, instant: number): number {
-  const fields = Object.fromEntries(formatter.formatToParts(instant).map(part => [part.type, part.value]));
-  return Date.UTC(Number(fields.year), Number(fields.month) - 1, Number(fields.day),
-    Number(fields.hour), Number(fields.minute), Number(fields.second));
+  const fields = Object.fromEntries(formatter.formatToParts(instant).map((part) => [part.type, part.value]));
+  return Date.UTC(
+    Number(fields.year),
+    Number(fields.month) - 1,
+    Number(fields.day),
+    Number(fields.hour),
+    Number(fields.minute),
+    Number(fields.second),
+  );
 }
 
 /** Find real instants for a provider's local clock, including both DST-fold offsets. */
@@ -45,8 +68,11 @@ export function parseClaudeResetTime(input: string, now: Date, spanHours: number
   let formatter = calendarFormatter(Intl.DateTimeFormat().resolvedOptions().timeZone);
   const zoneStart = text.lastIndexOf('(');
   if (zoneStart >= 0 && text.endsWith(')')) {
-    try { formatter = calendarFormatter(text.slice(zoneStart + 1, -1)); }
-    catch { /* Keep the system zone when the provider names an unknown zone. */ }
+    try {
+      formatter = calendarFormatter(text.slice(zoneStart + 1, -1));
+    } catch {
+      /* Keep the system zone when the provider names an unknown zone. */
+    }
     text = text.slice(0, zoneStart).trim();
   }
 
@@ -55,8 +81,11 @@ export function parseClaudeResetTime(input: string, now: Date, spanHours: number
   const hour = Number(clock[1]);
   const minute = Number(clock[2] ?? 0);
   if (hour < 1 || hour > 12 || minute > 59) return null;
-  const hour24 = hour % 12 + (clock[3].toLowerCase() === 'pm' ? 12 : 0);
-  const dateText = text.slice(0, clock.index).replace(/(?:\s+at|,)\s*$/, '').trim();
+  const hour24 = (hour % 12) + (clock[3].toLowerCase() === 'pm' ? 12 : 0);
+  const dateText = text
+    .slice(0, clock.index)
+    .replace(/(?:\s+at|,)\s*$/, '')
+    .trim();
   const localToday = new Date(calendarStamp(formatter, now.getTime()));
   const candidates: number[] = [];
   let explicitYear = false;
@@ -78,22 +107,37 @@ export function parseClaudeResetTime(input: string, now: Date, spanHours: number
     }
   } else {
     for (let dayOffset = -2; dayOffset <= 2; dayOffset++) {
-      candidates.push(...resolveClock(formatter, Date.UTC(localToday.getUTCFullYear(),
-        localToday.getUTCMonth(), localToday.getUTCDate() + dayOffset, hour24, minute)));
+      candidates.push(
+        ...resolveClock(
+          formatter,
+          Date.UTC(
+            localToday.getUTCFullYear(),
+            localToday.getUTCMonth(),
+            localToday.getUTCDate() + dayOffset,
+            hour24,
+            minute,
+          ),
+        ),
+      );
     }
   }
 
   candidates.sort((left, right) => left - right);
   const reference = now.getTime();
   const horizon = reference + (spanHours + 2) * HOUR_MS;
-  const upcoming = candidates.find(instant => instant >= reference && instant <= horizon);
-  const recentDate = dateText ? candidates.find(instant => instant >= reference - 24 * HOUR_MS && instant <= horizon) : undefined;
-  const previous = candidates.filter(instant => instant < reference).at(-1);
-  const chosen = explicitYear ? candidates[0] : upcoming ?? recentDate ?? previous;
+  const upcoming = candidates.find((instant) => instant >= reference && instant <= horizon);
+  const recentDate = dateText
+    ? candidates.find((instant) => instant >= reference - 24 * HOUR_MS && instant <= horizon)
+    : undefined;
+  const previous = candidates.filter((instant) => instant < reference).at(-1);
+  const chosen = explicitYear ? candidates[0] : (upcoming ?? recentDate ?? previous);
   return chosen === undefined ? null : Math.floor(chosen / 1000);
 }
 
-export function parseClaudeUsageResult(output: string, now = new Date()): {
+export function parseClaudeUsageResult(
+  output: string,
+  now = new Date(),
+): {
   fiveHour: ClaudeRateLimitWindow | null;
   sevenDay: ClaudeRateLimitWindow | null;
   denied: boolean;
@@ -101,10 +145,13 @@ export function parseClaudeUsageResult(output: string, now = new Date()): {
 } {
   const empty = { fiveHour: null, sevenDay: null, denied: false, isError: true };
   let decoded: unknown;
-  try { decoded = JSON.parse(output); }
-  catch { return { ...empty, denied: refused(output) }; }
+  try {
+    decoded = JSON.parse(output);
+  } catch {
+    return { ...empty, denied: refused(output) };
+  }
   if (Array.isArray(decoded)) {
-    decoded = decoded.filter(item => item && typeof item === 'object' && item.type === 'result').at(-1);
+    decoded = decoded.filter((item) => item && typeof item === 'object' && item.type === 'result').at(-1);
   }
   if (!decoded || typeof decoded !== 'object') return empty;
   const envelope = decoded as Record<string, unknown>;
@@ -118,7 +165,10 @@ export function parseClaudeUsageResult(output: string, now = new Date()): {
       const separator = line.indexOf(':');
       const label = line.slice(0, separator).trim();
       if (separator < 0 || !['Current session', 'Current week', 'Current week (all models)'].includes(label)) continue;
-      const fragments = line.slice(separator + 1).split('·').map(fragment => fragment.trim());
+      const fragments = line
+        .slice(separator + 1)
+        .split('·')
+        .map((fragment) => fragment.trim());
       const percent = /^(\d+(?:\.\d+)?)%\s+used$/.exec(fragments[0]);
       if (!percent) continue;
       const value = Number(percent[1]);
@@ -126,7 +176,7 @@ export function parseClaudeUsageResult(output: string, now = new Date()): {
       const session = label === 'Current session';
       const key = session ? 'fiveHour' : 'sevenDay';
       if (windows.has(key)) continue;
-      const reset = fragments.find(fragment => fragment.startsWith('resets '));
+      const reset = fragments.find((fragment) => fragment.startsWith('resets '));
       windows.set(key, {
         usedPercent: Math.max(0, Math.min(100, value)),
         resetsAt: reset ? parseClaudeResetTime(reset.slice(7), now, session ? 5 : 168) : null,

@@ -4,11 +4,7 @@ import type { Context } from 'hono';
 import { cors } from 'hono/cors';
 
 import type { LocalApiDeps } from './state.js';
-import {
-  aggregateDaily,
-  aggregateHourly,
-  aggregateModelBreakdown,
-} from '../aggregate.js';
+import { aggregateDaily, aggregateHourly, aggregateModelBreakdown } from '../aggregate.js';
 import { resolveLinkedUserId, resolveLocalCollectSince, saveConfig } from '../config.js';
 import { LEADERBOARD_DEFAULT_LIMIT } from '../leaderboard.js';
 import type {
@@ -23,18 +19,8 @@ import type {
 } from '../types.js';
 import { normalizeSyncSource } from '../sync/index.js';
 import { normalizeApiUrl, uploadToServer } from '../upload/index.js';
-import {
-  applyCalibrateSelectedDates,
-  buildCalibratePreview,
-  fetchUsageDevices,
-} from '../upload/calibrate.js';
-import {
-  ensureLocalCollectRange,
-  getHookStatus,
-  getUsageSummary,
-  runSync,
-  getSyncStatusPayload,
-} from './state.js';
+import { applyCalibrateSelectedDates, buildCalibratePreview, fetchUsageDevices } from '../upload/calibrate.js';
+import { ensureLocalCollectRange, getHookStatus, getUsageSummary, runSync, getSyncStatusPayload } from './state.js';
 
 function ok<T>(data: T) {
   return { success: true as const, message: 'ok', data };
@@ -46,8 +32,7 @@ function stripWrappingQuotes(raw: string | null | undefined): string | null {
   if (!value) return null;
   if (
     value.length >= 2 &&
-    ((value.startsWith('"') && value.endsWith('"')) ||
-      (value.startsWith("'") && value.endsWith("'")))
+    ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'")))
   ) {
     value = value.slice(1, -1).trim() || null;
   }
@@ -65,8 +50,7 @@ function looksLikePlainJuejinUserId(value: string): boolean {
 function toConfigView(config: TudConfig): TudConfigView {
   const token = normalizeStoredToken(config.juejin.token);
   const originUserId =
-    stripWrappingQuotes(config.juejin.originUserId) ||
-    (token && looksLikePlainJuejinUserId(token) ? token : null);
+    stripWrappingQuotes(config.juejin.originUserId) || (token && looksLikePlainJuejinUserId(token) ? token : null);
   const userName = config.juejin.userName?.trim() || null;
   const avatarLarge = config.juejin.avatarLarge?.trim() || null;
   return {
@@ -109,7 +93,7 @@ async function fetchJuejinProfile(userId: string): Promise<JuejinProfile | null>
     url.searchParams.set('user_id', userId);
     const response = await fetch(url, { signal: AbortSignal.timeout(2_000) });
     if (!response.ok) return null;
-    const body = await response.json() as {
+    const body = (await response.json()) as {
       err_no?: unknown;
       data?: { user_id?: unknown; user_name?: unknown; avatar_large?: unknown };
     } | null;
@@ -126,39 +110,24 @@ async function fetchJuejinProfile(userId: string): Promise<JuejinProfile | null>
 
 const LEADERBOARD_DEFAULT_DAYS = 30;
 
-function parseClampedInteger(
-  raw: string | undefined,
-  fallback: number,
-  min: number,
-  max: number,
-): number | null {
+function parseClampedInteger(raw: string | undefined, fallback: number, min: number, max: number): number | null {
   if (raw === undefined || raw === '') return fallback;
   const parsed = Number(raw);
   if (!Number.isFinite(parsed) || !Number.isInteger(parsed)) return null;
   return Math.min(max, Math.max(min, parsed));
 }
 
-function parseLeaderboardMetric(
-  raw: string | undefined,
-): LeaderboardMetric | null {
+function parseLeaderboardMetric(raw: string | undefined): LeaderboardMetric | null {
   if (raw === undefined || raw === '') return 'tokens';
   return raw === 'cost' || raw === 'tokens' ? raw : null;
 }
 
-function parseLeaderboardRange(
-  raw: string | undefined,
-): LeaderboardRange | null {
+function parseLeaderboardRange(raw: string | undefined): LeaderboardRange | null {
   if (raw === undefined || raw === '') return 'week';
-  return raw === 'today' || raw === 'week' || raw === 'month' || raw === 'all'
-    ? raw
-    : null;
+  return raw === 'today' || raw === 'week' || raw === 'month' || raw === 'all' ? raw : null;
 }
 
-function unconfiguredLeaderboard(
-  days: number,
-  limit: number,
-  metric: LeaderboardMetric,
-): LeaderboardResponse {
+function unconfiguredLeaderboard(days: number, limit: number, metric: LeaderboardMetric): LeaderboardResponse {
   return {
     configured: false,
     metric,
@@ -180,10 +149,7 @@ function emptyLeaderboardBoard(metric: LeaderboardMetric): LeaderboardBoard {
   };
 }
 
-function unconfiguredLeaderboardOverview(
-  range: LeaderboardRange,
-  limit: number,
-): LeaderboardOverviewResponse {
+function unconfiguredLeaderboardOverview(range: LeaderboardRange, limit: number): LeaderboardOverviewResponse {
   const emptyBoards = () => ({
     cost: emptyLeaderboardBoard('cost'),
     tokens: emptyLeaderboardBoard('tokens'),
@@ -255,7 +221,7 @@ async function fetchLeaderboardUpstream<T>(
 
   let upstream: { success?: boolean; data?: T | null };
   try {
-    upstream = await response.json() as typeof upstream;
+    upstream = (await response.json()) as typeof upstream;
   } catch {
     return { ok: false, status: 502, message: 'LEADERBOARD_UPSTREAM_ERROR' };
   }
@@ -265,9 +231,7 @@ async function fetchLeaderboardUpstream<T>(
   return { ok: true, data: upstream.data };
 }
 
-function mapUpstreamError(
-  upstream: Extract<LeaderboardUpstreamResult<unknown>, { ok: false }>,
-) {
+function mapUpstreamError(upstream: Extract<LeaderboardUpstreamResult<unknown>, { ok: false }>) {
   return {
     body: { success: false as const, message: upstream.message, data: null },
     status: upstream.status,
@@ -289,9 +253,7 @@ export function createLocalApiApp(deps: LocalApiDeps): Hono {
     const userId = view.juejin.originUserId;
     if (!view.juejin.userId || !userId || !looksLikePlainJuejinUserId(userId)) return view;
 
-    if (
-      !profileCache || profileCache.userId !== userId || profileCache.expiresAt <= Date.now()
-    ) {
+    if (!profileCache || profileCache.userId !== userId || profileCache.expiresAt <= Date.now()) {
       const entry = {
         userId,
         expiresAt: Date.now() + 5 * 60_000,
@@ -358,32 +320,17 @@ export function createLocalApiApp(deps: LocalApiDeps): Hono {
     const statsSince = resolveLocalCollectSince(config);
     if (deps.aggregateCache) {
       await deps.aggregateCache.ensureLoaded();
-      return c.json(
-        ok(deps.aggregateCache.getModelBreakdown(rows, days, statsSince)),
-      );
+      return c.json(ok(deps.aggregateCache.getModelBreakdown(rows, days, statsSince)));
     }
     return c.json(ok(aggregateModelBreakdown(rows, days, statsSince)));
   });
 
   app.get('/functions/tud-leaderboard', async (c) => {
-    const days = parseClampedInteger(
-      c.req.query('days'),
-      LEADERBOARD_DEFAULT_DAYS,
-      1,
-      365,
-    );
-    const limit = parseClampedInteger(
-      c.req.query('limit'),
-      LEADERBOARD_DEFAULT_LIMIT,
-      1,
-      LEADERBOARD_DEFAULT_LIMIT,
-    );
+    const days = parseClampedInteger(c.req.query('days'), LEADERBOARD_DEFAULT_DAYS, 1, 365);
+    const limit = parseClampedInteger(c.req.query('limit'), LEADERBOARD_DEFAULT_LIMIT, 1, LEADERBOARD_DEFAULT_LIMIT);
     const metric = parseLeaderboardMetric(c.req.query('metric'));
     if (days === null || limit === null || metric === null) {
-      return c.json(
-        { success: false, message: 'INVALID_REQUEST', data: null },
-        400,
-      );
+      return c.json({ success: false, message: 'INVALID_REQUEST', data: null }, 400);
     }
     const config = deps.getConfig();
     const apiUrl = config.juejin.apiUrl?.trim().replace(/\/$/, '');
@@ -398,44 +345,24 @@ export function createLocalApiApp(deps: LocalApiDeps): Hono {
     url.searchParams.set('limit', String(limit));
     url.searchParams.set('metric', metric);
 
-    const upstream = await fetchLeaderboardUpstream<LeaderboardResponse>(
-      url,
-      token,
-    );
+    const upstream = await fetchLeaderboardUpstream<LeaderboardResponse>(url, token);
     if (!upstream.ok) {
       if (upstream.status === 401) {
-        return c.json(
-          { success: false, message: upstream.message, data: null },
-          401,
-        );
+        return c.json({ success: false, message: upstream.message, data: null }, 401);
       }
       if (upstream.status === 429) {
-        return c.json(
-          { success: false, message: upstream.message, data: null },
-          429,
-        );
+        return c.json({ success: false, message: upstream.message, data: null }, 429);
       }
-      return c.json(
-        { success: false, message: upstream.message, data: null },
-        502,
-      );
+      return c.json({ success: false, message: upstream.message, data: null }, 502);
     }
     return c.json(ok(upstream.data));
   });
 
   app.get('/functions/tud-leaderboard-overview', async (c) => {
     const range = parseLeaderboardRange(c.req.query('range'));
-    const limit = parseClampedInteger(
-      c.req.query('limit'),
-      LEADERBOARD_DEFAULT_LIMIT,
-      1,
-      LEADERBOARD_DEFAULT_LIMIT,
-    );
+    const limit = parseClampedInteger(c.req.query('limit'), LEADERBOARD_DEFAULT_LIMIT, 1, LEADERBOARD_DEFAULT_LIMIT);
     if (range === null || limit === null) {
-      return c.json(
-        { success: false, message: 'INVALID_REQUEST', data: null },
-        400,
-      );
+      return c.json({ success: false, message: 'INVALID_REQUEST', data: null }, 400);
     }
 
     const config = deps.getConfig();
@@ -449,27 +376,15 @@ export function createLocalApiApp(deps: LocalApiDeps): Hono {
     url.searchParams.set('range', range);
     url.searchParams.set('limit', String(limit));
 
-    const upstream = await fetchLeaderboardUpstream<LeaderboardOverviewResponse>(
-      url,
-      token,
-    );
+    const upstream = await fetchLeaderboardUpstream<LeaderboardOverviewResponse>(url, token);
     if (!upstream.ok) {
       if (upstream.status === 401) {
-        return c.json(
-          { success: false, message: upstream.message, data: null },
-          401,
-        );
+        return c.json({ success: false, message: upstream.message, data: null }, 401);
       }
       if (upstream.status === 429) {
-        return c.json(
-          { success: false, message: upstream.message, data: null },
-          429,
-        );
+        return c.json({ success: false, message: upstream.message, data: null }, 429);
       }
-      return c.json(
-        { success: false, message: upstream.message, data: null },
-        502,
-      );
+      return c.json({ success: false, message: upstream.message, data: null }, 502);
     }
     return c.json(ok(upstream.data));
   });
@@ -483,10 +398,7 @@ export function createLocalApiApp(deps: LocalApiDeps): Hono {
     }
 
     const url = new URL(`${apiUrl}/functions/tud-leaderboard-preference`);
-    const upstream = await fetchLeaderboardUpstream<LeaderboardPreference>(
-      url,
-      token,
-    );
+    const upstream = await fetchLeaderboardUpstream<LeaderboardPreference>(url, token);
     if (!upstream.ok) {
       const mapped = mapUpstreamError(upstream);
       return c.json(mapped.body, mapped.status);
@@ -499,39 +411,26 @@ export function createLocalApiApp(deps: LocalApiDeps): Hono {
     try {
       body = await c.req.json<LeaderboardPreference>();
     } catch {
-      return c.json(
-        { success: false, message: 'INVALID_REQUEST', data: null },
-        400,
-      );
+      return c.json({ success: false, message: 'INVALID_REQUEST', data: null }, 400);
     }
     if (typeof body?.hideFromLeaderboard !== 'boolean') {
-      return c.json(
-        { success: false, message: 'INVALID_REQUEST', data: null },
-        400,
-      );
+      return c.json({ success: false, message: 'INVALID_REQUEST', data: null }, 400);
     }
 
     const config = deps.getConfig();
     const apiUrl = config.juejin.apiUrl?.trim().replace(/\/$/, '');
     const token = config.juejin.token?.trim();
     if (!config.juejin.enabled || !apiUrl || !token) {
-      return c.json(
-        { success: false, message: 'LEADERBOARD_UNAVAILABLE', data: null },
-        502,
-      );
+      return c.json({ success: false, message: 'LEADERBOARD_UNAVAILABLE', data: null }, 502);
     }
 
     const url = new URL(`${apiUrl}/functions/tud-leaderboard-preference`);
-    const upstream = await fetchLeaderboardUpstream<LeaderboardPreference>(
-      url,
-      token,
-      {
-        method: 'PUT',
-        body: JSON.stringify({
-          hideFromLeaderboard: body.hideFromLeaderboard,
-        }),
-      },
-    );
+    const upstream = await fetchLeaderboardUpstream<LeaderboardPreference>(url, token, {
+      method: 'PUT',
+      body: JSON.stringify({
+        hideFromLeaderboard: body.hideFromLeaderboard,
+      }),
+    });
     if (!upstream.ok) {
       const mapped = mapUpstreamError(upstream);
       return c.json(mapped.body, mapped.status);
@@ -542,9 +441,7 @@ export function createLocalApiApp(deps: LocalApiDeps): Hono {
   app.get('/functions/tud-sync-status', async (c) => {
     const config = deps.getConfig();
     const rows = deps.bucketStore.getRows();
-    const hooks = deps.getHookStatus
-      ? await deps.getHookStatus()
-      : await getHookStatus(deps.dataDir);
+    const hooks = deps.getHookStatus ? await deps.getHookStatus() : await getHookStatus(deps.dataDir);
     return c.json(ok(await getSyncStatusPayload(deps.dataDir, config, rows, hooks)));
   });
 
@@ -593,9 +490,7 @@ export function createLocalApiApp(deps: LocalApiDeps): Hono {
         }
       }
       if (body.juejin.originUserId !== undefined) {
-        config.juejin.originUserId = stripWrappingQuotes(
-          body.juejin.originUserId,
-        );
+        config.juejin.originUserId = stripWrappingQuotes(body.juejin.originUserId);
       }
       if (body.juejin.userName !== undefined) {
         config.juejin.userName = body.juejin.userName?.trim() || null;
@@ -610,26 +505,24 @@ export function createLocalApiApp(deps: LocalApiDeps): Hono {
     // provide an onConfigChange callback.
     activeConfig.juejin = config.juejin;
     deps.onConfigChange?.(activeConfig);
-    if (body.juejin && (
-      body.juejin.token !== undefined || body.juejin.originUserId !== undefined ||
-      body.juejin.userName !== undefined || body.juejin.avatarLarge !== undefined
-    )) {
+    if (
+      body.juejin &&
+      (body.juejin.token !== undefined ||
+        body.juejin.originUserId !== undefined ||
+        body.juejin.userName !== undefined ||
+        body.juejin.avatarLarge !== undefined)
+    ) {
       profileCache = null;
     }
 
     const nextApiUrl = normalizeApiUrl(config.juejin.apiUrl ?? '');
     const nextToken = config.juejin.token?.trim() || null;
     const remoteChanged =
-      nextApiUrl !== prevApiUrl ||
-      nextToken !== prevToken ||
-      (config.juejin.enabled && !prevEnabled);
+      nextApiUrl !== prevApiUrl || nextToken !== prevToken || (config.juejin.enabled && !prevEnabled);
 
     if (config.juejin.enabled && remoteChanged && nextApiUrl && nextToken) {
       void uploadToServer(deps.dataDir, config, { fullScan: true }).catch((err) => {
-        console.warn(
-          '换远端后自动补报失败:',
-          err instanceof Error ? err.message : err,
-        );
+        console.warn('换远端后自动补报失败:', err instanceof Error ? err.message : err);
       });
     }
 
@@ -648,10 +541,7 @@ export function createLocalApiApp(deps: LocalApiDeps): Hono {
     // zero parsers behind a success envelope.
     const filter = normalizeSyncSource(source);
     if (filter === null) {
-      return c.json(
-        { success: false, message: 'UNKNOWN_SYNC_SOURCE', data: null },
-        400,
-      );
+      return c.json({ success: false, message: 'UNKNOWN_SYNC_SOURCE', data: null }, 400);
     }
     const result = await runSync(deps, filter);
     return c.json(
@@ -678,12 +568,8 @@ export function createLocalApiApp(deps: LocalApiDeps): Hono {
           expanded: result.expanded,
           localCollectSince: resolveLocalCollectSince(result.config),
           statsSince: result.config.statsSince,
-          sync: result.sync
-            ? { ok: result.sync.ok, results: result.sync.results }
-            : null,
-          message: result.expanded
-            ? 'local range expanded and synced'
-            : 'local range already covered',
+          sync: result.sync ? { ok: result.sync.ok, results: result.sync.results } : null,
+          message: result.expanded ? 'local range expanded and synced' : 'local range already covered',
         }),
       );
     } catch (err) {
@@ -700,10 +586,7 @@ export function createLocalApiApp(deps: LocalApiDeps): Hono {
     const apiUrl = normalizeApiUrl(config.juejin.apiUrl ?? '');
     const token = config.juejin.token?.trim();
     if (!apiUrl || !token || !resolveLinkedUserId(config.deviceId, token)) {
-      return c.json(
-        { success: false, message: 'NOT_LINKED', data: null },
-        400,
-      );
+      return c.json({ success: false, message: 'NOT_LINKED', data: null }, 400);
     }
     try {
       const devices = await fetchUsageDevices(apiUrl, token);
@@ -744,21 +627,11 @@ export function createLocalApiApp(deps: LocalApiDeps): Hono {
       return c.json({ success: false, message: 'INVALID_JSON', data: null }, 400);
     }
     if (selectedDates.length === 0) {
-      return c.json(
-        { success: false, message: 'NO_DATES_SELECTED', data: null },
-        400,
-      );
+      return c.json({ success: false, message: 'NO_DATES_SELECTED', data: null }, 400);
     }
     try {
-      const result = await applyCalibrateSelectedDates(
-        deps.dataDir,
-        deps.getConfig(),
-        selectedDates,
-      );
-      const preview = await buildCalibratePreview(
-        deps.dataDir,
-        deps.getConfig(),
-      );
+      const result = await applyCalibrateSelectedDates(deps.dataDir, deps.getConfig(), selectedDates);
+      const preview = await buildCalibratePreview(deps.dataDir, deps.getConfig());
       return c.json(ok({ ...result, preview }));
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);

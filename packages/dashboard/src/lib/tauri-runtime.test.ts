@@ -4,15 +4,22 @@ import type { TauriRuntimeSnapshot, TauriUpdateSnapshot } from './tauri-desktop.
 import { shouldShowTauriRuntimeRecovery } from './tauri-runtime.ts';
 
 const update = (status: TauriUpdateSnapshot['status']): TauriUpdateSnapshot => ({
-  status, currentVersion: '2.0.0-next.4', availableVersion: '2.0.0-next.5', message: null,
+  status,
+  currentVersion: '2.0.0-next.4',
+  availableVersion: '2.0.0-next.5',
+  message: null,
 });
 const runtime = (phase: TauriRuntimeSnapshot['phase'], reason: string | null = null): TauriRuntimeSnapshot => ({
-  phase, attempt: 0, reason,
+  phase,
+  attempt: 0,
+  reason,
 });
 
 test('update restart does not flash a recovery banner when the sidecar stops', () => {
   for (const [phase, status] of [
-    ['ready', 'downloaded'], ['ready', 'installing'], ['stopped', 'installing'],
+    ['ready', 'downloaded'],
+    ['ready', 'installing'],
+    ['stopped', 'installing'],
   ] as const) {
     assert.equal(shouldShowTauriRuntimeRecovery(runtime(phase), update(status)), false);
   }

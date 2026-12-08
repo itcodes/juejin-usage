@@ -34,7 +34,11 @@ export function FeedbackPopoverTrigger({
         type="button"
         aria-label="微信问题反馈"
         title={label}
-        render={resolvedVariant === 'icon' ? <Button variant="secondary" size="icon-sm" className={cn('cursor-pointer', className)} /> : undefined}
+        render={
+          resolvedVariant === 'icon' ? (
+            <Button variant="secondary" size="icon-sm" className={cn('cursor-pointer', className)} />
+          ) : undefined
+        }
         className={
           resolvedVariant === 'icon'
             ? undefined
@@ -58,9 +62,7 @@ export function FeedbackPopoverTrigger({
       </PopoverTrigger>
       <PopoverContent side={side} align={align} sideOffset={8} aria-label="微信反馈" className="w-48">
         <div>
-          <h3 className="text-left text-sm font-medium text-foreground">
-            微信反馈
-          </h3>
+          <h3 className="text-left text-sm font-medium text-foreground">微信反馈</h3>
           <div className="mt-2 aspect-square overflow-hidden rounded-lg bg-white">
             <img
               alt="Captain 的微信二维码"
@@ -70,9 +72,7 @@ export function FeedbackPopoverTrigger({
               src={WECHAT_QR_SRC}
             />
           </div>
-          <p className="mt-2 text-xs leading-5 text-muted">
-            微信扫码添加 Captain
-          </p>
+          <p className="mt-2 text-xs leading-5 text-muted">微信扫码添加 Captain</p>
         </div>
       </PopoverContent>
     </Popover>

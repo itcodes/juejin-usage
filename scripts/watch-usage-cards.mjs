@@ -12,13 +12,18 @@ let running = false;
 let queued = false;
 
 function run() {
-  if (running) { queued = true; return; }
+  if (running) {
+    queued = true;
+    return;
+  }
   running = true;
   const child = spawn(process.execPath, [buildScript], { stdio: 'inherit' });
   child.on('exit', (code) => {
     running = false;
-    if (queued) { queued = false; run(); }
-    else if (code) console.error(`cards:build exited ${code}`);
+    if (queued) {
+      queued = false;
+      run();
+    } else if (code) console.error(`cards:build exited ${code}`);
   });
 }
 

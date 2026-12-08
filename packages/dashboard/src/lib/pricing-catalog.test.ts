@@ -26,12 +26,18 @@ describe('pricing catalog helpers', () => {
       direction: 'descending',
     });
     const result = filterAndSortPricingCatalog(rows, '', DEFAULT_PRICING_SORT);
-    assert.deepEqual(result.map((row) => row.model), ['Beta', 'Alpha', 'alpha-mini']);
+    assert.deepEqual(
+      result.map((row) => row.model),
+      ['Beta', 'Alpha', 'alpha-mini'],
+    );
   });
 
   it('filters model names case-insensitively after trimming the query', () => {
     const result = filterAndSortPricingCatalog(rows, '  ALPHA ', DEFAULT_PRICING_SORT);
-    assert.deepEqual(result.map((row) => row.model), ['Alpha', 'alpha-mini']);
+    assert.deepEqual(
+      result.map((row) => row.model),
+      ['Alpha', 'alpha-mini'],
+    );
   });
 
   it('keeps only the final model path segment for display', () => {
@@ -59,13 +65,19 @@ describe('pricing catalog helpers', () => {
       column: 'inputOutput',
       direction: 'descending',
     });
-    assert.deepEqual(result.map((row) => row.model), ['Beta', 'Alpha', 'alpha-mini']);
+    assert.deepEqual(
+      result.map((row) => row.model),
+      ['Beta', 'Alpha', 'alpha-mini'],
+    );
   });
 
   it('uses 100 rows per page and creates compact page links', () => {
     assert.equal(PRICING_PAGE_SIZE, 100);
     assert.equal(getPageCount(101), 2);
-    assert.deepEqual(getPricingPage(rows, 2, 2).map((row) => row.model), ['Alpha']);
+    assert.deepEqual(
+      getPricingPage(rows, 2, 2).map((row) => row.model),
+      ['Alpha'],
+    );
     assert.deepEqual(getPaginationItems(10, 5), [1, 'ellipsis', 4, 5, 6, 'ellipsis', 10]);
   });
 });

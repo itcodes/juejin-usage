@@ -4,11 +4,7 @@ import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import type { DailyUsageRow } from '@/lib/api';
 import { buildTokenTrend } from '@/lib/chart-data';
 import { formatTokens, formatUsd } from '@/lib/format';
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from '@/components/ChartPrimitives';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ChartPrimitives';
 
 interface TokenTrendChartProps {
   data: DailyUsageRow[];
@@ -29,27 +25,14 @@ export function TokenTrendChart({ data }: TokenTrendChartProps) {
       </Card.Header>
       <Card.Content>
         {rows.length === 0 ? (
-          <p className="py-12 text-center text-sm text-muted">
-            暂无数据
-          </p>
+          <p className="py-12 text-center text-sm text-muted">暂无数据</p>
         ) : (
           <ChartContainer config={config} className="h-[260px] w-full">
-            <AreaChart
-              data={rows}
-              margin={{ top: 8, right: 16, left: 8, bottom: 0 }}
-            >
+            <AreaChart data={rows} margin={{ top: 8, right: 16, left: 8, bottom: 0 }}>
               <defs>
                 <linearGradient id="tokensFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop
-                    offset="0%"
-                    stopColor="var(--color-tokens)"
-                    stopOpacity={0.4}
-                  />
-                  <stop
-                    offset="100%"
-                    stopColor="var(--color-tokens)"
-                    stopOpacity={0.05}
-                  />
+                  <stop offset="0%" stopColor="var(--color-tokens)" stopOpacity={0.4} />
+                  <stop offset="100%" stopColor="var(--color-tokens)" stopOpacity={0.05} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />

@@ -31,34 +31,24 @@ function getPartsFormatter(timeZone: string): Intl.DateTimeFormat {
  * Map a UTC instant (ISO string or Date) to calendar date + hour in `timeZone`.
  * Example: `2026-07-24T17:00:00.000Z` → `{ date: '2026-07-25', hour: 1 }` in Asia/Shanghai.
  */
-export function localDateAndHour(
-  isoUtc: string | Date,
-  timeZone: string = DEFAULT_STATS_TIMEZONE,
-): LocalDateHour {
+export function localDateAndHour(isoUtc: string | Date, timeZone: string = DEFAULT_STATS_TIMEZONE): LocalDateHour {
   const d = typeof isoUtc === 'string' ? new Date(isoUtc) : isoUtc;
   if (Number.isNaN(d.getTime())) {
     return { date: '1970-01-01', hour: 0 };
   }
   const parts = getPartsFormatter(timeZone).formatToParts(d);
-  const get = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((p) => p.type === type)?.value ?? '';
+  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? '';
   return {
     date: `${get('year')}-${get('month')}-${get('day')}`,
     hour: Number(get('hour')),
   };
 }
 
-export function localDateNow(
-  timeZone: string = DEFAULT_STATS_TIMEZONE,
-  now: Date = new Date(),
-): string {
+export function localDateNow(timeZone: string = DEFAULT_STATS_TIMEZONE, now: Date = new Date()): string {
   return localDateAndHour(now, timeZone).date;
 }
 
-export function localHourNow(
-  timeZone: string = DEFAULT_STATS_TIMEZONE,
-  now: Date = new Date(),
-): number {
+export function localHourNow(timeZone: string = DEFAULT_STATS_TIMEZONE, now: Date = new Date()): number {
   return localDateAndHour(now, timeZone).hour;
 }
 

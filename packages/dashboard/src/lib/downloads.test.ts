@@ -42,46 +42,25 @@ const assets: ReleaseAsset[] = [
 
 describe('detectOsFamily', () => {
   it('detects Windows from UA and platform strings', () => {
-    assert.equal(
-      detectOsFamily(
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
-        'Win32',
-      ),
-      'windows',
-    );
+    assert.equal(detectOsFamily('Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'Win32'), 'windows');
   });
 
   it('detects macOS from Macintosh UA', () => {
-    assert.equal(
-      detectOsFamily(
-        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
-        'MacIntel',
-      ),
-      'macos',
-    );
+    assert.equal(detectOsFamily('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 'MacIntel'), 'macos');
   });
 
   it('treats iPad as macOS for desktop download targeting', () => {
-    assert.equal(
-      detectOsFamily('Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X)'),
-      'macos',
-    );
+    assert.equal(detectOsFamily('Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X)'), 'macos');
   });
 
   it('returns other for Linux', () => {
-    assert.equal(
-      detectOsFamily('Mozilla/5.0 (X11; Linux x86_64)', 'Linux x86_64'),
-      'other',
-    );
+    assert.equal(detectOsFamily('Mozilla/5.0 (X11; Linux x86_64)', 'Linux x86_64'), 'other');
   });
 });
 
 describe('detectMacArch / resolveDefaultTarget', () => {
   it('uses Intel UA as x64 and selects the Intel build', () => {
-    assert.equal(
-      detectMacArch('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'),
-      'x64',
-    );
+    assert.equal(detectMacArch('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'), 'x64');
     assert.equal(resolveDefaultTarget('macos', 'x64'), 'macos-intel');
   });
 
@@ -111,11 +90,7 @@ describe('release asset matching', () => {
   });
 
   it('picks the highest semver tag even when the list is unordered', () => {
-    const latest = pickLatestPublishedRelease([
-      { tag_name: 'v0.1.0' },
-      { tag_name: 'v0.1.6' },
-      { tag_name: 'v0.1.5' },
-    ]);
+    const latest = pickLatestPublishedRelease([{ tag_name: 'v0.1.0' }, { tag_name: 'v0.1.6' }, { tag_name: 'v0.1.5' }]);
     assert.equal(latest?.tag_name, 'v0.1.6');
   });
 
@@ -148,26 +123,14 @@ describe('release asset matching', () => {
   });
 
   it('prefers a stable tag over an earlier prerelease of the same version', () => {
-    const latest = pickLatestPublishedRelease([
-      { tag_name: 'v0.1.1-beta.12' },
-      { tag_name: 'v0.1.1' },
-    ]);
+    const latest = pickLatestPublishedRelease([{ tag_name: 'v0.1.1-beta.12' }, { tag_name: 'v0.1.1' }]);
     assert.equal(latest?.tag_name, 'v0.1.1');
   });
 
   it('prefers NSIS Setup exe and architecture-specific DMGs', () => {
-    assert.equal(
-      matchReleaseAsset(assets, 'windows'),
-      'https://example.test/setup.exe',
-    );
-    assert.equal(
-      matchReleaseAsset(assets, 'macos-arm'),
-      'https://example.test/arm64.dmg',
-    );
-    assert.equal(
-      matchReleaseAsset(assets, 'macos-intel'),
-      'https://example.test/x64.dmg',
-    );
+    assert.equal(matchReleaseAsset(assets, 'windows'), 'https://example.test/setup.exe');
+    assert.equal(matchReleaseAsset(assets, 'macos-arm'), 'https://example.test/arm64.dmg');
+    assert.equal(matchReleaseAsset(assets, 'macos-intel'), 'https://example.test/x64.dmg');
   });
 
   it('falls back to a generic dmg when x64 is missing', () => {

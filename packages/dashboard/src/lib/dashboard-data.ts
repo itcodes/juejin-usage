@@ -1,13 +1,7 @@
 import { parseDailyModelKey } from '@juejin-opensource/jusage-core/daily-model-key';
 import { normalizeProjectName } from '@juejin-opensource/jusage-core/project-label';
 import { addLocalDays } from '@juejin-opensource/jusage-core/timezone';
-import type {
-  DailyUsageRow,
-  HourlyUsageRow,
-  ModelBreakdownRow,
-  ProjectBreakdownRow,
-  UsageDataset,
-} from './api.ts';
+import type { DailyUsageRow, HourlyUsageRow, ModelBreakdownRow, ProjectBreakdownRow, UsageDataset } from './api.ts';
 import {
   aggregateUsage,
   buildMetricChanges,
@@ -27,11 +21,7 @@ import {
   type DashboardMockData,
   type DashboardUsageSummary,
 } from './dashboard-mock-data.ts';
-import {
-  localDateDaysAgo,
-  localDateNow,
-  localHourNow,
-} from './stats-timezone.ts';
+import { localDateDaysAgo, localDateNow, localHourNow } from './stats-timezone.ts';
 import { buildSummaryFromRange } from './time-range.ts';
 
 const CHART_COLORS = [
@@ -96,29 +86,20 @@ const SOURCE_LABELS: Record<string, string> = {
  * on date drill-down). Model breakdown follows `rangeDays` only.
  */
 /** Keep only hour buckets that have already started (stats timezone). */
-export function clipHourlyRowsToNow(
-  rows: DashboardHourlyUsageRow[],
-  now = new Date(),
-): DashboardHourlyUsageRow[] {
+export function clipHourlyRowsToNow(rows: DashboardHourlyUsageRow[], now = new Date()): DashboardHourlyUsageRow[] {
   const upToHour = localHourNow(undefined, now);
   return rows.filter((row) => row.hour <= upToHour);
 }
 
 /** Sample/fallback dataset with today's hourly curve clipped to now. */
-export function withClippedTodayHourly(
-  data: DashboardMockData,
-  now = new Date(),
-): DashboardMockData {
+export function withClippedTodayHourly(data: DashboardMockData, now = new Date()): DashboardMockData {
   return {
     ...data,
     todayHourlyUsage: clipHourlyRowsToNow(data.todayHourlyUsage, now),
   };
 }
 
-export function buildDashboardDataFromDataset(
-  dataset: UsageDataset,
-  rangeDays: number,
-): DashboardMockData {
+export function buildDashboardDataFromDataset(dataset: UsageDataset, rangeDays: number): DashboardMockData {
   if (dataset.dailyRows.length === 0 && !dataset.hourlyRows?.length) {
     return withClippedTodayHourly(dashboardMockData);
   }
@@ -127,18 +108,14 @@ export function buildDashboardDataFromDataset(
   // usage is absent from dailyRows, so slice(-1) would wrongly pick yesterday.
   const rangeEnd = localDateNow();
   const rangeStart = localDateDaysAgo(rangeDays);
-  const dailyRows = dataset.dailyRows.map(row => {
+  const dailyRows = dataset.dailyRows.map((row) => {
     const date = calendarDate(row.date);
     return date === row.date ? row : { ...row, date };
   });
-  const selectedApiDays = dailyRows.filter(
-    (row) => row.date >= rangeStart && row.date <= rangeEnd,
-  );
+  const selectedApiDays = dailyRows.filter((row) => row.date >= rangeStart && row.date <= rangeEnd);
 
   const heatmapStart = localDateDaysAgo(HEATMAP_LOOKBACK_DAYS);
-  const heatmapApiDays = dailyRows.filter(
-    (row) => row.date >= heatmapStart && row.date <= rangeEnd,
-  );
+  const heatmapApiDays = dailyRows.filter((row) => row.date >= heatmapStart && row.date <= rangeEnd);
   const selectedModels = dataset.modelRows.filter((row) => row.tokens > 0);
   const rangeSummary = buildSummaryFromRange(
     selectedApiDays,
@@ -161,11 +138,7 @@ export function buildDashboardDataFromDataset(
   const dailyUsage = buildRecentSevenDays(allDailyUsage);
   const summary = aggregateDailyRows(allDailyUsage);
   const hourlyApiRows = dataset.hourlyRows ?? [];
-  const todayHourlyUsage = buildFilledHourlyForDate(
-    hourlyApiRows,
-    rangeEnd,
-    localHourNow(),
-  );
+  const todayHourlyUsage = buildFilledHourlyForDate(hourlyApiRows, rangeEnd, localHourNow());
 
   return {
     summary,
@@ -178,25 +151,10 @@ export function buildDashboardDataFromDataset(
     dailyUsage,
     hourlyUsage: [],
     changes: buildMetricChanges(allDailyUsage),
-    metricTrends: buildMetricTrends(
-      dailyRows,
-      dataset.hourlyRows ?? [],
-      rangeDays,
-    ),
-    distributions: buildDistributions(
-      rangeSummary.bySource,
-      selectedModels,
-      dataset.projectRows,
-      summary,
-    ),
-    toolModelUsage: buildToolModelUsage(
-      rangeSummary.bySource,
-      summary.totalTokens,
-    ),
-    projectModelUsage: buildProjectModelUsage(
-      dataset.projectRows,
-      summary.totalTokens,
-    ),
+    metricTrends: buildMetricTrends(dailyRows, dataset.hourlyRows ?? [], rangeDays),
+    distributions: buildDistributions(rangeSummary.bySource, selectedModels, dataset.projectRows, summary),
+    toolModelUsage: buildToolModelUsage(rangeSummary.bySource, summary.totalTokens),
+    projectModelUsage: buildProjectModelUsage(dataset.projectRows, summary.totalTokens),
   };
 }
 
@@ -216,8 +174,7 @@ export function buildFilledHourlyForDate(
   date: string,
   upToHour?: number,
 ): DashboardHourlyUsageRow[] {
-  const maxHour =
-    upToHour === undefined ? 23 : Math.min(Math.max(upToHour, 0), 23);
+  const maxHour = upToHour === undefined ? 23 : Math.min(Math.max(upToHour, 0), 23);
   const targetDate = calendarDate(date);
   type HourAgg = {
     tokens: number;
@@ -246,10 +203,7 @@ export function buildFilledHourlyForDate(
     existing.outputTokens += row.outputTokens;
     existing.cachedInputTokens += row.cachedInputTokens;
     if (row.localMetrics) {
-      existing.requestCount = mergeRequestCount(
-        existing.requestCount,
-        row.localMetrics.requestCount,
-      );
+      existing.requestCount = mergeRequestCount(existing.requestCount, row.localMetrics.requestCount);
       existing.knownRequestCount = mergeKnownRequestCount(
         existing.knownRequestCount,
         row.localMetrics.knownRequestCount,
@@ -281,9 +235,7 @@ export function buildFilledHourlyForDate(
       costUsd: api.costUsd,
       durationMinutes: 0,
       ...(api.requestCount !== undefined ? { requestCount: api.requestCount } : {}),
-      ...(api.knownRequestCount !== undefined
-        ? { knownRequestCount: api.knownRequestCount }
-        : {}),
+      ...(api.knownRequestCount !== undefined ? { knownRequestCount: api.knownRequestCount } : {}),
     };
   });
 }
@@ -293,10 +245,7 @@ export function buildFilledHourlyForDate(
  * Keeps full `heatmapDays` / sparkline `dailyUsage`; scopes summary, trends,
  * tool/model panels, and distributions to `date` (YYYY-MM-DD, Asia/Shanghai).
  */
-export function projectDashboardForDate(
-  data: DashboardMockData,
-  date: string,
-): DashboardMockData {
+export function projectDashboardForDate(data: DashboardMockData, date: string): DashboardMockData {
   const apiDay = data.heatmapDays.find((row) => row.date === date);
   const existingDaily = data.heatmapDailyUsage.find((row) => row.date === date);
   const dayApi: DailyUsageRow = apiDay ?? {
@@ -305,9 +254,7 @@ export function projectDashboardForDate(
     costUsd: existingDaily?.costUsd ?? 0,
     models: {},
   };
-  const dailyRow =
-    existingDaily ??
-    normalizeDailyRow(dayApi, data.heatmapDailyUsage.length);
+  const dailyRow = existingDaily ?? normalizeDailyRow(dayApi, data.heatmapDailyUsage.length);
 
   const sourceFallback = buildModelSourceFallback(data.modelRows);
   const modelRows = buildModelRowsFromDailyModels(dayApi, sourceFallback);
@@ -316,11 +263,7 @@ export function projectDashboardForDate(
   const summary = aggregateDailyRows([dailyRow]);
   const today = localDateNow();
   const upToHour = date === today ? localHourNow() : undefined;
-  const dayHourlyUsage = buildFilledHourlyForDate(
-    data.hourlyApiRows,
-    date,
-    upToHour,
-  );
+  const dayHourlyUsage = buildFilledHourlyForDate(data.hourlyApiRows, date, upToHour);
 
   return {
     ...data,
@@ -331,26 +274,13 @@ export function projectDashboardForDate(
     hourlyUsage: [],
     changes: buildMetricChanges([dailyRow]),
     metricTrends: buildDayMetricTrends(date, data.heatmapDailyUsage),
-    distributions: buildDistributions(
-      rangeSummary.bySource,
-      modelRows,
-      projectRows,
-      summary,
-    ),
-    toolModelUsage: buildToolModelUsage(
-      rangeSummary.bySource,
-      summary.totalTokens,
-    ),
-    projectModelUsage: buildProjectModelUsage(
-      projectRows,
-      summary.totalTokens,
-    ),
+    distributions: buildDistributions(rangeSummary.bySource, modelRows, projectRows, summary),
+    toolModelUsage: buildToolModelUsage(rangeSummary.bySource, summary.totalTokens),
+    projectModelUsage: buildProjectModelUsage(projectRows, summary.totalTokens),
   };
 }
 
-function buildModelSourceFallback(
-  modelRows: ModelBreakdownRow[],
-): Map<string, string> {
+function buildModelSourceFallback(modelRows: ModelBreakdownRow[]): Map<string, string> {
   const map = new Map<string, string>();
   for (const row of modelRows) {
     if (!map.has(row.model)) map.set(row.model, row.source);
@@ -358,13 +288,8 @@ function buildModelSourceFallback(
   return map;
 }
 
-function buildModelRowsFromDailyModels(
-  day: DailyUsageRow,
-  sourceFallback: Map<string, string>,
-): ModelBreakdownRow[] {
-  const entries = Object.entries(day.models ?? {}).filter(
-    ([, tokens]) => tokens > 0,
-  );
+function buildModelRowsFromDailyModels(day: DailyUsageRow, sourceFallback: Map<string, string>): ModelBreakdownRow[] {
+  const entries = Object.entries(day.models ?? {}).filter(([, tokens]) => tokens > 0);
   if (entries.length === 0) return [];
 
   const tokenTotal = entries.reduce((sum, [, tokens]) => sum + tokens, 0);
@@ -376,31 +301,21 @@ function buildModelRowsFromDailyModels(
   return entries
     .map(([key, tokens], index) => {
       const parsed = parseDailyModelKey(key);
-      const source =
-        parsed.source ?? sourceFallback.get(parsed.model) ?? 'unknown';
+      const source = parsed.source ?? sourceFallback.get(parsed.model) ?? 'unknown';
       return {
         model: parsed.model,
         source,
         tokens,
         costUsd: costs[index] ?? 0,
-        pct:
-          tokenTotal > 0
-            ? Math.round((tokens / tokenTotal) * 1000) / 10
-            : 0,
+        pct: tokenTotal > 0 ? Math.round((tokens / tokenTotal) * 1000) / 10 : 0,
       };
     })
     .sort((a, b) => b.tokens - a.tokens);
 }
 
 /** Rebuild project breakdown from a daily row's compact projects map. */
-function buildProjectRowsFromDaily(
-  day: DailyUsageRow,
-  sourceFallback: Map<string, string>,
-): ProjectBreakdownRow[] {
-  const collapsed = new Map<
-    string,
-    { project: string; tokens: number; models: Record<string, number> }
-  >();
+function buildProjectRowsFromDaily(day: DailyUsageRow, sourceFallback: Map<string, string>): ProjectBreakdownRow[] {
+  const collapsed = new Map<string, { project: string; tokens: number; models: Record<string, number> }>();
   for (const row of day.projects ?? []) {
     if (row.tokens <= 0) continue;
     const project = normalizeProjectName(row.project);
@@ -427,9 +342,7 @@ function buildProjectRowsFromDaily(
 
   return projects
     .map((project, projectIndex) => {
-      const modelEntries = Object.entries(project.models ?? {}).filter(
-        ([, tokens]) => tokens > 0,
-      );
+      const modelEntries = Object.entries(project.models ?? {}).filter(([, tokens]) => tokens > 0);
       const modelCosts = allocateDecimal(
         projectCosts[projectIndex] ?? 0,
         modelEntries.map(([, tokens]) => tokens),
@@ -437,17 +350,13 @@ function buildProjectRowsFromDaily(
       const models = modelEntries
         .map(([key, tokens], index) => {
           const parsed = parseDailyModelKey(key);
-          const source =
-            parsed.source ?? sourceFallback.get(parsed.model) ?? 'unknown';
+          const source = parsed.source ?? sourceFallback.get(parsed.model) ?? 'unknown';
           return {
             model: parsed.model,
             source,
             tokens,
             costUsd: modelCosts[index] ?? 0,
-            pct:
-              project.tokens > 0
-                ? Math.round((tokens / project.tokens) * 1000) / 10
-                : 0,
+            pct: project.tokens > 0 ? Math.round((tokens / project.tokens) * 1000) / 10 : 0,
           };
         })
         .sort((a, b) => b.tokens - a.tokens);
@@ -456,20 +365,14 @@ function buildProjectRowsFromDaily(
         project: project.project,
         tokens: project.tokens,
         costUsd: projectCosts[projectIndex] ?? 0,
-        pct:
-          dayTokenTotal > 0
-            ? Math.round((project.tokens / dayTokenTotal) * 1000) / 10
-            : 0,
+        pct: dayTokenTotal > 0 ? Math.round((project.tokens / dayTokenTotal) * 1000) / 10 : 0,
         models,
       };
     })
     .sort((a, b) => b.tokens - a.tokens);
 }
 
-function normalizeDailyRow(
-  row: DailyUsageRow,
-  index = 0,
-): DashboardDailyUsageRow {
+function normalizeDailyRow(row: DailyUsageRow, index = 0): DashboardDailyUsageRow {
   const hasRealBreakdown =
     row.inputTokens != null ||
     row.outputTokens != null ||
@@ -490,38 +393,20 @@ function normalizeDailyRow(
   } else {
     // Legacy payloads without I/O: keep a stable visual split from total only.
     // Estimated `inputTokens` still means gross input (cache as a subset).
-    const template =
-      dashboardMockData.dailyUsage[index % dashboardMockData.dailyUsage.length];
-    const inputRatio = safeRatio(
-      template.inputTokens,
-      template.totalTokens,
-      0.78,
-    );
-    const cacheRatio = safeRatio(
-      template.cachedInputTokens,
-      template.inputTokens,
-      0.2,
-    );
+    const template = dashboardMockData.dailyUsage[index % dashboardMockData.dailyUsage.length];
+    const inputRatio = safeRatio(template.inputTokens, template.totalTokens, 0.78);
+    const cacheRatio = safeRatio(template.cachedInputTokens, template.inputTokens, 0.2);
     inputTokens = Math.round(row.tokens * inputRatio);
     outputTokens = Math.max(0, row.tokens - inputTokens);
-    cachedInputTokens = Math.min(
-      inputTokens,
-      Math.round(inputTokens * cacheRatio),
-    );
+    cachedInputTokens = Math.min(inputTokens, Math.round(inputTokens * cacheRatio));
     cacheCreationInputTokens = 0;
   }
 
-  const uncachedInputTokens = hasRealBreakdown
-    ? inputTokens
-    : Math.max(0, inputTokens - cachedInputTokens);
+  const uncachedInputTokens = hasRealBreakdown ? inputTokens : Math.max(0, inputTokens - cachedInputTokens);
 
   const durationMinutes = Math.round(
     (hasRealBreakdown ? inputTokens + outputTokens : row.tokens) *
-      safeRatio(
-        dashboardMockData.summary.totalDurationMinutes,
-        dashboardMockData.summary.totalTokens,
-        0,
-      ),
+      safeRatio(dashboardMockData.summary.totalDurationMinutes, dashboardMockData.summary.totalTokens, 0),
   );
 
   return {
@@ -546,9 +431,7 @@ function normalizeDailyRow(
   };
 }
 
-function buildRecentSevenDays(
-  rows: DashboardDailyUsageRow[],
-): DashboardDailyUsageRow[] {
+function buildRecentSevenDays(rows: DashboardDailyUsageRow[]): DashboardDailyUsageRow[] {
   const byDate = new Map(rows.map((row) => [row.date, row]));
   const endDate = parseUtcDate(rows.at(-1)?.date ?? localDateNow());
 
@@ -575,25 +458,18 @@ function buildRecentSevenDays(
   });
 }
 
-function aggregateDailyRows(
-  rows: DashboardDailyUsageRow[],
-): DashboardUsageSummary {
+function aggregateDailyRows(rows: DashboardDailyUsageRow[]): DashboardUsageSummary {
   const totals = rows.reduce<DashboardUsageSummary>(
     (current, row) => ({
       inputTokens: current.inputTokens + row.inputTokens,
       outputTokens: current.outputTokens + row.outputTokens,
       cachedInputTokens: current.cachedInputTokens + row.cachedInputTokens,
-      cacheCreationInputTokens:
-        current.cacheCreationInputTokens + row.cacheCreationInputTokens,
+      cacheCreationInputTokens: current.cacheCreationInputTokens + row.cacheCreationInputTokens,
       totalTokens: current.totalTokens + row.totalTokens,
       totalCostUsd: current.totalCostUsd + row.costUsd,
-      totalDurationMinutes:
-        current.totalDurationMinutes + row.durationMinutes,
+      totalDurationMinutes: current.totalDurationMinutes + row.durationMinutes,
       requestCount: mergeRequestCount(current.requestCount, row.requestCount),
-      knownRequestCount: mergeKnownRequestCount(
-        current.knownRequestCount,
-        row.knownRequestCount,
-      ),
+      knownRequestCount: mergeKnownRequestCount(current.knownRequestCount, row.knownRequestCount),
     }),
     {
       inputTokens: 0,
@@ -641,10 +517,7 @@ function buildMetricTrends(
 }
 
 /** A heatmap day uses the preceding calendar day as its comparison baseline. */
-function buildDayMetricTrends(
-  date: string,
-  rows: DashboardDailyUsageRow[],
-): DashboardMetricTrends {
+function buildDayMetricTrends(date: string, rows: DashboardDailyUsageRow[]): DashboardMetricTrends {
   const current = rows.find((row) => row.date === date);
   const previousDate = addLocalDays(date, -1);
   const previous = rows.find((row) => row.date === previousDate);
@@ -654,23 +527,11 @@ function buildDayMetricTrends(
   );
 }
 
-function sumDailyMetrics(
-  rows: DailyUsageRow[],
-  from: string,
-  to: string,
-): DashboardUsageSummary {
-  return aggregateDailyRows(
-    rows
-      .filter((row) => row.date >= from && row.date <= to)
-      .map(normalizeDailyRow),
-  );
+function sumDailyMetrics(rows: DailyUsageRow[], from: string, to: string): DashboardUsageSummary {
+  return aggregateDailyRows(rows.filter((row) => row.date >= from && row.date <= to).map(normalizeDailyRow));
 }
 
-function sumHourlyMetrics(
-  rows: HourlyUsageRow[],
-  date: string,
-  throughHour: number,
-): DashboardUsageSummary {
+function sumHourlyMetrics(rows: HourlyUsageRow[], date: string, throughHour: number): DashboardUsageSummary {
   return aggregateUsage(
     rows
       .filter((row) => row.date === date && row.hour <= throughHour)
@@ -694,10 +555,7 @@ function sumHourlyMetrics(
   );
 }
 
-function buildMetricTrendSet(
-  current: DashboardUsageSummary,
-  previous: DashboardUsageSummary,
-): DashboardMetricTrends {
+function buildMetricTrendSet(current: DashboardUsageSummary, previous: DashboardUsageSummary): DashboardMetricTrends {
   return {
     inputTokens: buildMetricTrend(current.inputTokens, previous.inputTokens),
     outputTokens: buildMetricTrend(current.outputTokens, previous.outputTokens),
@@ -706,10 +564,7 @@ function buildMetricTrendSet(
   };
 }
 
-function buildMetricTrend(
-  current: number,
-  previous: number,
-): DashboardMetricTrends['totalTokens'] {
+function buildMetricTrend(current: number, previous: number): DashboardMetricTrends['totalTokens'] {
   if (current <= 0 || previous <= 0) return null;
   return {
     changePct: ((current - previous) / previous) * 100,
@@ -738,10 +593,7 @@ function emptyHourlyRow(
 function collapseProjectDistribution(
   projects: ProjectBreakdownRow[],
 ): Array<{ label: string; tokens: number; costUsd: number }> {
-  const byName = new Map<
-    string,
-    { label: string; tokens: number; costUsd: number }
-  >();
+  const byName = new Map<string, { label: string; tokens: number; costUsd: number }>();
   for (const row of projects) {
     const name = normalizeProjectName(row.project);
     const label = name === 'unknown' ? '未知项目' : name;
@@ -764,10 +616,7 @@ function buildDistributions(
     tokens: source.tokens,
     costUsd: source.costUsd,
   }));
-  const modelGroups = new Map<
-    string,
-    { label: string; tokens: number; costUsd: number }
-  >();
+  const modelGroups = new Map<string, { label: string; tokens: number; costUsd: number }>();
 
   for (const row of models) {
     const current = modelGroups.get(row.model) ?? {
@@ -781,23 +630,10 @@ function buildDistributions(
   }
 
   return {
-    tools:
-      toolRows.length > 0
-        ? normalizeDistribution(toolRows, summary, 6)
-        : [],
-    models:
-      modelGroups.size > 0
-        ? normalizeDistribution([...modelGroups.values()], summary, 6)
-        : [],
+    tools: toolRows.length > 0 ? normalizeDistribution(toolRows, summary, 6) : [],
+    models: modelGroups.size > 0 ? normalizeDistribution([...modelGroups.values()], summary, 6) : [],
     terminals: [],
-    projects:
-      projects.length > 0
-        ? normalizeDistribution(
-            collapseProjectDistribution(projects),
-            summary,
-            6,
-          )
-        : [],
+    projects: projects.length > 0 ? normalizeDistribution(collapseProjectDistribution(projects), summary, 6) : [],
   };
 }
 
@@ -806,9 +642,7 @@ function normalizeDistribution(
   summary: DashboardUsageSummary,
   limit = 8,
 ): DashboardDistributionRow[] {
-  const sorted = rows
-    .filter((row) => row.tokens > 0)
-    .sort((a, b) => b.tokens - a.tokens);
+  const sorted = rows.filter((row) => row.tokens > 0).sort((a, b) => b.tokens - a.tokens);
   const visible = sorted.slice(0, limit);
   const overflow = sorted.slice(limit);
   if (overflow.length > 0) {
@@ -845,17 +679,12 @@ function normalizeDistribution(
 function allocateInteger(total: number, weights: number[]): number[] {
   if (weights.length === 0) return [];
   const safeTotal = Math.max(0, Math.round(total));
-  const weightTotal = weights.reduce(
-    (sum, value) => sum + Math.max(0, value),
-    0,
-  );
+  const weightTotal = weights.reduce((sum, value) => sum + Math.max(0, value), 0);
   if (weightTotal <= 0) return weights.map(() => 0);
 
-  const exact = weights.map(
-    (weight) => (Math.max(0, weight) / weightTotal) * safeTotal,
-  );
+  const exact = weights.map((weight) => (Math.max(0, weight) / weightTotal) * safeTotal);
   const values = exact.map(Math.floor);
-  let remainder = safeTotal - values.reduce((sum, value) => sum + value, 0);
+  const remainder = safeTotal - values.reduce((sum, value) => sum + value, 0);
   const order = exact
     .map((value, index) => ({ index, fraction: value - Math.floor(value) }))
     .sort((a, b) => b.fraction - a.fraction);
@@ -869,9 +698,7 @@ function allocateInteger(total: number, weights: number[]): number[] {
 }
 
 function allocateDecimal(total: number, weights: number[]): number[] {
-  return allocateInteger(Math.round(total * 100), weights).map(
-    (value) => value / 100,
-  );
+  return allocateInteger(Math.round(total * 100), weights).map((value) => value / 100);
 }
 
 function weekdayForDate(value: string) {

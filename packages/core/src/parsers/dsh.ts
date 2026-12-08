@@ -18,11 +18,7 @@ import { decompress as fzstdDecompress } from 'fzstd';
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { resolveProjectName } from '../project-name.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, type BucketAccumulator } from './shared.js';
 import { diffGeminiTotals, sameGeminiTotals } from './gemini.js';
 
 export const DSH_COLLECTOR = 'dsh';
@@ -140,11 +136,12 @@ export function dshHomes(
   const configured = env.DSH_HOME?.trim();
   if (configured) return [configured.startsWith('~') ? join(home, configured.slice(1)) : configured];
 
-  const appData = platform === 'darwin'
-    ? join(home, 'Library', 'Application Support')
-    : platform === 'win32'
-      ? env.APPDATA || join(home, 'AppData', 'Roaming')
-      : env.XDG_CONFIG_HOME || join(home, '.config');
+  const appData =
+    platform === 'darwin'
+      ? join(home, 'Library', 'Application Support')
+      : platform === 'win32'
+        ? env.APPDATA || join(home, 'AppData', 'Roaming')
+        : env.XDG_CONFIG_HOME || join(home, '.config');
   const homes = [join(home, '.dsh'), join(home, '.dsh-beta')];
   for (const product of ['DSH Desktop', 'DSH Desktop Beta']) {
     try {
@@ -162,7 +159,11 @@ export function dshHomes(
   const seen = new Set<string>();
   return homes.filter((path) => {
     let identity = path;
-    try { identity = realpathSync(path); } catch { /* The home may not exist yet. */ }
+    try {
+      identity = realpathSync(path);
+    } catch {
+      /* The home may not exist yet. */
+    }
     if (seen.has(identity)) return false;
     seen.add(identity);
     return true;
@@ -248,11 +249,15 @@ function dshSessionsDir(home = dshHome()): string {
 /** 收集所有会话文件（递归支持多层/单层目录，同会话目录优先选最高版本与 zstd，按路径排序）。 */
 export function listDshSessionFiles(home?: string): string[] {
   const homes = home === undefined ? dshHomes() : [home];
-  return [...new Set(homes.flatMap((root) => {
-    const sessionsDir = dshSessionsDir(root);
-    if (!existsSync(sessionsDir)) return [];
-    return collectSessionFilesFromDir(sessionsDir, 0, 4);
-  }))].sort();
+  return [
+    ...new Set(
+      homes.flatMap((root) => {
+        const sessionsDir = dshSessionsDir(root);
+        if (!existsSync(sessionsDir)) return [];
+        return collectSessionFilesFromDir(sessionsDir, 0, 4);
+      }),
+    ),
+  ].sort();
 }
 
 /** 解析 JSONL 前 10 行的 cwd。 */
@@ -354,8 +359,7 @@ export async function parseDshIncremental(
     if (!st.isFile()) continue;
 
     const prev = dsh.files[filePath];
-    const unchanged =
-      prev && prev.inode === st.ino && prev.size === st.size && prev.mtimeMs === st.mtimeMs;
+    const unchanged = prev && prev.inode === st.ino && prev.size === st.size && prev.mtimeMs === st.mtimeMs;
     if (unchanged) {
       filesProcessed += 1;
       continue;
@@ -412,9 +416,7 @@ export async function parseDshIncremental(
 
       const message = data.message as Record<string, unknown> | undefined;
       const source = (message?.source as Record<string, unknown> | undefined) ?? {};
-      const model = typeof source.model === 'string' && source.model.trim()
-        ? source.model.trim()
-        : requestModel;
+      const model = typeof source.model === 'string' && source.model.trim() ? source.model.trim() : requestModel;
       const msgId = typeof message?.id === 'string' && message.id ? message.id : null;
 
       const input = toNonNeg(usage.inputTokens);

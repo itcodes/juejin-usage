@@ -26,10 +26,7 @@ function costLine(
   return `${ts} processor.go:806: [Info] [request_id:${requestId}] [cost] provider=NewApi tokens(in=${input} out=${out} cacheRead=${cache}) cost=$0.000000`;
 }
 
-async function withLogs(
-  lines: string[],
-  run: (file: string) => Promise<void>,
-): Promise<void> {
+async function withLogs(lines: string[], run: (file: string) => Promise<void>): Promise<void> {
   const dir = await mkdtemp(join(tmpdir(), 'tud-teleagent-'));
   const logDir = join(dir, 'u-1', 'log');
   await mkdir(logDir, { recursive: true });
@@ -96,11 +93,7 @@ test('parses cost lines into buckets and resolves model via request_id', async (
 
 test('aggregates repeated cost lines of the same model into one bucket', async () => {
   await withLogs(
-    [
-      modelLine('m-1', 'chat-pro'),
-      costLine('m-1', 100, 50, 200),
-      costLine('m-1', 50, 25, 0),
-    ],
+    [modelLine('m-1', 'chat-pro'), costLine('m-1', 100, 50, 200), costLine('m-1', 50, 25, 0)],
     async () => {
       const { result } = await parseTeleagentIncremental(emptyCursors(), SINCE);
       assert.equal(result.eventsParsed, 2, 'both cost lines parsed');
@@ -179,20 +172,17 @@ test('model resolves to unknown when no registration line is seen', async () => 
 });
 
 test('truncated file restarts from the top without error', async () => {
-  await withLogs(
-    [modelLine('a-0001', 'chat-pro'), costLine('a-0001', 10, 2, 0)],
-    async (file) => {
-      const cursors = emptyCursors();
-      const first = await parseTeleagentIncremental(cursors, SINCE);
-      assert.equal(first.result.eventsParsed, 1);
+  await withLogs([modelLine('a-0001', 'chat-pro'), costLine('a-0001', 10, 2, 0)], async (file) => {
+    const cursors = emptyCursors();
+    const first = await parseTeleagentIncremental(cursors, SINCE);
+    assert.equal(first.result.eventsParsed, 1);
 
-      // 日志被外部截断重写（常见于 logrotate），游标必须回退而不是异常。
-      await writeFile(file, modelLine('b-0002', 'chat-pro', '2026/09/21 11:00:00.000000') + '\n');
-      const after = await parseTeleagentIncremental(cursors, SINCE);
-      assert.ok(after.result.filesProcessed >= 1, 'file still processed');
-      assert.equal(after.result.eventsParsed, 0, 'partial line has no [cost] yet');
-    },
-  );
+    // 日志被外部截断重写（常见于 logrotate），游标必须回退而不是异常。
+    await writeFile(file, modelLine('b-0002', 'chat-pro', '2026/09/21 11:00:00.000000') + '\n');
+    const after = await parseTeleagentIncremental(cursors, SINCE);
+    assert.ok(after.result.filesProcessed >= 1, 'file still processed');
+    assert.equal(after.result.eventsParsed, 0, 'partial line has no [cost] yet');
+  });
 });
 
 test('CRLF logs: cursor is byte-exact and an unterminated trailing line is deferred then billed', async () => {
@@ -206,10 +196,7 @@ test('CRLF logs: cursor is byte-exact and an unterminated trailing line is defer
   const cursors = emptyCursors();
   try {
     // 正常 CRLF，行尾带 \r\n
-    await writeFile(
-      file,
-      [modelLine('a-0001', 'chat-pro'), costLine('a-0001', 10, 2, 0)].join('\r\n') + '\r\n',
-    );
+    await writeFile(file, [modelLine('a-0001', 'chat-pro'), costLine('a-0001', 10, 2, 0)].join('\r\n') + '\r\n');
     const first = await parseTeleagentIncremental(cursors, SINCE);
     assert.equal(first.result.eventsParsed, 1, 'CRLF cost line committed');
 
@@ -218,10 +205,7 @@ test('CRLF logs: cursor is byte-exact and an unterminated trailing line is defer
     assert.equal(again.result.eventsParsed, 0, 'CRLF cursor not drifted');
 
     // 写入半行（cost 行无换行）→ 应被推迟，不立即计费
-    await appendFile(
-      file,
-      modelLine('b-0002', 'deepseek-v3') + '\r\n' + costLine('b-0002', 7, 1, 0),
-    );
+    await appendFile(file, modelLine('b-0002', 'deepseek-v3') + '\r\n' + costLine('b-0002', 7, 1, 0));
     const partial = await parseTeleagentIncremental(cursors, SINCE);
     assert.equal(partial.result.eventsParsed, 0, 'unterminated trailing cost line deferred');
 

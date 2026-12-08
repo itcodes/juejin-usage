@@ -70,7 +70,10 @@ test('alignUnknownIntoDominant folds other sources the same way', () => {
       conversation_count: 1,
     }),
   ]);
-  assert.equal(aligned.find((bucket) => bucket.model === 'unknown'), undefined);
+  assert.equal(
+    aligned.find((bucket) => bucket.model === 'unknown'),
+    undefined,
+  );
   assert.equal(aligned.find((bucket) => bucket.model === 'claude-opus-4-6')?.total_tokens, 30);
 });
 
@@ -102,7 +105,10 @@ test('every-code unknown borrows the nearest Codex dominant model', () => {
       ],
     },
   );
-  assert.equal(aligned.find((bucket) => bucket.model === 'unknown'), undefined);
+  assert.equal(
+    aligned.find((bucket) => bucket.model === 'unknown'),
+    undefined,
+  );
   assert.equal(aligned.find((bucket) => bucket.model === 'gpt-5.4')?.source, 'every-code');
   assert.equal(aligned.find((bucket) => bucket.model === 'gpt-5.4')?.total_tokens, 40);
 });

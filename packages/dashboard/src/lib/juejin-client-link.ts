@@ -19,27 +19,19 @@ export const DEFAULT_CLI_PORT = 8452;
 const DEFAULT_JUEJIN_HOME = 'https://juejin.cn/';
 const DEFAULT_JUEJIN_ONLINE_PAGE = 'https://juejin.cn/aiusage/dashboard';
 
-function resolveConfiguredHttpUrl(
-  raw: string | undefined,
-  fallback: string,
-): string {
+function resolveConfiguredHttpUrl(raw: string | undefined, fallback: string): string {
   const value = raw?.trim();
   if (!value) return fallback;
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' || url.protocol === 'http:'
-      ? url.toString()
-      : fallback;
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.toString() : fallback;
   } catch {
     return fallback;
   }
 }
 
 /** Page where an unauthenticated user can complete Juejin login. */
-export const JUEJIN_HOME = resolveConfiguredHttpUrl(
-  import.meta.env.VITE_AUTH_LOGIN_URL,
-  DEFAULT_JUEJIN_HOME,
-);
+export const JUEJIN_HOME = resolveConfiguredHttpUrl(import.meta.env.VITE_AUTH_LOGIN_URL, DEFAULT_JUEJIN_HOME);
 /** Land on /dashboard directly — avoids `/` → `/dashboard` redirect dropping Query. */
 export const JUEJIN_ONLINE_PAGE = resolveConfiguredHttpUrl(
   import.meta.env.VITE_ONLINE_PAGE_URL,
@@ -68,9 +60,7 @@ export type ProfileLinkFields = {
   avatarLarge?: string;
 };
 
-export function parseLoginFromClient(
-  value: string | null | undefined,
-): LoginFromClient | null {
+export function parseLoginFromClient(value: string | null | undefined): LoginFromClient | null {
   if (value === 'desktop' || value === 'cli') return value;
   return null;
 }
@@ -85,20 +75,12 @@ export function parseCliPort(value: string | null | undefined): number {
 /** Validate opaque upload identity (`jau.…` or legacy plain id during transition). */
 export function isValidUserId(value: string): boolean {
   const trimmed = value.trim();
-  return (
-    trimmed.length > 0 &&
-    trimmed.length <= ENCRYPTED_USER_ID_MAX_LEN &&
-    !/\s/.test(trimmed)
-  );
+  return trimmed.length > 0 && trimmed.length <= ENCRYPTED_USER_ID_MAX_LEN && !/\s/.test(trimmed);
 }
 
 export function isValidOriginUserId(value: string): boolean {
   const trimmed = value.trim();
-  return (
-    trimmed.length > 0 &&
-    trimmed.length <= ORIGIN_USER_ID_MAX_LEN &&
-    !/\s/.test(trimmed)
-  );
+  return trimmed.length > 0 && trimmed.length <= ORIGIN_USER_ID_MAX_LEN && !/\s/.test(trimmed);
 }
 
 function normalizeOptionalText(value: string | null | undefined): string {
@@ -110,18 +92,14 @@ function stripWrappingQuotes(value: string): string {
   const trimmed = value.trim();
   if (
     trimmed.length >= 2 &&
-    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
-      (trimmed.startsWith("'") && trimmed.endsWith("'")))
+    ((trimmed.startsWith('"') && trimmed.endsWith('"')) || (trimmed.startsWith("'") && trimmed.endsWith("'")))
   ) {
     return trimmed.slice(1, -1).trim();
   }
   return trimmed;
 }
 
-function applyProfileParams(
-  url: URL,
-  opts: ProfileLinkFields,
-): void {
+function applyProfileParams(url: URL, opts: ProfileLinkFields): void {
   const originUserId = normalizeOptionalText(opts.originUserId);
   const userName = normalizeOptionalText(opts.userName);
   const avatarLarge = normalizeOptionalText(opts.avatarLarge);
@@ -133,18 +111,12 @@ function applyProfileParams(
 }
 
 /** Build the online page URL clients open for Juejin login association. */
-export function buildJuejinLoginUrl(opts: {
-  loginFromClient: LoginFromClient;
-  port?: number;
-}): string {
+export function buildJuejinLoginUrl(opts: { loginFromClient: LoginFromClient; port?: number }): string {
   const url = new URL(JUEJIN_ONLINE_PAGE);
   url.searchParams.set(LOGIN_FROM_CLIENT_PARAM, opts.loginFromClient);
   // Always include port for cli so the online page can return to the right panel.
   if (opts.loginFromClient === 'cli') {
-    url.searchParams.set(
-      PORT_PARAM,
-      String(opts.port ?? DEFAULT_CLI_PORT),
-    );
+    url.searchParams.set(PORT_PARAM, String(opts.port ?? DEFAULT_CLI_PORT));
   }
   return url.toString();
 }
@@ -162,10 +134,7 @@ export function buildCliLocalLinkUrl(opts: {
   return url.toString();
 }
 
-export function buildDesktopDeepLink(
-  userId: string,
-  profile?: ProfileLinkFields,
-): string {
+export function buildDesktopDeepLink(userId: string, profile?: ProfileLinkFields): string {
   const url = new URL(`${DESKTOP_PROTOCOL_SCHEME}://link`);
   url.searchParams.set(USER_ID_PARAM, userId);
   applyProfileParams(url, profile ?? {});
@@ -181,16 +150,12 @@ export type ClientLinkSearch = {
   avatarLarge: string;
 };
 
-export function readClientLinkSearch(
-  search = window.location.search,
-): ClientLinkSearch {
+export function readClientLinkSearch(search = window.location.search): ClientLinkSearch {
   const params = new URLSearchParams(search);
   const rawUid = stripWrappingQuotes(params.get(USER_ID_PARAM) ?? '');
   const rawOrigin = stripWrappingQuotes(params.get(ORIGIN_USER_ID_PARAM) ?? '');
   return {
-    loginFromClient: parseLoginFromClient(
-      params.get(LOGIN_FROM_CLIENT_PARAM),
-    ),
+    loginFromClient: parseLoginFromClient(params.get(LOGIN_FROM_CLIENT_PARAM)),
     port: parseCliPort(params.get(PORT_PARAM)),
     userId: isValidUserId(rawUid) ? rawUid : null,
     originUserId: isValidOriginUserId(rawOrigin) ? rawOrigin : '',
@@ -216,10 +181,7 @@ export const bootClientLinkSearch: ClientLinkSearch =
 export function resolveClientLinkSearch(): ClientLinkSearch {
   const live = readClientLinkSearch(window.location.search);
   if (live.loginFromClient || live.userId) return live;
-  if (
-    bootClientLinkSearch.loginFromClient ||
-    bootClientLinkSearch.userId
-  ) {
+  if (bootClientLinkSearch.loginFromClient || bootClientLinkSearch.userId) {
     return bootClientLinkSearch;
   }
   return live;
@@ -288,10 +250,7 @@ export async function fetchJuejinUserId(): Promise<string | null> {
  * Invoke desktop custom protocol without navigating the current tab away.
  * Hidden iframe only (once).
  */
-export function writeUserIdToDesktop(
-  userId: string,
-  profile?: ProfileLinkFields,
-): void {
+export function writeUserIdToDesktop(userId: string, profile?: ProfileLinkFields): void {
   const href = buildDesktopDeepLink(userId, profile);
   const iframe = document.createElement('iframe');
   iframe.style.display = 'none';
@@ -308,11 +267,7 @@ const CLI_RETURN_DELAY_MS = 600;
  * Uses `location.replace` so the online page is not left in the history stack
  * (top-level nav HTTPS→HTTP is allowed; fetch would not be).
  */
-export function openCliLocalWrite(
-  userId: string,
-  port: number,
-  profile?: ProfileLinkFields,
-): void {
+export function openCliLocalWrite(userId: string, port: number, profile?: ProfileLinkFields): void {
   const href = buildCliLocalLinkUrl({
     port,
     userId,
@@ -327,10 +282,7 @@ export function openCliLocalWrite(
 
 /** Desktop Electron exposes `window.tud`; CLI browser panel does not. */
 export function detectLoginFromClient(): LoginFromClient {
-  return typeof window !== 'undefined' &&
-    typeof (window as { tud?: unknown }).tud !== 'undefined'
-    ? 'desktop'
-    : 'cli';
+  return typeof window !== 'undefined' && typeof (window as { tud?: unknown }).tud !== 'undefined' ? 'desktop' : 'cli';
 }
 
 export function resolveCliPanelPort(): number {
@@ -361,8 +313,7 @@ export function openJuejinAccountLogin(): void {
  */
 export async function openJuejinLogin(): Promise<OpenJuejinLoginResult> {
   const loginFromClient = detectLoginFromClient();
-  const port =
-    loginFromClient === 'cli' ? resolveCliPanelPort() : undefined;
+  const port = loginFromClient === 'cli' ? resolveCliPanelPort() : undefined;
   const url = buildJuejinLoginUrl({ loginFromClient, port });
 
   const openExternal = (

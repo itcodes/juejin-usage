@@ -10,12 +10,7 @@ import { stat } from 'node:fs/promises';
 
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  computeTotalTokens,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, computeTotalTokens, type BucketAccumulator } from './shared.js';
 
 export const AMP_COLLECTOR = 'amp';
 
@@ -105,12 +100,7 @@ export async function parseAmpIncremental(
     if (!st?.isFile()) continue;
 
     const prev = fileOffsets[filePath];
-    if (
-      prev &&
-      prev.size === st.size &&
-      prev.mtimeMs === st.mtimeMs &&
-      prev.ino === st.ino
-    ) {
+    if (prev && prev.size === st.size && prev.mtimeMs === st.mtimeMs && prev.ino === st.ino) {
       continue;
     }
 
@@ -124,7 +114,7 @@ export async function parseAmpIncremental(
     const threadId = typeof thread.id === 'string' && thread.id ? thread.id : filePath;
     const messages = Array.isArray(thread.messages) ? thread.messages : [];
     const ledgerEvents = Array.isArray((thread.usageLedger as { events?: unknown })?.events)
-      ? ((thread.usageLedger as { events: unknown[] }).events)
+      ? (thread.usageLedger as { events: unknown[] }).events
       : [];
     const hasLedger = ledgerEvents.length > 0;
 
@@ -169,8 +159,7 @@ export async function parseAmpIncremental(
         const total = computeTotalTokens(deltaBody);
         const delta: TokenTotals = { ...deltaBody, total_tokens: total, conversation_count: 1 };
 
-        const model =
-          typeof row.model === 'string' && row.model.trim() ? row.model.trim() : 'unknown';
+        const model = typeof row.model === 'string' && row.model.trim() ? row.model.trim() : 'unknown';
         accumulateBucket(bucketState, 'amp', model, 'unknown', hourStart, delta, AMP_COLLECTOR);
         seenIds.add(dedupKey);
         eventsParsed += 1;
@@ -215,8 +204,7 @@ export async function parseAmpIncremental(
         const total = computeTotalTokens(deltaBody);
         const delta: TokenTotals = { ...deltaBody, total_tokens: total, conversation_count: 1 };
 
-        const model =
-          typeof usage.model === 'string' && usage.model.trim() ? usage.model.trim() : 'unknown';
+        const model = typeof usage.model === 'string' && usage.model.trim() ? usage.model.trim() : 'unknown';
         accumulateBucket(bucketState, 'amp', model, 'unknown', hourStart, delta, AMP_COLLECTOR);
         seenIds.add(dedupKey);
         eventsParsed += 1;

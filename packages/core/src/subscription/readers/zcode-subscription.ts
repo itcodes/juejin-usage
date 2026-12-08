@@ -79,7 +79,11 @@ function staleFallback(message: string): ZcodeSubscriptionSnapshot {
 function credentialSecret(): string {
   if (process.env.ZCODE_CREDENTIAL_SECRET) return process.env.ZCODE_CREDENTIAL_SECRET;
   let username = 'unknown';
-  try { username = userInfo().username; } catch { /* fallback is intentional */ }
+  try {
+    username = userInfo().username;
+  } catch {
+    /* fallback is intentional */
+  }
   return `zcode-credential-fallback:${process.platform}:${homedir()}:${username}`;
 }
 
@@ -95,19 +99,14 @@ export function decryptZcodeCredential(value: unknown, secret = credentialSecret
       Buffer.from(nonce, 'base64url'),
     );
     decipher.setAuthTag(Buffer.from(tag, 'base64url'));
-    return Buffer.concat([
-      decipher.update(Buffer.from(ciphertext, 'base64url')),
-      decipher.final(),
-    ]).toString('utf8');
+    return Buffer.concat([decipher.update(Buffer.from(ciphertext, 'base64url')), decipher.final()]).toString('utf8');
   } catch {
     return null;
   }
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown>
-    : null;
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }
 
 function extractBillingPlan(value: unknown): string | null {
@@ -130,21 +129,19 @@ async function readZcodeCredentials(): Promise<ZcodeAccountCredentials | null> {
     const token = decryptZcodeCredential(root?.zcodejwttoken);
     // Each provider stores its platform token under `oauth:<provider>:*`;
     // fall back to the BigModel key for older single-provider layouts.
-    const quotaToken = [`oauth:${active}:access_token`, 'oauth:bigmodel:access_token']
-      .map((key) => decryptZcodeCredential(root?.[key]))
-      .find((value) => typeof value === 'string' && value.length > 20) ?? undefined;
+    const quotaToken =
+      [`oauth:${active}:access_token`, 'oauth:bigmodel:access_token']
+        .map((key) => decryptZcodeCredential(root?.[key]))
+        .find((value) => typeof value === 'string' && value.length > 20) ?? undefined;
     const resetPlatformToken = decryptZcodeCredential(root?.[`oauth:${active}:access_token`]);
-    const primary = token && token.length > 20
-      ? token
-      : quotaToken && quotaToken.length > 20
-        ? quotaToken
-        : null;
+    const primary = token && token.length > 20 ? token : quotaToken && quotaToken.length > 20 ? quotaToken : null;
     if (!primary) return null;
     return {
       token: primary,
       quotaToken,
       ...(token && token.length > 20 && resetPlatformToken && resetPlatformToken.length > 20
-        ? { resetAuth: { zcodeToken: token, platformToken: resetPlatformToken } } : {}),
+        ? { resetAuth: { zcodeToken: token, platformToken: resetPlatformToken } }
+        : {}),
       provider: active,
     };
   } catch {
@@ -193,13 +190,14 @@ export async function readOpenCodeAuth(): Promise<ZcodeAccountCredentials | null
   ] as const) {
     const entry = asRecord(record[openCodeKey]);
     if (!entry) continue;
-    const token = typeof entry.token === 'string'
-      ? entry.token.trim()
-      : typeof entry.apiKey === 'string'
-        ? entry.apiKey.trim()
-        : typeof entry.api_key === 'string'
-          ? entry.api_key.trim()
-          : '';
+    const token =
+      typeof entry.token === 'string'
+        ? entry.token.trim()
+        : typeof entry.apiKey === 'string'
+          ? entry.apiKey.trim()
+          : typeof entry.api_key === 'string'
+            ? entry.api_key.trim()
+            : '';
     if (token.length > 20) return { token, provider };
   }
   return null;
@@ -210,9 +208,7 @@ async function hasBuiltinAccountProvider(provider: ZcodeAccountCredentials['prov
     const root = asRecord(JSON.parse(await readFile(configPath(), 'utf8')));
     const providers = asRecord(root?.provider);
     if (!providers) return false;
-    return [...BUILTIN_PROVIDER_IDS].some((id) =>
-      id.includes(provider) && asRecord(providers[id])?.enabled === true,
-    );
+    return [...BUILTIN_PROVIDER_IDS].some((id) => id.includes(provider) && asRecord(providers[id])?.enabled === true);
   } catch {
     return false;
   }
@@ -244,7 +240,7 @@ async function fetchFreshZcodeSubscription(): Promise<ZcodeSubscriptionSnapshot>
       ? unavailable('not-signed-in', '请先通过 ZCode 账号授权登录')
       : unavailable('not-installed', '未检测到本机 ZCode');
   }
-  if (!fromOpenCode && !await hasBuiltinAccountProvider(credentials.provider)) {
+  if (!fromOpenCode && !(await hasBuiltinAccountProvider(credentials.provider))) {
     return unavailable('custom-provider', '自定义模型无法获取配额');
   }
 
@@ -258,18 +254,20 @@ async function fetchFreshZcodeSubscription(): Promise<ZcodeSubscriptionSnapshot>
     // body-level signal has to participate in the expiry decision.
     const billingAuthFailed =
       billing.status === 401 || billing.status === 403 || zcodeResponseAuthFailed(billing.value);
-    const quotaAuthFailed =
-      quota.status === 401 || quota.status === 403 || zcodeResponseAuthFailed(quota.value);
+    const quotaAuthFailed = quota.status === 401 || quota.status === 403 || zcodeResponseAuthFailed(quota.value);
     if (billingAuthFailed && quotaAuthFailed) {
       return unavailable('expired', 'ZCode 登录已过期，请重新登录');
     }
     if (billing.status === 429 || quota.status === 429) {
       return staleFallback('ZCode 配额请求过于频繁，请稍后重试');
     }
-    const mapped = quota.status >= 200 && quota.status < 300 ? mapZcodeQuota(quota.value) : {
-      planLabel: null,
-      limits: [],
-    };
+    const mapped =
+      quota.status >= 200 && quota.status < 300
+        ? mapZcodeQuota(quota.value)
+        : {
+            planLabel: null,
+            limits: [],
+          };
     if (mapped.limits.length === 0) {
       return staleFallback('ZCode 暂未返回可用的订阅配额');
     }
@@ -294,9 +292,7 @@ async function fetchFreshZcodeSubscription(): Promise<ZcodeSubscriptionSnapshot>
 export async function readZcodeSubscription(
   options: { forceRefresh?: boolean } = {},
 ): Promise<ZcodeSubscriptionSnapshot> {
-  const cacheAge = lastSuccess?.fetchedAt
-    ? Date.now() - lastSuccess.fetchedAt * 1_000
-    : Number.POSITIVE_INFINITY;
+  const cacheAge = lastSuccess?.fetchedAt ? Date.now() - lastSuccess.fetchedAt * 1_000 : Number.POSITIVE_INFINITY;
   if (!options.forceRefresh && lastSuccess && cacheAge <= CACHE_TTL_MS) return lastSuccess;
   if (requestInFlight) return requestInFlight;
   requestInFlight = fetchFreshZcodeSubscription();
@@ -317,13 +313,18 @@ export async function readZcodeResetCredits(
   if (!credentials.resetAuth) return undefined;
   try {
     const response = await fetcher('https://zcode.z.ai/api/v1/coding-plan/reset/status', {
-      method: 'GET', redirect: 'error', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      method: 'GET',
+      redirect: 'error',
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       headers: {
         Authorization: `Bearer ${credentials.resetAuth.zcodeToken}`,
         'X-Bigmodel-Authorization': credentials.resetAuth.platformToken,
-        'Bigmodel-Target-Type': 'PERSONAL', Accept: 'application/json',
+        'Bigmodel-Target-Type': 'PERSONAL',
+        Accept: 'application/json',
       },
     });
     return response.ok ? mapZcodeResetCredits(await response.json()) : undefined;
-  } catch { return undefined; }
+  } catch {
+    return undefined;
+  }
 }

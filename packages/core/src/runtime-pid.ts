@@ -33,9 +33,7 @@ export function isPidAlive(pid: number): boolean {
     return true;
   } catch (err) {
     // EPERM: process exists but we cannot signal it.
-    return Boolean(
-      err && typeof err === 'object' && 'code' in err && (err as { code?: string }).code === 'EPERM',
-    );
+    return Boolean(err && typeof err === 'object' && 'code' in err && (err as { code?: string }).code === 'EPERM');
   }
 }
 
@@ -99,16 +97,12 @@ function execWinPowerShell(pid: number, field: 'CreationDate' | 'CommandLine'): 
 
 function execWinWmic(pid: number, field: 'CreationDate' | 'CommandLine'): string | null {
   try {
-    const out = execFileSync(
-      'wmic',
-      ['process', 'where', `ProcessId=${pid}`, 'get', field, '/value'],
-      {
-        encoding: 'utf-8',
-        timeout: 3_000,
-        stdio: ['ignore', 'pipe', 'pipe'],
-        windowsHide: true,
-      },
-    );
+    const out = execFileSync('wmic', ['process', 'where', `ProcessId=${pid}`, 'get', field, '/value'], {
+      encoding: 'utf-8',
+      timeout: 3_000,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
+    });
     const matched = new RegExp(`${field}=(.*)`).exec(out);
     const text = collapseWs(matched?.[1] ?? '');
     return text || null;
@@ -278,9 +272,7 @@ export function parseRuntimeOwner(raw: string): RuntimeOwner | null {
         return null;
       }
       const startedAt =
-        typeof parsed.startedAt === 'string' && parsed.startedAt.trim()
-          ? parsed.startedAt.trim()
-          : undefined;
+        typeof parsed.startedAt === 'string' && parsed.startedAt.trim() ? parsed.startedAt.trim() : undefined;
       return startedAt ? { pid, kind: parsed.kind, startedAt } : { pid, kind: parsed.kind };
     } catch {
       return null;
@@ -293,9 +285,7 @@ export function parseRuntimeOwner(raw: string): RuntimeOwner | null {
   return { pid, kind: 'cli' };
 }
 
-export async function readRuntimeOwner(
-  dataDir = DEFAULT_DATA_DIR,
-): Promise<RuntimeOwner | null> {
+export async function readRuntimeOwner(dataDir = DEFAULT_DATA_DIR): Promise<RuntimeOwner | null> {
   const path = pidFilePath(dataDir);
   if (!existsSync(path)) return null;
   try {
@@ -307,16 +297,11 @@ export async function readRuntimeOwner(
 }
 
 /** Pid-only helper; use `readRuntimeOwner` when `kind` is needed. */
-export async function readPid(
-  dataDir = DEFAULT_DATA_DIR,
-): Promise<number | null> {
+export async function readPid(dataDir = DEFAULT_DATA_DIR): Promise<number | null> {
   return (await readRuntimeOwner(dataDir))?.pid ?? null;
 }
 
-export async function writeRuntimeOwner(
-  owner: RuntimeOwner,
-  dataDir = DEFAULT_DATA_DIR,
-): Promise<void> {
+export async function writeRuntimeOwner(owner: RuntimeOwner, dataDir = DEFAULT_DATA_DIR): Promise<void> {
   await mkdir(dataDir, { recursive: true });
   const startedAt = owner.startedAt ?? readProcessStart(owner.pid) ?? undefined;
   const payload = JSON.stringify({
@@ -328,11 +313,7 @@ export async function writeRuntimeOwner(
 }
 
 /** Write owner record; defaults `kind` to `cli` for callers that only pass a pid. */
-export async function writePid(
-  pid: number,
-  dataDir = DEFAULT_DATA_DIR,
-  kind: RuntimeKind = 'cli',
-): Promise<void> {
+export async function writePid(pid: number, dataDir = DEFAULT_DATA_DIR, kind: RuntimeKind = 'cli'): Promise<void> {
   await writeRuntimeOwner({ pid, kind }, dataDir);
 }
 
@@ -346,9 +327,7 @@ export async function clearPid(dataDir = DEFAULT_DATA_DIR): Promise<void> {
   }
 }
 
-export async function getRunningOwner(
-  dataDir = DEFAULT_DATA_DIR,
-): Promise<RuntimeOwner | null> {
+export async function getRunningOwner(dataDir = DEFAULT_DATA_DIR): Promise<RuntimeOwner | null> {
   const owner = await readRuntimeOwner(dataDir);
   if (owner == null) return null;
   if (!isStillSameRuntimeProcess(owner)) {
@@ -359,9 +338,7 @@ export async function getRunningOwner(
 }
 
 /** Pid-only helper; use `getRunningOwner` when `kind` is needed. */
-export async function getRunningPid(
-  dataDir = DEFAULT_DATA_DIR,
-): Promise<number | null> {
+export async function getRunningPid(dataDir = DEFAULT_DATA_DIR): Promise<number | null> {
   return (await getRunningOwner(dataDir))?.pid ?? null;
 }
 
@@ -430,9 +407,7 @@ export async function claimRuntimeOwner(
     }
     const stopped = await stopPid(existing.pid);
     if (!stopped && isPidAlive(existing.pid)) {
-      throw new Error(
-        `无法结束占用进程 ${runtimeKindLabel(existing.kind)} pid ${existing.pid}`,
-      );
+      throw new Error(`无法结束占用进程 ${runtimeKindLabel(existing.kind)} pid ${existing.pid}`);
     }
     await clearPid(dataDir);
   }
@@ -441,20 +416,14 @@ export async function claimRuntimeOwner(
 }
 
 /** Clear `tud.pid` only when it still points at this process. */
-export async function releaseRuntimeOwner(
-  dataDir: string,
-  pid = process.pid,
-): Promise<void> {
+export async function releaseRuntimeOwner(dataDir: string, pid = process.pid): Promise<void> {
   const current = await readRuntimeOwner(dataDir);
   if (current?.pid === pid) {
     await clearPid(dataDir);
   }
 }
 
-export async function isRuntimeOwner(
-  dataDir: string,
-  pid = process.pid,
-): Promise<boolean> {
+export async function isRuntimeOwner(dataDir: string, pid = process.pid): Promise<boolean> {
   const running = await getRunningOwner(dataDir);
   return running?.pid === pid;
 }

@@ -27,17 +27,41 @@ test('parseKinetaiosIncremental skips CLI-engine rows (no double counting)', asy
   // 否则同一批请求被原生 parser + 本 source 各算一次。
   const { dbPath, db } = await createFixtureDb();
   db.prepare('INSERT INTO conversations VALUES (?, ?, ?, ?)').run(
-    'c1', 'claudeCode', '/Users/me/demo', 'claude-sonnet-4-5',
+    'c1',
+    'claudeCode',
+    '/Users/me/demo',
+    'claude-sonnet-4-5',
   );
   const ts = Date.parse('2026-09-23T10:00:00.000Z');
   db.prepare('INSERT INTO cost_log VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(
-    'r-cli', 'c1', 'claudeCode', 0.11, 500, ts, 400, 100,
+    'r-cli',
+    'c1',
+    'claudeCode',
+    0.11,
+    500,
+    ts,
+    400,
+    100,
   );
   db.prepare('INSERT INTO cost_log VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(
-    'r-direct', 'c1', 'direct', 0.05, 120, ts, 100, 20,
+    'r-direct',
+    'c1',
+    'direct',
+    0.05,
+    120,
+    ts,
+    100,
+    20,
   );
   db.prepare('INSERT INTO cost_log VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(
-    'r-v3', 'c1', 'directV3', 0.01, 60, ts, 50, 10,
+    'r-v3',
+    'c1',
+    'directV3',
+    0.01,
+    60,
+    ts,
+    50,
+    10,
   );
   db.close();
 
@@ -59,11 +83,16 @@ test('parseKinetaiosIncremental skips CLI-engine rows (no double counting)', asy
 
 test('parseKinetaiosIncremental reads cost_log with model/cwd join + reported cost', async () => {
   const { dbPath, db } = await createFixtureDb();
-  db.prepare('INSERT INTO conversations VALUES (?, ?, ?, ?)').run(
-    'c1', 'direct', '/Users/me/demo', 'glm-5.3-flash',
-  );
+  db.prepare('INSERT INTO conversations VALUES (?, ?, ?, ?)').run('c1', 'direct', '/Users/me/demo', 'glm-5.3-flash');
   db.prepare('INSERT INTO cost_log VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(
-    'r1', 'c1', 'direct', 0.05, 120, Date.parse('2026-09-23T10:00:00.000Z'), 100, 20,
+    'r1',
+    'c1',
+    'direct',
+    0.05,
+    120,
+    Date.parse('2026-09-23T10:00:00.000Z'),
+    100,
+    20,
   );
   db.close();
 

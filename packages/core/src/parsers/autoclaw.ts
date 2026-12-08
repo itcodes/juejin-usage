@@ -21,11 +21,7 @@ import { stat } from 'node:fs/promises';
 
 import type { CursorsFile, QueueBucket } from '../types.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, type BucketAccumulator } from './shared.js';
 import { normalizeOpenclawUsage } from './openclaw.js';
 
 export const AUTOCLAW_COLLECTOR = 'autoclaw';
@@ -186,7 +182,10 @@ function isPathWithinRoot(target: string, root: string): boolean {
 export function autoclawProjectForPath(rawPath: string): string | null {
   // partialArgs carries JSON-escaped paths (double backslashes); collapse them
   // so isAbsolute() and repo-marker walks see the real separators.
-  const collapsed = rawPath.replace(/\\\\/g, '\\').trim().replace(/[\\/]+$/, '');
+  const collapsed = rawPath
+    .replace(/\\\\/g, '\\')
+    .trim()
+    .replace(/[\\/]+$/, '');
   if (!collapsed || !isAbsolute(collapsed)) return null;
 
   const normalized = normalize(collapsed);
@@ -353,9 +352,7 @@ export async function parseAutoclawIncremental(
       const delta = normalizeOpenclawUsage(msg.usage);
       if (!delta) continue;
 
-      const stamp =
-        coerceTimestamp(obj.timestamp) ??
-        coerceTimestamp(msg.timestamp);
+      const stamp = coerceTimestamp(obj.timestamp) ?? coerceTimestamp(msg.timestamp);
       if (!stamp) continue;
 
       const hourStart = toUtcHalfHourStart(stamp);

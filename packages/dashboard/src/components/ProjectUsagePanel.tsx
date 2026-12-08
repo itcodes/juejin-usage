@@ -23,19 +23,14 @@ import { cn } from '@/lib/utils';
 
 const MAX_VISIBLE_PROJECT_FOLDERS = 6;
 const MAX_TOOLTIP_MODELS = 6;
-const PROJECT_HELP =
-  '按工作目录查看用量。仅本地展示，不上报。部分工具如 Cursor 暂无项目信息。';
+const PROJECT_HELP = '按工作目录查看用量。仅本地展示，不上报。部分工具如 Cursor 暂无项目信息。';
 const HIDE_PROJECT_NAMES_KEY = 'tud.projectHideNames';
 
 function isBoolean(value: unknown): value is boolean {
   return typeof value === 'boolean';
 }
 
-function getDisplayProjectLabel(
-  row: { project: string; label: string },
-  index: number,
-  hideNames: boolean,
-): string {
+function getDisplayProjectLabel(row: { project: string; label: string }, index: number, hideNames: boolean): string {
   if (!hideNames) return row.label;
   if (row.project === 'unknown' || row.label === '未知项目') return row.label;
   return `项目 ${index + 1}`;
@@ -50,22 +45,12 @@ function isUnknownProject(row: DashboardProjectUsageRow): boolean {
   return row.project === 'unknown' || row.label === '未知项目';
 }
 
-export function ProjectUsagePanel({
-  rows,
-  className,
-}: {
-  rows: DashboardProjectUsageRow[];
-  className?: string;
-}) {
+export function ProjectUsagePanel({ rows, className }: { rows: DashboardProjectUsageRow[]; className?: string }) {
   const headingId = useId();
   const modalPortalRef = useRef<HTMLDivElement>(null);
   const [isAllOpen, setIsAllOpen] = useState(false);
   const [showUnknown, setShowUnknown] = useState(false);
-  const [hideNames, setHideNames] = useLocalStorage<boolean>(
-    HIDE_PROJECT_NAMES_KEY,
-    false,
-    isBoolean,
-  );
+  const [hideNames, setHideNames] = useLocalStorage<boolean>(HIDE_PROJECT_NAMES_KEY, false, isBoolean);
   const hasUnknown = useMemo(() => rows.some(isUnknownProject), [rows]);
 
   const filteredRows = useMemo(
@@ -73,10 +58,7 @@ export function ProjectUsagePanel({
     [rows, showUnknown],
   );
 
-  const viewTotalTokens = useMemo(
-    () => filteredRows.reduce((sum, row) => sum + row.tokens, 0),
-    [filteredRows],
-  );
+  const viewTotalTokens = useMemo(() => filteredRows.reduce((sum, row) => sum + row.tokens, 0), [filteredRows]);
 
   const viewRows = useMemo(
     () =>
@@ -87,14 +69,9 @@ export function ProjectUsagePanel({
     [filteredRows, viewTotalTokens],
   );
 
-  const chart = useMemo(
-    () => buildProjectModelStackedChart(viewRows),
-    [viewRows],
-  );
+  const chart = useMemo(() => buildProjectModelStackedChart(viewRows), [viewRows]);
   const hasMoreRows = chart.rows.length > MAX_VISIBLE_PROJECT_FOLDERS;
-  const visibleRows = hasMoreRows
-    ? chart.rows.slice(0, MAX_VISIBLE_PROJECT_FOLDERS)
-    : chart.rows;
+  const visibleRows = hasMoreRows ? chart.rows.slice(0, MAX_VISIBLE_PROJECT_FOLDERS) : chart.rows;
 
   return (
     <Card className={cn('min-w-0 gap-2 overflow-hidden rounded-2xl', className)}>
@@ -107,12 +84,7 @@ export function ProjectUsagePanel({
         </div>
         <div className="flex shrink-0 items-center gap-3">
           {hasUnknown ? (
-            <Switch
-              className="shrink-0"
-              isSelected={showUnknown}
-              size="sm"
-              onChange={setShowUnknown}
-            >
+            <Switch className="shrink-0" isSelected={showUnknown} size="sm" onChange={setShowUnknown}>
               <Switch.Content className="gap-1.5 text-xs font-normal text-muted">
                 <Switch.Control className="ring-1 ring-inset ring-border/70">
                   <Switch.Thumb />
@@ -121,12 +93,7 @@ export function ProjectUsagePanel({
               </Switch.Content>
             </Switch>
           ) : null}
-          <Switch
-            className="shrink-0"
-            isSelected={hideNames}
-            size="sm"
-            onChange={setHideNames}
-          >
+          <Switch className="shrink-0" isSelected={hideNames} size="sm" onChange={setHideNames}>
             <Switch.Content className="gap-1.5 text-xs font-normal text-muted">
               <Switch.Control className="ring-1 ring-inset ring-border/70">
                 <Switch.Thumb />
@@ -139,14 +106,10 @@ export function ProjectUsagePanel({
 
       <Card.Content className="pt-0">
         {rows.length === 0 ? (
-          <p className="flex min-h-40 items-center justify-center px-4 text-center text-sm text-muted">
-            暂无项目用量
-          </p>
+          <p className="flex min-h-40 items-center justify-center px-4 text-center text-sm text-muted">暂无项目用量</p>
         ) : filteredRows.length === 0 || chart.rows.length === 0 ? (
           <p className="mt-4 flex min-h-36 items-center justify-center px-4 text-center text-sm text-muted">
-            {hasUnknown && !showUnknown
-              ? '当前仅有未知项目，可开启「未知项目」查看'
-              : '当前范围暂无项目用量'}
+            {hasUnknown && !showUnknown ? '当前仅有未知项目，可开启「未知项目」查看' : '当前范围暂无项目用量'}
           </p>
         ) : (
           <div aria-labelledby={headingId} className="min-w-0" role="region">
@@ -157,20 +120,11 @@ export function ProjectUsagePanel({
               series={chart.series}
             />
             {hasMoreRows ? (
-              <Button
-                className="mt-2.5 w-full"
-                size="sm"
-                variant="ghost"
-                onPress={() => setIsAllOpen(true)}
-              >
+              <Button className="mt-2.5 w-full" size="sm" variant="ghost" onPress={() => setIsAllOpen(true)}>
                 查看全部（{chart.rows.length}）
               </Button>
             ) : null}
-            <AccessibleProjectDetails
-              hideNames={hideNames}
-              rows={chart.rows}
-              series={chart.series}
-            />
+            <AccessibleProjectDetails hideNames={hideNames} rows={chart.rows} series={chart.series} />
           </div>
         )}
       </Card.Content>
@@ -242,9 +196,7 @@ function ProjectFolderGrid({
       <div
         className={cn(
           'grid min-w-0 gap-2',
-          compact
-            ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3'
-            : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3',
+          compact ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3',
         )}
       >
         {rows.map((row, index) => {
@@ -287,10 +239,7 @@ function ProjectFolderGrid({
                 <p className="mt-0.5 truncate text-xs text-muted tabular-nums">
                   {formatTokens(row.tokens)} · {formatUsd(row.costUsd)} · {row.modelCount} 模型
                 </p>
-                <div
-                  aria-hidden="true"
-                  className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-surface-tertiary"
-                >
+                <div aria-hidden="true" className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-surface-tertiary">
                   <div className="composition-bar flex h-full">
                     {activeSegments.map(({ item, segment }) => (
                       <span
@@ -335,10 +284,7 @@ function ProjectFolderTooltip({
   series: ProjectModelChartSeries[];
 }) {
   const { row, displayLabel, x, y } = hovered;
-  const clampedX = Math.max(
-    180,
-    Math.min(x, (typeof window !== 'undefined' ? window.innerWidth : 1200) - 180),
-  );
+  const clampedX = Math.max(180, Math.min(x, (typeof window !== 'undefined' ? window.innerWidth : 1200) - 180));
   const flipBelow = y < 320;
 
   const allEntries = series
@@ -351,23 +297,17 @@ function ProjectFolderTooltip({
 
   const tableRows: CompositionTableRow[] = [];
   const collapseTail = allEntries.length > MAX_TOOLTIP_MODELS;
-  const direct = collapseTail
-    ? allEntries.slice(0, MAX_TOOLTIP_MODELS - 1)
-    : allEntries;
+  const direct = collapseTail ? allEntries.slice(0, MAX_TOOLTIP_MODELS - 1) : allEntries;
   const tail = collapseTail ? allEntries.slice(MAX_TOOLTIP_MODELS - 1) : [];
 
   for (const { item, segment } of direct) {
     tableRows.push({
       key: item.key,
       label: segment.model,
-      title: segment.source
-        ? `${sourceLabel(segment.source)} · ${segment.model}`
-        : segment.model,
+      title: segment.source ? `${sourceLabel(segment.source)} · ${segment.model}` : segment.model,
       count: segment.tokens,
       color: item.color,
-      icon: segment.source ? (
-        <ProviderIcon className="shrink-0" provider={segment.source} size={16} />
-      ) : undefined,
+      icon: segment.source ? <ProviderIcon className="shrink-0" provider={segment.source} size={16} /> : undefined,
     });
   }
 
@@ -390,22 +330,15 @@ function ProjectFolderTooltip({
       style={{
         left: clampedX,
         top: flipBelow ? y + 72 : y,
-        transform: flipBelow
-          ? 'translate(-50%, 10px)'
-          : 'translate(-50%, calc(-100% - 10px))',
+        transform: flipBelow ? 'translate(-50%, 10px)' : 'translate(-50%, calc(-100% - 10px))',
       }}
     >
       <div className={cn('p-3.5 text-left', CHART_TOOLTIP_SURFACE_CLASSNAME)}>
         <div className="flex items-center justify-between gap-2">
-          <p
-            className="truncate text-sm font-semibold text-foreground"
-            title={hideNames ? undefined : displayLabel}
-          >
+          <p className="truncate text-sm font-semibold text-foreground" title={hideNames ? undefined : displayLabel}>
             {displayLabel}
           </p>
-          <span className="shrink-0 text-xs text-muted tabular-nums">
-            占比 {formatPct(row.pct)}
-          </span>
+          <span className="shrink-0 text-xs text-muted tabular-nums">占比 {formatPct(row.pct)}</span>
         </div>
 
         <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
@@ -442,12 +375,7 @@ function ProjectFolderTooltip({
 
 function FolderMark({ className }: { className?: string }) {
   return (
-    <svg
-      className={cn('ui-as-folder-card__mark', className)}
-      viewBox="0 0 67 67"
-      fill="none"
-      aria-hidden="true"
-    >
+    <svg className={cn('ui-as-folder-card__mark', className)} viewBox="0 0 67 67" fill="none" aria-hidden="true">
       <path
         d="M11.17 15.35v15.36h44.67v-6.98c0-3.86-3.13-6.98-6.98-6.98H33.5l-3.93-5.89a5.58 5.58 0 0 0-4.64-2.49h-6.78c-3.86 0-6.98 3.13-6.98 6.98Z"
         fill="#00A1FF"
@@ -503,9 +431,8 @@ function AccessibleProjectDetails({
       <ol>
         {rows.map((row, index) => (
           <li key={row.project}>
-            {getDisplayProjectLabel(row, index, hideNames)}：{formatTokens(row.tokens)}，
-            {formatUsd(row.costUsd)}，占全部 Token {formatPct(row.pct)}，
-            {row.modelCount} 个模型。
+            {getDisplayProjectLabel(row, index, hideNames)}：{formatTokens(row.tokens)}，{formatUsd(row.costUsd)}
+            ，占全部 Token {formatPct(row.pct)}，{row.modelCount} 个模型。
             <ul>
               {series.map((item) => {
                 const segment = row.segments[item.key];
@@ -513,11 +440,8 @@ function AccessibleProjectDetails({
 
                 return (
                   <li key={item.key}>
-                    {segment.source
-                      ? `${sourceLabel(segment.source)} · ${segment.model}`
-                      : segment.model}
-                    ：{formatTokens(segment.tokens)}，
-                    {formatUsd(segment.costUsd)}，占当前项目 Token{' '}
+                    {segment.source ? `${sourceLabel(segment.source)} · ${segment.model}` : segment.model}：
+                    {formatTokens(segment.tokens)}，{formatUsd(segment.costUsd)}，占当前项目 Token{' '}
                     {formatPct(segment.pct)}。
                   </li>
                 );

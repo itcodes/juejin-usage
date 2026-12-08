@@ -1,11 +1,7 @@
 import { useMemo } from 'react';
 import { Card } from '@heroui/react';
 import { ActivityHeatmap } from '@/components/ActivityHeatmap';
-import type {
-  DailyUsageRow,
-  ModelBreakdownRow,
-  UsageSummary,
-} from '@/lib/api';
+import type { DailyUsageRow, ModelBreakdownRow, UsageSummary } from '@/lib/api';
 import { formatTokens, formatUsd } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -16,15 +12,8 @@ interface OverviewCardProps {
 }
 
 /** BoardUI-style overview: hero metric + nested stats + full-width heatmap. */
-export function OverviewCard({
-  summary,
-  dailyRows,
-  modelRows = [],
-}: OverviewCardProps) {
-  const activeDays = useMemo(
-    () => dailyRows.filter((d) => d.tokens > 0).length,
-    [dailyRows],
-  );
+export function OverviewCard({ summary, dailyRows, modelRows = [] }: OverviewCardProps) {
+  const activeDays = useMemo(() => dailyRows.filter((d) => d.tokens > 0).length, [dailyRows]);
 
   const nested = [
     { label: '估算费用', value: formatUsd(summary.totalCostUsd) },
@@ -36,9 +25,7 @@ export function OverviewCard({
   return (
     <Card className="w-full overflow-hidden rounded-[16px]">
       <Card.Header className="gap-4 pb-0">
-        <Card.Title className="text-sm font-medium text-muted">
-          概览
-        </Card.Title>
+        <Card.Title className="text-sm font-medium text-muted">概览</Card.Title>
 
         <div>
           <div className="text-sm font-medium text-muted">总 Token</div>
@@ -51,16 +38,12 @@ export function OverviewCard({
           {nested.map((item) => (
             <div
               key={item.label}
-              className={cn(
-                'rounded-[10px] border border-border bg-surface px-3 py-2.5 shadow-[var(--shadow-card)]',
-              )}
+              className={cn('rounded-[10px] border border-border bg-surface px-3 py-2.5 shadow-[var(--shadow-card)]')}
             >
               <div className="text-base font-medium leading-6 tracking-normal text-foreground sm:text-lg">
                 {item.value}
               </div>
-              <div className="mt-0.5 text-xs font-medium text-muted">
-                {item.label}
-              </div>
+              <div className="mt-0.5 text-xs font-medium text-muted">{item.label}</div>
             </div>
           ))}
         </div>

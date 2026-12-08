@@ -4,8 +4,8 @@ import { traeChannel } from '../src/agent-router/channels/trae.js';
 import type { LoginFlow } from '../src/agent-router/subscription-types.js';
 
 for (const global of [false, true]) {
-  test(`Trae ${global ? 'Global' : 'CN'} native authorization and browser callback`, async t => {
-    const flow = await traeChannel(global).auth.methods[0].authorize!() as LoginFlow;
+  test(`Trae ${global ? 'Global' : 'CN'} native authorization and browser callback`, async (t) => {
+    const flow = (await traeChannel(global).auth.methods[0].authorize!()) as LoginFlow;
     const login = new URL(flow.url!);
     const q = login.searchParams;
     const callback = new URL(q.get('auth_callback_url')!);
@@ -30,10 +30,15 @@ for (const global of [false, true]) {
 
     const rejected = await fetch(callback, { headers: { origin: 'https://unrelated.example' } });
     assert.equal(rejected.status, 404);
-    const preflight = await fetch(callback, { method: 'OPTIONS', headers: {
-      origin: login.origin, 'access-control-request-method': 'GET',
-      'access-control-request-headers': 'content-type', 'access-control-request-private-network': 'true',
-    } });
+    const preflight = await fetch(callback, {
+      method: 'OPTIONS',
+      headers: {
+        origin: login.origin,
+        'access-control-request-method': 'GET',
+        'access-control-request-headers': 'content-type',
+        'access-control-request-private-network': 'true',
+      },
+    });
     assert.equal(preflight.status, 204);
     assert.equal(preflight.headers.get('access-control-allow-origin'), login.origin);
     assert.equal(preflight.headers.get('access-control-allow-methods'), 'GET, OPTIONS');
@@ -42,7 +47,10 @@ for (const global of [false, true]) {
     assert.equal((await fetch(callback)).status, 400);
 
     callback.searchParams.set('userJwt', JSON.stringify({ Token: 'fake-access', RefreshToken: 'fake-refresh' }));
-    callback.searchParams.set('userInfo', JSON.stringify({ UserID: 'test-user', ScreenName: 'Test', ...(global ? { AIRegion: 'US' } : {}) }));
+    callback.searchParams.set(
+      'userInfo',
+      JSON.stringify({ UserID: 'test-user', ScreenName: 'Test', ...(global ? { AIRegion: 'US' } : {}) }),
+    );
     assert.equal((await fetch(callback, { headers: { origin: login.origin } })).status, 200);
     const auth = await flow.callback();
     finished = true;

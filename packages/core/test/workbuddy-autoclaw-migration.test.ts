@@ -5,14 +5,12 @@ import { basename, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import test from 'node:test';
 
-import { autoclawProjectForPath, autoclawProjectFromMessage, parseAutoclawIncremental } from '../src/parsers/autoclaw.js';
 import {
-  appendBuckets,
-  dedupeBuckets,
-  loadCursors,
-  loadRecentBuckets,
-  resetCursorsCache,
-} from '../src/queue/index.js';
+  autoclawProjectForPath,
+  autoclawProjectFromMessage,
+  parseAutoclawIncremental,
+} from '../src/parsers/autoclaw.js';
+import { appendBuckets, dedupeBuckets, loadCursors, loadRecentBuckets, resetCursorsCache } from '../src/queue/index.js';
 import { bucketKey } from '../src/queue/keys.js';
 import { syncAutoclaw, syncWorkbuddy } from '../src/sync/index.js';
 import type { CursorsFile, QueueBucket, TudConfig } from '../src/types.js';
@@ -141,95 +139,86 @@ test('autoclawProjectFromMessage picks the dominant repo from unix tool-call pat
   assert.equal(project, basename(repo));
 });
 
-test(
-  'autoclawProjectForPath resolves windows repo roots and JSON-escaped drive paths',
-  { skip: process.platform !== 'win32' },
-  async () => {
-    const repo = await mkdtemp(join(tmpdir(), 'tud-acrepo-win-'));
-    await mkdir(join(repo, '.git'), { recursive: true });
-    const filePath = join(repo, 'src', 'Main.java');
-    assert.equal(autoclawProjectForPath(filePath), basename(repo));
+test('autoclawProjectForPath resolves windows repo roots and JSON-escaped drive paths', {
+  skip: process.platform !== 'win32',
+}, async () => {
+  const repo = await mkdtemp(join(tmpdir(), 'tud-acrepo-win-'));
+  await mkdir(join(repo, '.git'), { recursive: true });
+  const filePath = join(repo, 'src', 'Main.java');
+  assert.equal(autoclawProjectForPath(filePath), basename(repo));
 
-    const jsonEscaped = filePath.replace(/\\/g, '\\\\');
-    assert.equal(autoclawProjectForPath(jsonEscaped), basename(repo));
+  const jsonEscaped = filePath.replace(/\\/g, '\\\\');
+  assert.equal(autoclawProjectForPath(jsonEscaped), basename(repo));
 
-    const prev = process.env.AUTOCLAW_STATE_DIR;
-    process.env.AUTOCLAW_STATE_DIR = repo;
-    try {
-      assert.equal(
-        autoclawProjectForPath(join(repo, 'agents', 'main', 'workspace', 'foo.txt')),
-        null,
-      );
-    } finally {
-      if (prev === undefined) delete process.env.AUTOCLAW_STATE_DIR;
-      else process.env.AUTOCLAW_STATE_DIR = prev;
-    }
-  },
-);
+  const prev = process.env.AUTOCLAW_STATE_DIR;
+  process.env.AUTOCLAW_STATE_DIR = repo;
+  try {
+    assert.equal(autoclawProjectForPath(join(repo, 'agents', 'main', 'workspace', 'foo.txt')), null);
+  } finally {
+    if (prev === undefined) delete process.env.AUTOCLAW_STATE_DIR;
+    else process.env.AUTOCLAW_STATE_DIR = prev;
+  }
+});
 
-test(
-  'autoclawProjectFromMessage attributes dominant windows repo from tool-call paths',
-  { skip: process.platform !== 'win32' },
-  async () => {
-    const repo = await mkdtemp(join(tmpdir(), 'tud-acrepo-win-msg-'));
-    await mkdir(join(repo, '.git'), { recursive: true });
+test('autoclawProjectFromMessage attributes dominant windows repo from tool-call paths', {
+  skip: process.platform !== 'win32',
+}, async () => {
+  const repo = await mkdtemp(join(tmpdir(), 'tud-acrepo-win-msg-'));
+  await mkdir(join(repo, '.git'), { recursive: true });
 
-    const project = autoclawProjectFromMessage({
-      content: [
-        {
-          type: 'toolCall',
-          name: 'read',
-          partialArgs: { path: `${join(repo, 'src', 'A.java').replace(/\\/g, '\\\\')}` },
+  const project = autoclawProjectFromMessage({
+    content: [
+      {
+        type: 'toolCall',
+        name: 'read',
+        partialArgs: { path: `${join(repo, 'src', 'A.java').replace(/\\/g, '\\\\')}` },
+      },
+    ],
+  });
+
+  assert.equal(project, basename(repo));
+});
+
+test('parseAutoclawIncremental attributes projects from windows tool-call paths', {
+  skip: process.platform !== 'win32',
+}, async () => {
+  const home = await mkdtemp(join(tmpdir(), 'tud-ac-win-sync-'));
+  const repo = await mkdtemp(join(tmpdir(), 'tud-acrepo-win-sync-'));
+  await mkdir(join(repo, '.git'), { recursive: true });
+  const prev = process.env.AUTOCLAW_STATE_DIR;
+  process.env.AUTOCLAW_STATE_DIR = home;
+  try {
+    const sessions = join(home, 'agents', 'main', 'sessions');
+    await mkdir(sessions, { recursive: true });
+    await writeFile(
+      join(sessions, 's-win.jsonl'),
+      JSON.stringify({
+        type: 'message',
+        timestamp: WB_HOUR,
+        message: {
+          role: 'assistant',
+          model: 'glm-5.3-flash',
+          usage: { input: 42, output: 8 },
+          content: [
+            {
+              type: 'toolCall',
+              name: 'read',
+              arguments: { path: join(repo, 'src', 'App.ts') },
+            },
+          ],
         },
-      ],
-    });
+      }) + '\n',
+    );
 
-    assert.equal(project, basename(repo));
-  },
-);
-
-test(
-  'parseAutoclawIncremental attributes projects from windows tool-call paths',
-  { skip: process.platform !== 'win32' },
-  async () => {
-    const home = await mkdtemp(join(tmpdir(), 'tud-ac-win-sync-'));
-    const repo = await mkdtemp(join(tmpdir(), 'tud-acrepo-win-sync-'));
-    await mkdir(join(repo, '.git'), { recursive: true });
-    const prev = process.env.AUTOCLAW_STATE_DIR;
-    process.env.AUTOCLAW_STATE_DIR = home;
-    try {
-      const sessions = join(home, 'agents', 'main', 'sessions');
-      await mkdir(sessions, { recursive: true });
-      await writeFile(
-        join(sessions, 's-win.jsonl'),
-        JSON.stringify({
-          type: 'message',
-          timestamp: WB_HOUR,
-          message: {
-            role: 'assistant',
-            model: 'glm-5.3-flash',
-            usage: { input: 42, output: 8 },
-            content: [
-              {
-                type: 'toolCall',
-                name: 'read',
-                arguments: { path: join(repo, 'src', 'App.ts') },
-              },
-            ],
-          },
-        }) + '\n',
-      );
-
-      const { result } = await parseAutoclawIncremental({}, SINCE);
-      assert.equal(result.eventsParsed, 1);
-      assert.equal(result.buckets[0]!.project, basename(repo));
-      assert.equal(result.buckets[0]!.total_tokens, 50);
-    } finally {
-      if (prev === undefined) delete process.env.AUTOCLAW_STATE_DIR;
-      else process.env.AUTOCLAW_STATE_DIR = prev;
-    }
-  },
-);
+    const { result } = await parseAutoclawIncremental({}, SINCE);
+    assert.equal(result.eventsParsed, 1);
+    assert.equal(result.buckets[0]!.project, basename(repo));
+    assert.equal(result.buckets[0]!.total_tokens, 50);
+  } finally {
+    if (prev === undefined) delete process.env.AUTOCLAW_STATE_DIR;
+    else process.env.AUTOCLAW_STATE_DIR = prev;
+  }
+});
 
 test('syncWorkbuddy skips fullRescan when queue has no legacy unknown rows', async () => {
   const home = await mkdtemp(join(tmpdir(), 'tud-wb-skip-'));
@@ -242,13 +231,13 @@ test('syncWorkbuddy skips fullRescan when queue has no legacy unknown rows', asy
     assert.equal(first.bucketsWritten >= 1, true);
 
     const cursors = await loadCursors(dataDir);
-    assert.equal(
-      (cursors as { workbuddy?: { cwdProjects?: boolean } }).workbuddy?.cwdProjects,
-      true,
-    );
+    assert.equal((cursors as { workbuddy?: { cwdProjects?: boolean } }).workbuddy?.cwdProjects, true);
 
     const rows = dedupeBuckets(await loadRecentBuckets(dataDir, SINCE));
-    assert.equal(rows.some((row) => row.source === 'workbuddy' && row.project === 'wb-demo'), true);
+    assert.equal(
+      rows.some((row) => row.source === 'workbuddy' && row.project === 'wb-demo'),
+      true,
+    );
     assert.equal(workbuddyTotals(rows), 100);
 
     const second = await syncWorkbuddy(dataDir, baseConfig(dataDir));
@@ -289,10 +278,7 @@ test('syncWorkbuddy ignores zero-token unknown rows when deciding migration', as
     assert.equal(result.bucketsWritten, 0);
 
     const cursors = await loadCursors(dataDir);
-    assert.equal(
-      (cursors as { workbuddy?: { cwdProjects?: boolean } }).workbuddy?.cwdProjects,
-      true,
-    );
+    assert.equal((cursors as { workbuddy?: { cwdProjects?: boolean } }).workbuddy?.cwdProjects, true);
   } finally {
     restore();
   }
@@ -337,10 +323,7 @@ test('syncWorkbuddy fullRescan once migrates legacy unknown rows without doublin
     assert.equal(workbuddyTotals(rows), 100);
 
     const cursors = await loadCursors(dataDir);
-    assert.equal(
-      (cursors as { workbuddy?: { cwdProjects?: boolean } }).workbuddy?.cwdProjects,
-      true,
-    );
+    assert.equal((cursors as { workbuddy?: { cwdProjects?: boolean } }).workbuddy?.cwdProjects, true);
 
     const second = await syncWorkbuddy(dataDir, baseConfig(dataDir));
     assert.equal(second.eventsParsed, 0);
@@ -357,10 +340,7 @@ test('syncWorkbuddy does not fullRescan again when zeroed unknown rows remain', 
   const dataDir = await makeDataDir();
   try {
     const filePath = await seedWorkbuddySession(home);
-    await appendBuckets(dataDir, [
-      workbuddyBucket('unknown', 0),
-      workbuddyBucket('wb-demo', 100),
-    ]);
+    await appendBuckets(dataDir, [workbuddyBucket('unknown', 0), workbuddyBucket('wb-demo', 100)]);
     const consumed = statSync(filePath);
     await writeFile(
       join(dataDir, 'cursors.json'),
@@ -419,10 +399,7 @@ test('syncWorkbuddy ignores unknown rows outside collect window', async () => {
     assert.equal(result.bucketsWritten, 0);
 
     const cursors = await loadCursors(dataDir);
-    assert.equal(
-      (cursors as { workbuddy?: { cwdProjects?: boolean } }).workbuddy?.cwdProjects,
-      true,
-    );
+    assert.equal((cursors as { workbuddy?: { cwdProjects?: boolean } }).workbuddy?.cwdProjects, true);
 
     const rows = dedupeBuckets(await loadRecentBuckets(dataDir, config.localCollectSince!));
     const staleUnknown = rows.find(
@@ -460,10 +437,7 @@ test('syncAutoclaw marks repoProjects after first sync and stays incremental', a
     assert.ok(first.bucketsWritten >= 1);
 
     const cursors = await loadCursors(dataDir);
-    assert.equal(
-      (cursors as { autoclaw?: { repoProjects?: boolean } }).autoclaw?.repoProjects,
-      true,
-    );
+    assert.equal((cursors as { autoclaw?: { repoProjects?: boolean } }).autoclaw?.repoProjects, true);
 
     const second = await syncAutoclaw(dataDir, baseConfig(dataDir));
     assert.equal(second.eventsParsed, 0);

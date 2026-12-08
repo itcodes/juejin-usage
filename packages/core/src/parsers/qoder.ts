@@ -4,11 +4,7 @@ import { stat } from 'node:fs/promises';
 import { sep } from 'node:path';
 
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
-import {
-  qoderCliProjectsDirs,
-  qoderIdeLocalDbEntries,
-  qoderWorkProjectsDirs,
-} from '../paths.js';
+import { qoderCliProjectsDirs, qoderIdeLocalDbEntries, qoderWorkProjectsDirs } from '../paths.js';
 import { resolveProjectName } from '../project-name.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
 import {
@@ -159,9 +155,7 @@ function parseIdeDb(
     const model = parseModelInfo(row.model_info);
     const project =
       (typeof row.project_name === 'string' && row.project_name.trim()) ||
-      (typeof row.project_uri === 'string' &&
-        row.project_uri.trim() &&
-        resolveProjectName(row.project_uri.trim())) ||
+      (typeof row.project_uri === 'string' && row.project_uri.trim() && resolveProjectName(row.project_uri.trim())) ||
       'unknown';
 
     accumulateBucket(bucketState, 'qoder', model, project, hourStart, delta, collector);
@@ -243,15 +237,7 @@ async function parseTranscriptFiles(
 
         if (dedup) seenHashes.add(dedup);
         const model = obj.message?.model ?? 'unknown';
-        accumulateBucket(
-          bucketState,
-          'qoder',
-          model,
-          project,
-          hourStart,
-          delta,
-          collector,
-        );
+        accumulateBucket(bucketState, 'qoder', model, project, hourStart, delta, collector);
         eventsParsed += 1;
       }
 
@@ -291,14 +277,7 @@ export async function parseQoderIncremental(
   for (const entry of qoderIdeLocalDbEntries()) {
     if (!existsSync(entry.dbPath)) continue;
     const watermark = qoder.ideWatermarks[entry.dbPath] ?? 0;
-    const parsed = parseIdeDb(
-      entry.dbPath,
-      entry.collector,
-      sinceMs,
-      seenHashes,
-      bucketState,
-      watermark,
-    );
+    const parsed = parseIdeDb(entry.dbPath, entry.collector, sinceMs, seenHashes, bucketState, watermark);
     eventsParsed += parsed.eventsParsed;
     qoder.ideWatermarks[entry.dbPath] = parsed.nextWatermark;
     if (parsed.eventsParsed > 0 || watermark > 0) filesProcessed += 1;

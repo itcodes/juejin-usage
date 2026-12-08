@@ -8,10 +8,7 @@ import { bucketKey, monthFromHourStart } from './keys.js';
 import { manifestPath, queueDir } from '../paths.js';
 import { matchesCursorJson } from './cursor-json.js';
 
-async function visitJsonlFile(
-  filePath: string,
-  visitor: (row: QueueBucket) => void,
-): Promise<void> {
+async function visitJsonlFile(filePath: string, visitor: (row: QueueBucket) => void): Promise<void> {
   if (!existsSync(filePath)) return;
   const input = createReadStream(filePath, { encoding: 'utf8' });
   const lines = createInterface({ input, crlfDelay: Infinity });
@@ -63,21 +60,15 @@ export async function loadBucketsForRange(
   const since = new Date(statsSince).getTime();
   const seen = new Map<string, QueueBucket>();
   for (const month of monthList) {
-    await visitJsonlFile(
-      join(queueDir(dataDir), `${month}.jsonl`),
-      (row) => {
-        if (new Date(row.hour_start).getTime() < since) return;
-        seen.set(bucketKey(row), row);
-      },
-    );
+    await visitJsonlFile(join(queueDir(dataDir), `${month}.jsonl`), (row) => {
+      if (new Date(row.hour_start).getTime() < since) return;
+      seen.set(bucketKey(row), row);
+    });
   }
   return Array.from(seen.values());
 }
 
-export async function loadRecentBuckets(
-  dataDir: string,
-  statsSince: string,
-): Promise<QueueBucket[]> {
+export async function loadRecentBuckets(dataDir: string, statsSince: string): Promise<QueueBucket[]> {
   // Load every month from the collect floor through now (today/7D/30D/90D).
   return loadBucketsForRange(dataDir, statsSince);
 }
@@ -104,10 +95,7 @@ export async function resetLocalUsageCache(dataDir: string): Promise<void> {
   await clearQueueBuckets(dataDir);
 }
 
-export async function appendBuckets(
-  dataDir: string,
-  buckets: QueueBucket[],
-): Promise<void> {
+export async function appendBuckets(dataDir: string, buckets: QueueBucket[]): Promise<void> {
   if (buckets.length === 0) return;
   const byMonth = new Map<string, QueueBucket[]>();
   for (const b of buckets) {
@@ -195,12 +183,9 @@ async function updateManifest(
     byMonth.set(month, prev);
   }
 
-  const files = Array.from(byMonth.values()).sort((a, b) =>
-    a.month.localeCompare(b.month),
-  );
+  const files = Array.from(byMonth.values()).sort((a, b) => a.month.localeCompare(b.month));
   const months = files.map((f) => f.month);
-  const activeMonth =
-    months.at(-1) ?? monthFromHourStart(new Date().toISOString());
+  const activeMonth = months.at(-1) ?? monthFromHourStart(new Date().toISOString());
   const manifest: ManifestFile = { activeMonth, files };
   await writeFile(path, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
 }
@@ -277,7 +262,5 @@ async function writeFileAtomic(path: string, data: string): Promise<void> {
 export function syncMutatedCursors(
   results: Array<{ skipped?: boolean; filesProcessed: number; bucketsWritten: number }>,
 ): boolean {
-  return results.some(
-    (r) => !r.skipped && (r.filesProcessed > 0 || r.bucketsWritten > 0),
-  );
+  return results.some((r) => !r.skipped && (r.filesProcessed > 0 || r.bucketsWritten > 0));
 }

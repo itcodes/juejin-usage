@@ -202,12 +202,7 @@ impl Sidecar {
     }
     fn stop_locked(&self) {
         self.state.stop();
-        if let Some(worker) = self
-            .worker
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .take()
-        {
+        if let Some(worker) = self.worker.lock().unwrap_or_else(|e| e.into_inner()).take() {
             let _ = worker.join();
         }
         self.state
