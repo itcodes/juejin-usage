@@ -834,6 +834,7 @@ function EmbedUsageBody() {
                     'flex w-full items-center justify-center [&_svg]:h-auto [&_svg]:max-h-56 [&_svg]:max-w-full',
                     !selected.enabled && 'opacity-65',
                   )}
+                  // biome-ignore lint/security/noDangerouslySetInnerHtml: SVG comes from local catalog templates with escaped profile fields
                   dangerouslySetInnerHTML={{ __html: previewSvg }}
                 />
               ) : (

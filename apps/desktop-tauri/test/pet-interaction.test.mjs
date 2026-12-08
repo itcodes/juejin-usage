@@ -65,7 +65,7 @@ async function fixture(overrides = {}, lineEnding = '\n') {
   setTimeout:(fn,delay)=>{const id=++timer;timers.set(id,{fn,delay});return id;},clearTimeout:id=>timers.delete(id),
   localStorage:storage,
   });
-  const source=readFileSync(new URL('../src/pet/pet.js',import.meta.url),'utf8').replace(/\r?\n/g,lineEnding).replace(/^import .*;\r?\n/gm,'');
+  const source=readFileSync(new URL('../src/pet/pet.js',import.meta.url),'utf8').replace(/\r?\n/g,lineEnding).replace(/^import [^;]*;\r?\n/gm,'');
   const ranges=readFileSync(new URL('../../desktop/src/shared/dashboard-range.ts',import.meta.url),'utf8').replace(/export /g,'');
   vm.runInContext(ts.transpileModule(ranges,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,context);
   vm.runInContext(source,context);

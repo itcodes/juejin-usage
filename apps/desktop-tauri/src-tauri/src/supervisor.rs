@@ -319,10 +319,7 @@ impl Supervisor {
                         next_probe = Instant::now() + Duration::from_secs(15);
                     }
                     let mut child = self.child.lock().unwrap();
-                    let ended = match child.as_mut().map(Child::try_wait) {
-                        Some(Ok(None)) => false,
-                        _ => true,
-                    };
+                    let ended = !matches!(child.as_mut().map(Child::try_wait), Some(Ok(None)));
                     let timed_out = started.elapsed() > Duration::from_secs(60)
                         && self.endpoint.lock().unwrap().is_none();
                     if ended || timed_out || missed_probes >= 3 {

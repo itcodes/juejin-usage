@@ -35,7 +35,7 @@ test('archives converted tool request and exact downstream SSE without exposing 
   assert.equal(record.request.body.text.includes('private prompt preserved'), true);
   const converted = JSON.parse(record.upstream[0].body.text); assert.equal(converted.model, 'model'); assert.equal(converted.tools[0].function.name, 'read_file');
   assert.equal(record.upstream[0].protocol, 'chat'); assert.equal(record.upstream[0].response?.body.text.includes('[DONE]'), true);
-  assert.equal((record.upstream[0].response?.headers as Record<string, string>)['x-request-id'], 'vendor-request-42');
+  assert.equal((record.upstream[0].response!.headers as Record<string, string>)['x-request-id'], 'vendor-request-42');
   assert.match(record.response.body.text, /message_stop/); assert.equal(record.response.body.incomplete, undefined);
   const stored = await readFile(join(f.dir, record.startedAt.slice(0, 10), record.id + '.json'), 'utf8');
   for (const secret of [f.gw.token(), 'private-cookie', 'arbitrary-upstream-credential']) assert.equal(stored.includes(secret), false);
