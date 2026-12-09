@@ -106,9 +106,7 @@ function parseJsonObject(value: unknown): Record<string, unknown> | null {
   if (typeof value !== 'string') return null;
   try {
     const parsed = JSON.parse(value) as unknown;
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-      ? (parsed as Record<string, unknown>)
-      : null;
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null;
   } catch {
     return null;
   }
@@ -137,17 +135,7 @@ interface PiDesktopIngestOptions {
  * it is still running, so a delta lands near the half hour it was spent in.
  */
 function ingestUsage(opts: PiDesktopIngestOptions): number {
-  const {
-    turnId,
-    model,
-    totals,
-    project,
-    timestampMs,
-    sinceMs,
-    conversationCount,
-    operations,
-    bucketState,
-  } = opts;
+  const { turnId, model, totals, project, timestampMs, sinceMs, conversationCount, operations, bucketState } = opts;
 
   const key = `${turnId}|${model}`;
   const prev = operations[key]?.lastTotals;
@@ -186,8 +174,7 @@ function parseFromDb(
 ): PiDesktopParseStats {
   // `projects` only exists in builds that track projects; older stores keep
   // turns without a project and must not fail the whole query over it.
-  const hasProjectMap =
-    sqliteTableExists(dbPath, 'sessions') && sqliteTableExists(dbPath, 'projects');
+  const hasProjectMap = sqliteTableExists(dbPath, 'sessions') && sqliteTableExists(dbPath, 'projects');
   const projectColumn = hasProjectMap ? 'p.path AS project_path' : 'NULL AS project_path';
   const projectJoin = hasProjectMap
     ? 'LEFT JOIN sessions s ON s.id = t.session_id LEFT JOIN projects p ON p.id = s.project_id'
@@ -225,16 +212,13 @@ function parseFromDb(
     // One bucket dimension per model: agent turns fan out into many model
     // calls, so operations are folded per model instead of tracked one by one.
     const perModel = new Map<string, PiDesktopTotals>();
-    const operationsList = Array.isArray(usage.operations)
-      ? (usage.operations as unknown[])
-      : [];
+    const operationsList = Array.isArray(usage.operations) ? (usage.operations as unknown[]) : [];
     for (const raw of operationsList) {
       const operation = parseJsonObject(raw);
       if (!operation) continue;
       const totals = totalsFromUsage(operation);
       if (!totals) continue;
-      const model =
-        (typeof operation.modelId === 'string' && operation.modelId.trim()) || turnModel;
+      const model = (typeof operation.modelId === 'string' && operation.modelId.trim()) || turnModel;
       const modelKey = model || 'unknown';
       const previous = perModel.get(modelKey);
       perModel.set(modelKey, previous ? addTotals(previous, totals) : totals);
@@ -247,11 +231,7 @@ function parseFromDb(
     if (perModel.size === 0) continue;
 
     // Count the turn once, on the first sighting of any of its models.
-    let conversationCount = Array.from(perModel.keys()).some(
-      (model) => operations[`${turnId}|${model}`],
-    )
-      ? 0
-      : 1;
+    let conversationCount = Array.from(perModel.keys()).some((model) => operations[`${turnId}|${model}`]) ? 0 : 1;
 
     for (const [model, totals] of perModel) {
       const booked = ingestUsage({

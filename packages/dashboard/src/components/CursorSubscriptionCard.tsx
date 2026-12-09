@@ -61,41 +61,41 @@ export function CursorSubscriptionCard() {
   }, [reload]);
 
   const metrics: SubscriptionUsageMetric[] = snapshot.plan
-    ? [{
-        color: '#2b7eff',
-        poolKey: subscriptionPoolKey('Cursor Dashboard', { label: 'Plan' }),
-        label: 'Plan',
-        remainingPercent: cursorRemainingPercent(snapshot.plan.usedPercent),
-        resetsAt: snapshot.plan.resetsAt,
-      }]
+    ? [
+        {
+          color: '#2b7eff',
+          poolKey: subscriptionPoolKey('Cursor Dashboard', { label: 'Plan' }),
+          label: 'Plan',
+          remainingPercent: cursorRemainingPercent(snapshot.plan.usedPercent),
+          resetsAt: snapshot.plan.resetsAt,
+        },
+      ]
     : [
         {
           color: '#7dcf00',
           poolKey: subscriptionPoolKey('Cursor Dashboard', { label: 'Auto' }),
           label: 'Auto',
-          remainingPercent: snapshot.cursorModels
-            ? cursorRemainingPercent(snapshot.cursorModels.usedPercent)
-            : null,
+          remainingPercent: snapshot.cursorModels ? cursorRemainingPercent(snapshot.cursorModels.usedPercent) : null,
           resetsAt: snapshot.cursorModels?.resetsAt,
         },
         {
           color: '#2b7eff',
           poolKey: subscriptionPoolKey('Cursor Dashboard', { label: 'API' }),
           label: 'API',
-          remainingPercent: snapshot.otherModels
-            ? cursorRemainingPercent(snapshot.otherModels.usedPercent)
-            : null,
+          remainingPercent: snapshot.otherModels ? cursorRemainingPercent(snapshot.otherModels.usedPercent) : null,
           resetsAt: snapshot.otherModels?.resetsAt,
         },
       ];
 
-  if (snapshot.grokBot) metrics.push({
-    poolKey: subscriptionPoolKey('Cursor Dashboard', { label: 'Grok Bot' }),
-    color: '#2b7eff', label: 'Grok Bot',
-    remainingPercent: cursorRemainingPercent(snapshot.grokBot.usedPercent),
-    resetsAt: snapshot.grokBot.expiresAt ?? snapshot.grokBot.resetsAt,
-    resetDisplay: snapshot.grokBot.expiresAt ? 'days-only' : 'date-time',
-  });
+  if (snapshot.grokBot)
+    metrics.push({
+      poolKey: subscriptionPoolKey('Cursor Dashboard', { label: 'Grok Bot' }),
+      color: '#2b7eff',
+      label: 'Grok Bot',
+      remainingPercent: cursorRemainingPercent(snapshot.grokBot.usedPercent),
+      resetsAt: snapshot.grokBot.expiresAt ?? snapshot.grokBot.resetsAt,
+      resetDisplay: snapshot.grokBot.expiresAt ? 'days-only' : 'date-time',
+    });
 
   return (
     <SubscriptionUsageCard

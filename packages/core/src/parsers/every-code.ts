@@ -4,21 +4,11 @@ import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 
-import type {
-  CodexFileCursor,
-  CodexSessionFileMeta,
-  CursorsFile,
-  QueueBucket,
-  TokenTotals,
-} from '../types.js';
+import type { CodexFileCursor, CodexSessionFileMeta, CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { resolveProjectName } from '../project-name.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
 import { createJsonlLineReader } from './jsonl-tail.js';
-import {
-  modelFromRolloutEvent,
-  readModel,
-  recoverLastModelBeforeOffset,
-} from './rollout-model.js';
+import { modelFromRolloutEvent, readModel, recoverLastModelBeforeOffset } from './rollout-model.js';
 import {
   accumulateBucket,
   bucketsFromState,
@@ -58,7 +48,9 @@ function extractProject(meta: SessionMeta): string {
   return 'unknown';
 }
 
-function extractTokenCount(obj: Record<string, unknown>): { info: Record<string, unknown> | null; timestamp: string | null } | null {
+function extractTokenCount(
+  obj: Record<string, unknown>,
+): { info: Record<string, unknown> | null; timestamp: string | null } | null {
   const payload = obj.payload as Record<string, unknown> | undefined;
   if (!payload) return null;
   if (payload.type === 'token_count') {
@@ -151,9 +143,7 @@ async function indexSessionFile(filePath: string): Promise<{
       } else if (extractTokenCount(obj)) {
         tokenCountRecords += 1;
       }
-    } catch {
-      continue;
-    }
+    } catch {}
   }
 
   return { sessionId, forkedFromId, sessionProject, tokenCountRecords };
@@ -161,8 +151,7 @@ async function indexSessionFile(filePath: string): Promise<{
 
 /** Every Code home directory (CODE_HOME or ~/.code). */
 export function everyCodeHome(): string {
-  const env =
-    process.env.AI_USAGE_EVERY_CODE_HOME?.trim() || process.env.CODE_HOME?.trim();
+  const env = process.env.AI_USAGE_EVERY_CODE_HOME?.trim() || process.env.CODE_HOME?.trim();
   if (env) {
     return env.startsWith('~') ? join(homedir(), env.slice(1)) : env;
   }
@@ -256,8 +245,7 @@ export async function parseEveryCodeIncremental(
       ? (everyCodeCursor.sessionIndex[meta.forkedFromId]?.tokenCount ?? 0)
       : 0;
 
-    let turnContextModel =
-      sameInode && !truncated ? (readModel(prev?.lastModel) ?? 'unknown') : 'unknown';
+    let turnContextModel = sameInode && !truncated ? (readModel(prev?.lastModel) ?? 'unknown') : 'unknown';
     if (sameInode && !truncated && startOffset > 0 && !readModel(prev?.lastModel)) {
       const recovered = await recoverLastModelBeforeOffset(filePath, startOffset);
       if (recovered) turnContextModel = recovered;
@@ -280,11 +268,7 @@ export async function parseEveryCodeIncremental(
         sessionUuid = payload.id ?? sessionUuid;
       }
 
-      if (
-        obj.type === 'turn_context' ||
-        obj.type === 'thread_settings_applied' ||
-        obj.type === 'world_state'
-      ) {
+      if (obj.type === 'turn_context' || obj.type === 'thread_settings_applied' || obj.type === 'world_state') {
         const model = modelFromRolloutEvent(obj);
         if (model) turnContextModel = model;
         continue;
@@ -326,15 +310,7 @@ export async function parseEveryCodeIncremental(
       if (dedupKey) seenHashes.add(dedupKey);
 
       const model = readModel(info.model) ?? turnContextModel;
-      accumulateBucket(
-        bucketState,
-        'every-code',
-        model,
-        meta.sessionProject,
-        hourStart,
-        delta,
-        EVERY_CODE_COLLECTOR,
-      );
+      accumulateBucket(bucketState, 'every-code', model, meta.sessionProject, hourStart, delta, EVERY_CODE_COLLECTOR);
       eventsParsed += 1;
     }
 

@@ -2,17 +2,11 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
-import {
-  mapOpenCodeUsage,
-  type OpenCodeSubscriptionSnapshot,
-} from '../shared/opencode-subscription.js';
+import { mapOpenCodeUsage, type OpenCodeSubscriptionSnapshot } from '../shared/opencode-subscription.js';
 
 const REQUEST_TIMEOUT_MS = 10_000;
 const CACHE_TTL_MS = 60_000;
-const OFFICIAL_HOSTS = new Set([
-  'https://opencode.ai',
-  'https://api.opencode.ai',
-]);
+const OFFICIAL_HOSTS = new Set(['https://opencode.ai', 'https://api.opencode.ai']);
 
 interface OpenCodeCredentials {
   token: string;
@@ -61,15 +55,20 @@ function staleFallback(message: string): OpenCodeSubscriptionSnapshot {
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown>
-    : null;
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }
 
 export function parseOpenCodeCredentials(value: unknown): OpenCodeCredentials | null {
-  const root = typeof value === 'string'
-    ? (() => { try { return JSON.parse(value) as unknown; } catch { return null; } })()
-    : value;
+  const root =
+    typeof value === 'string'
+      ? (() => {
+          try {
+            return JSON.parse(value) as unknown;
+          } catch {
+            return null;
+          }
+        })()
+      : value;
   const record = asRecord(root);
   if (!record) return null;
   // Only the `go` entry is treated as an official OpenCode Go subscription
@@ -166,9 +165,7 @@ export async function readOpenCodeSubscription(
   if (hasCustomOpenCodeConfiguration(process.env)) {
     return unavailable('custom-provider', '自定义模型无法获取配额');
   }
-  const cacheAge = lastSuccess?.fetchedAt
-    ? Date.now() - lastSuccess.fetchedAt * 1_000
-    : Number.POSITIVE_INFINITY;
+  const cacheAge = lastSuccess?.fetchedAt ? Date.now() - lastSuccess.fetchedAt * 1_000 : Number.POSITIVE_INFINITY;
   if (!options.forceRefresh && lastSuccess && cacheAge <= CACHE_TTL_MS) return lastSuccess;
   if (requestInFlight) return requestInFlight;
   requestInFlight = fetchFreshOpenCodeSubscription();

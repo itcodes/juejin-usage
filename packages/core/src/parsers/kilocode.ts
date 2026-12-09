@@ -30,9 +30,7 @@ type KilocodeExtCursors = CursorsFile & {
 };
 
 function kilocodeHostRoots(): string[] {
-  const override =
-    process.env.AI_USAGE_KILOCODE_ROOTS?.trim() ||
-    process.env.AI_USAGE_VSCODE_ROOTS?.trim();
+  const override = process.env.AI_USAGE_KILOCODE_ROOTS?.trim() || process.env.AI_USAGE_VSCODE_ROOTS?.trim();
   if (override) return splitRootsEnv(override);
   return vscodeHostRoots();
 }
@@ -112,12 +110,7 @@ export async function parseKilocodeIncremental(
     if (!st?.isFile()) continue;
 
     const prev = fileOffsets[filePath];
-    if (
-      prev &&
-      prev.size === st.size &&
-      prev.mtimeMs === st.mtimeMs &&
-      prev.ino === st.ino
-    ) {
+    if (prev && prev.size === st.size && prev.mtimeMs === st.mtimeMs && prev.ino === st.ino) {
       continue;
     }
 

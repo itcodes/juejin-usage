@@ -1,6 +1,6 @@
 import { subscriptionApi } from '../lib/subscription-api';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { type DeepSeekSubscriptionSnapshot } from '@juejin-opensource/jusage-core/subscription/shared/deepseek-subscription';
+import type { DeepSeekSubscriptionSnapshot } from '@juejin-opensource/jusage-core/subscription/shared/deepseek-subscription';
 import { SubscriptionUsageCard } from './SubscriptionUsageCard';
 import { SubscriptionBrandIcon } from './SubscriptionBrandIcon';
 
@@ -49,11 +49,16 @@ export function DeepSeekSubscriptionCard() {
       data={{
         icon: <SubscriptionBrandIcon brand="deepseek" />,
         metrics: [],
-        summaryRows: snapshot.limits.flatMap((balance) => [
-          { label: '赠送余额', amount: balance.granted },
-          { label: '充值余额', amount: balance.toppedUp },
-        ].flatMap(({ label, amount }) => typeof amount === 'number' && Number.isFinite(amount) && amount >= 0
-          ? [{ label, value: `¥${amount.toFixed(2)}` }] : [])),
+        summaryRows: snapshot.limits.flatMap((balance) =>
+          [
+            { label: '赠送余额', amount: balance.granted },
+            { label: '充值余额', amount: balance.toppedUp },
+          ].flatMap(({ label, amount }) =>
+            typeof amount === 'number' && Number.isFinite(amount) && amount >= 0
+              ? [{ label, value: `¥${amount.toFixed(2)}` }]
+              : [],
+          ),
+        ),
         stale: snapshot.stale,
         hasAccount: snapshot.status === 'expired' || snapshot.status === 'temporarily-unavailable',
         message: snapshot.message,

@@ -1,7 +1,4 @@
-import type {
-  LocalMetricEvidence,
-  LocalUsageMetrics,
-} from './local-metrics.js';
+import type { LocalMetricEvidence, LocalUsageMetrics } from './local-metrics.js';
 export type {
   LocalMetricEvidence,
   LocalUsageMetrics,
@@ -392,7 +389,10 @@ export interface CursorsFile {
   };
   kimi?: {
     seenIds?: string[];
-    fileOffsets?: Record<string, { size: number; inode?: number; ino?: number; mtimeMs?: number; offset?: number; model?: string }>;
+    fileOffsets?: Record<
+      string,
+      { size: number; inode?: number; ino?: number; mtimeMs?: number; offset?: number; model?: string }
+    >;
   };
   roocode?: {
     seenIds?: string[];
@@ -462,10 +462,7 @@ export interface CursorsFile {
   workbuddy?: {
     seenIds?: string[];
     fileOffsets?: Record<string, { size: number; mtimeMs: number; ino: number }>;
-    sqliteSessions?: Record<
-      string,
-      { used: number; updatedAt?: number; model?: string }
-    >;
+    sqliteSessions?: Record<string, { used: number; updatedAt?: number; model?: string }>;
     detailedSessions?: Record<string, boolean>;
     updatedAt?: string;
   };
@@ -525,19 +522,13 @@ export interface CursorsFile {
   };
   wpsComate?: {
     /** Per session file: inode/offset cursor + cached project name. */
-    files?: Record<
-      string,
-      { inode: number; offset: number; project?: string }
-    >;
+    files?: Record<string, { inode: number; offset: number; project?: string }>;
     /** Assistant entry ids already counted (`<fileName>:<entryId>`). */
     seenIds?: string[];
   };
   teleagent?: {
     /** Per super-agent-server-*.log byte cursors. */
-    files?: Record<
-      string,
-      { inode: number; size: number; mtimeMs: number; offset: number }
-    >;
+    files?: Record<string, { inode: number; size: number; mtimeMs: number; offset: number }>;
     /** Dedup keys for already-counted cost lines. */
     seenHashes?: string[];
     /** Recent request_id → model map so incremental reads can resolve models. */

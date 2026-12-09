@@ -3,11 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { aggregateForIngest } from '../aggregate.js';
 import { resolveLinkedUserId } from '../config.js';
 import { loadBucketsForRange } from '../queue/index.js';
-import {
-  DEFAULT_STATS_TIMEZONE,
-  addLocalDays,
-  localDateAndHour,
-} from '../timezone.js';
+import { DEFAULT_STATS_TIMEZONE, addLocalDays, localDateAndHour } from '../timezone.js';
 import type { TudConfig } from '../types.js';
 import { bucketToIngestEvent, type IngestEventPayload } from './events.js';
 import {
@@ -29,10 +25,7 @@ const CLIENT_VERSION = 'jusage-1.0.0';
 const MAX_EVENTS_PER_RECONCILE = 500;
 const SHANGHAI_OFFSET = '+08:00';
 
-export type CalibrateRowKind =
-  | 'online_missing'
-  | 'online_only'
-  | 'mismatch';
+export type CalibrateRowKind = 'online_missing' | 'online_only' | 'mismatch';
 
 export type DayDiffKind = CalibrateRowKind;
 
@@ -157,17 +150,12 @@ function totalTokens(usage: CalibrateUsage): number {
   );
 }
 
-function normalizeReportedCost(
-  value: number | null | undefined,
-): number | null {
+function normalizeReportedCost(value: number | null | undefined): number | null {
   if (value == null || !Number.isFinite(value)) return null;
   return value;
 }
 
-function reportedCostEqual(
-  a: number | null | undefined,
-  b: number | null | undefined,
-): boolean {
+function reportedCostEqual(a: number | null | undefined, b: number | null | undefined): boolean {
   const left = normalizeReportedCost(a);
   const right = normalizeReportedCost(b);
   if (left === null && right === null) return true;
@@ -211,9 +199,7 @@ export function diffCalibrateRows(
   remoteRows: ReadonlyArray<CalibrateEventRow>,
   ingestMinOccurredAt: string | null,
 ): CalibrateRowDiff[] {
-  const ingestMinMs = ingestMinOccurredAt
-    ? Date.parse(ingestMinOccurredAt)
-    : Number.NaN;
+  const ingestMinMs = ingestMinOccurredAt ? Date.parse(ingestMinOccurredAt) : Number.NaN;
   const localById = new Map(localRows.map((row) => [row.event_id, row]));
   const remoteById = new Map(remoteRows.map((row) => [row.event_id, row]));
   const ids = new Set([...localById.keys(), ...remoteById.keys()]);
@@ -224,10 +210,7 @@ export function diffCalibrateRows(
     const remote = remoteById.get(eventId) ?? null;
     const occurredAt = local?.occurred_at ?? remote!.occurred_at;
     const occurredMs = Date.parse(occurredAt);
-    const outOfIngestWindow =
-      Number.isFinite(ingestMinMs) &&
-      Number.isFinite(occurredMs) &&
-      occurredMs < ingestMinMs;
+    const outOfIngestWindow = Number.isFinite(ingestMinMs) && Number.isFinite(occurredMs) && occurredMs < ingestMinMs;
     const date = localDateAndHour(occurredAt, DEFAULT_STATS_TIMEZONE).date;
 
     if (local && !remote) {
@@ -259,8 +242,7 @@ export function diffCalibrateRows(
         local: null,
         remote,
         tokenDelta: -totalTokens(remote.usage),
-        reportedCostDeltaUsd:
-          remote.reported_cost_usd == null ? null : -remote.reported_cost_usd,
+        reportedCostDeltaUsd: remote.reported_cost_usd == null ? null : -remote.reported_cost_usd,
         outOfIngestWindow,
       });
       continue;
@@ -285,27 +267,18 @@ export function diffCalibrateRows(
         local,
         remote,
         tokenDelta: totalTokens(local.usage) - totalTokens(remote.usage),
-        reportedCostDeltaUsd:
-          localCost == null && remoteCost == null
-            ? null
-            : (localCost ?? 0) - (remoteCost ?? 0),
+        reportedCostDeltaUsd: localCost == null && remoteCost == null ? null : (localCost ?? 0) - (remoteCost ?? 0),
         outOfIngestWindow,
       });
     }
   }
 
   return diffs.sort((a, b) =>
-    a.occurred_at < b.occurred_at
-      ? -1
-      : a.occurred_at > b.occurred_at
-        ? 1
-        : a.event_id.localeCompare(b.event_id),
+    a.occurred_at < b.occurred_at ? -1 : a.occurred_at > b.occurred_at ? 1 : a.event_id.localeCompare(b.event_id),
   );
 }
 
-export function rollupDayDiffs(
-  rowDiffs: ReadonlyArray<CalibrateRowDiff>,
-): DayDiffSummary[] {
+export function rollupDayDiffs(rowDiffs: ReadonlyArray<CalibrateRowDiff>): DayDiffSummary[] {
   const byDate = new Map<string, CalibrateRowDiff[]>();
   for (const row of rowDiffs) {
     const list = byDate.get(row.date) ?? [];
@@ -314,9 +287,7 @@ export function rollupDayDiffs(
   }
 
   const days: DayDiffSummary[] = [];
-  for (const [date, rows] of [...byDate.entries()].sort(([a], [b]) =>
-    a.localeCompare(b),
-  )) {
+  for (const [date, rows] of [...byDate.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     const kinds = new Set<DayDiffKind>();
     let localOnlyRows = 0;
     let onlineOnlyRows = 0;
@@ -352,9 +323,7 @@ export function rollupDayDiffs(
   return days;
 }
 
-export function summarizeCalibrateDays(
-  days: ReadonlyArray<DayDiffSummary>,
-): CalibratePreviewSummary {
+export function summarizeCalibrateDays(days: ReadonlyArray<DayDiffSummary>): CalibratePreviewSummary {
   let onlineMissingDays = 0;
   let onlineMissingRows = 0;
   let onlineMissingTokens = 0;
@@ -388,8 +357,7 @@ export function summarizeCalibrateDays(
         if (row.kind !== 'mismatch') continue;
         mismatchTokenDelta += row.tokenDelta;
         if (row.reportedCostDeltaUsd != null) {
-          mismatchReportedCostDeltaUsd =
-            (mismatchReportedCostDeltaUsd ?? 0) + row.reportedCostDeltaUsd;
+          mismatchReportedCostDeltaUsd = (mismatchReportedCostDeltaUsd ?? 0) + row.reportedCostDeltaUsd;
         }
       }
     }
@@ -410,9 +378,7 @@ export function summarizeCalibrateDays(
   };
 }
 
-function calibrateTarget(
-  config: TudConfig,
-): { apiUrl: string; token: string; deviceId: string } | null {
+function calibrateTarget(config: TudConfig): { apiUrl: string; token: string; deviceId: string } | null {
   const apiUrl = normalizeApiUrl(config.juejin.apiUrl ?? '');
   const token = config.juejin.token?.trim();
   const deviceId = config.deviceId?.trim();
@@ -421,14 +387,8 @@ function calibrateTarget(
   return { apiUrl, token, deviceId };
 }
 
-export async function fetchUsageDevices(
-  apiUrl: string,
-  token: string,
-): Promise<UsageDeviceInfo[]> {
-  const res = await fetch(
-    `${normalizeApiUrl(apiUrl)}/functions/tud-usage-devices`,
-    { headers: authHeaders(token) },
-  );
+export async function fetchUsageDevices(apiUrl: string, token: string): Promise<UsageDeviceInfo[]> {
+  const res = await fetch(`${normalizeApiUrl(apiUrl)}/functions/tud-usage-devices`, { headers: authHeaders(token) });
   if (!res.ok) {
     throw new Error(`tud-usage-devices failed: HTTP ${res.status}`);
   }
@@ -462,9 +422,7 @@ export async function fetchAllDeviceEvents(
   let resolvedTo = to;
 
   for (;;) {
-    const url = new URL(
-      `${normalizeApiUrl(apiUrl)}/functions/tud-usage-device-events`,
-    );
+    const url = new URL(`${normalizeApiUrl(apiUrl)}/functions/tud-usage-device-events`);
     url.searchParams.set('deviceId', deviceId);
     url.searchParams.set('from', from);
     url.searchParams.set('to', to);
@@ -512,19 +470,14 @@ export async function loadLocalCalibrateEvents(
   deviceId: string,
   sinceIso: string,
 ): Promise<CalibrateEventRow[]> {
-  const buckets = aggregateForIngest(
-    await loadBucketsForRange(dataDir, sinceIso),
-  );
+  const buckets = aggregateForIngest(await loadBucketsForRange(dataDir, sinceIso));
   return buckets
     .map((bucket) => bucketToIngestEvent(bucket, deviceId))
     .filter((event): event is IngestEventPayload => event != null)
     .map(toCalibrateRow);
 }
 
-export async function buildCalibratePreview(
-  dataDir: string,
-  config: TudConfig,
-): Promise<CalibratePreviewResult> {
+export async function buildCalibratePreview(dataDir: string, config: TudConfig): Promise<CalibratePreviewResult> {
   const target = calibrateTarget(config);
   if (!target) {
     throw new Error('云端同步未关联或缺少 apiUrl / token / deviceId');
@@ -539,11 +492,7 @@ export async function buildCalibratePreview(
     fetchAllDeviceEvents(apiUrl, token, deviceId, sinceIso, nowIso),
   ]);
 
-  const rowDiffs = diffCalibrateRows(
-    localRows,
-    remote.events,
-    remote.ingestMinOccurredAt,
-  );
+  const rowDiffs = diffCalibrateRows(localRows, remote.events, remote.ingestMinOccurredAt);
   const days = rollupDayDiffs(rowDiffs);
   return {
     deviceId,
@@ -566,9 +515,7 @@ function toReconcilePayload(row: CalibrateEventRow): IngestEventPayload {
     model: row.model,
     usage: { ...row.usage },
     conversations_count: row.conversations_count,
-    ...(row.reported_cost_usd != null
-      ? { reported_cost_usd: row.reported_cost_usd }
-      : {}),
+    ...(row.reported_cost_usd != null ? { reported_cost_usd: row.reported_cost_usd } : {}),
   };
 }
 
@@ -653,18 +600,15 @@ export async function postReconcileBatch(
   token: string,
   batch: ReconcileBatch,
 ): Promise<ReconcileBatchResult> {
-  const res = await fetch(
-    `${normalizeApiUrl(apiUrl)}/v1/model-usage/reconcile`,
-    {
-      method: 'POST',
-      headers: {
-        ...authHeaders(token),
-        'Content-Type': 'application/json',
-        'Idempotency-Key': randomUUID(),
-      },
-      body: JSON.stringify(batch),
+  const res = await fetch(`${normalizeApiUrl(apiUrl)}/v1/model-usage/reconcile`, {
+    method: 'POST',
+    headers: {
+      ...authHeaders(token),
+      'Content-Type': 'application/json',
+      'Idempotency-Key': randomUUID(),
     },
-  );
+    body: JSON.stringify(batch),
+  });
   if (!res.ok) {
     const text = await res.text().catch(() => '');
     let detail = '';
@@ -679,9 +623,7 @@ export async function postReconcileBatch(
       // keep raw text fallback below
     }
     const suffix = detail || (text ? text.slice(0, 400) : '');
-    throw new Error(
-      `reconcile failed: HTTP ${res.status}${suffix ? ` ${suffix}` : ''}`,
-    );
+    throw new Error(`reconcile failed: HTTP ${res.status}${suffix ? ` ${suffix}` : ''}`);
   }
   const body = (await res.json()) as {
     success?: boolean;
@@ -717,13 +659,7 @@ export async function applyCalibrateSelectedDates(
   const nowIso = new Date().toISOString();
   const [localRows, remote] = await Promise.all([
     loadLocalCalibrateEvents(dataDir, config, target.deviceId, sinceIso),
-    fetchAllDeviceEvents(
-      target.apiUrl,
-      target.token,
-      target.deviceId,
-      sinceIso,
-      nowIso,
-    ),
+    fetchAllDeviceEvents(target.apiUrl, target.token, target.deviceId, sinceIso, nowIso),
   ]);
   const batches = buildReconcileBatches({
     deviceId: target.deviceId,
@@ -757,21 +693,15 @@ export async function applyCalibrateSelectedDates(
   }
 
   const selectedSet = new Set(selectedDates);
-  const buckets = aggregateForIngest(
-    await loadBucketsForRange(dataDir, sinceIso),
-  ).filter((bucket) => {
-    const date = localDateAndHour(bucket.hour_start, DEFAULT_STATS_TIMEZONE)
-      .date;
+  const buckets = aggregateForIngest(await loadBucketsForRange(dataDir, sinceIso)).filter((bucket) => {
+    const date = localDateAndHour(bucket.hour_start, DEFAULT_STATS_TIMEZONE).date;
     return selectedSet.has(date);
   });
   const file = await loadUploadStateFile(dataDir);
   const slot = getUploadSlot(file, target.apiUrl, target.deviceId);
   const nextSlot = commitBucketHashes(slot, buckets);
   nextSlot.needsFullScan = false;
-  await saveUploadStateFile(
-    dataDir,
-    setUploadSlot(file, target.apiUrl, target.deviceId, nextSlot),
-  );
+  await saveUploadStateFile(dataDir, setUploadSlot(file, target.apiUrl, target.deviceId, nextSlot));
 
   return {
     batches: batches.length,

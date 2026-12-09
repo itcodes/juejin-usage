@@ -24,11 +24,7 @@ export function resolveStaticPath(rootDir: string, urlPath: string): string | nu
   return safe;
 }
 
-export function serveStatic(
-  rootDir: string,
-  req: IncomingMessage,
-  res: ServerResponse,
-): boolean {
+export function serveStatic(rootDir: string, req: IncomingMessage, res: ServerResponse): boolean {
   if (!existsSync(rootDir)) {
     res.statusCode = 503;
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');

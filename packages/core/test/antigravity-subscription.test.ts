@@ -16,8 +16,7 @@ test('parseAntigravityProcessLine extracts pid, csrf token, and explicit ports f
     explicitPorts: [51432],
   });
 
-  const agyLine =
-    '9901 /usr/local/bin/agy language_server --csrf_token tok_xyz --https_server_port 61234';
+  const agyLine = '9901 /usr/local/bin/agy language_server --csrf_token tok_xyz --https_server_port 61234';
   assert.deepEqual(parseAntigravityProcessLine(agyLine), {
     pid: 9901,
     csrfToken: 'tok_xyz',
@@ -62,9 +61,7 @@ test('mapAntigravityModels parses local GetUserStatus clientModelConfigs and quo
   assert.equal(limits[0]?.usedPercent, 0);
 
   const summaryPayload = {
-    quotaGroups: [
-      { id: 'gemini', displayName: 'Gemini', remainingPercentage: 80, resetTime: '2026-12-03T18:00:00Z' },
-    ],
+    quotaGroups: [{ id: 'gemini', displayName: 'Gemini', remainingPercentage: 80, resetTime: '2026-12-03T18:00:00Z' }],
   };
   const summaryLimits = mapAntigravityModels(summaryPayload);
   assert.equal(summaryLimits.length, 1);

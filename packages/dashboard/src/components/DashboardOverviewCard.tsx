@@ -2,11 +2,7 @@ import { HeatmapTooltip } from './HeatmapTooltip';
 import { MetricSparkline } from './MetricSparkline';
 import { TokenBreakdownPanel } from './TokenBreakdownPanel';
 import { TrendIcon } from './TrendIcon';
-import NumberFlow, {
-  NumberFlowGroup,
-  useCanAnimate,
-  type Format,
-} from '@number-flow/react';
+import NumberFlow, { NumberFlowGroup, useCanAnimate, type Format } from '@number-flow/react';
 import { memo, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { CircleHelp } from 'lucide-react';
 import { Card } from '@/components/UsageCard';
@@ -17,17 +13,8 @@ import {
   type UsageMetricTrendPoint,
 } from '@juejin-opensource/jusage-core/dashboard-trend';
 import type { DailyUsageRow, ModelBreakdownRow } from '@/lib/api';
-import type {
-  DashboardMetricTrend,
-  DashboardMetricTrends,
-  DashboardUsageSummary,
-} from '@/lib/dashboard-mock-data';
-import {
-  formatRmb,
-  formatTokens,
-  formatTokensExact,
-  formatUsd,
-} from '@/lib/format';
+import type { DashboardMetricTrend, DashboardMetricTrends, DashboardUsageSummary } from '@/lib/dashboard-mock-data';
+import { formatRmb, formatTokens, formatTokensExact, formatUsd } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { getTauriDesktopBridge } from '@/lib/tauri-desktop';
 
@@ -63,16 +50,9 @@ export function DashboardOverviewCard({
   belowMetrics,
 }: DashboardOverviewCardProps) {
   const tauriDesktop = Boolean(getTauriDesktopBridge());
-  const metricTrendValues = useMemo(
-    () => buildUsageMetricTrendValues(metricTrendRows),
-    [metricTrendRows],
-  );
-  const requestCaption = showLocalMetrics
-    ? formatRequestCaption(summary)
-    : null;
-  const cacheHitRate = showLocalMetrics
-    ? cacheHitRateFromSummary(summary)
-    : null;
+  const metricTrendValues = useMemo(() => buildUsageMetricTrendValues(metricTrendRows), [metricTrendRows]);
+  const requestCaption = showLocalMetrics ? formatRequestCaption(summary) : null;
+  const cacheHitRate = showLocalMetrics ? cacheHitRateFromSummary(summary) : null;
   const costCaption = formatRmb(summary.totalCostUsd);
   const metrics = [
     {
@@ -104,10 +84,7 @@ export function DashboardOverviewCard({
       label: '输入 Token',
       value: summary.inputTokens,
       exactFormat: formatTokensExact,
-      caption:
-        cacheHitRate == null
-          ? null
-          : `缓存命中率 ${(cacheHitRate * 100).toFixed(1)}%`,
+      caption: cacheHitRate == null ? null : `缓存命中率 ${(cacheHitRate * 100).toFixed(1)}%`,
       trend: {
         comparison: metricTrends.inputTokens,
         display: 'tokens' as const,
@@ -131,72 +108,64 @@ export function DashboardOverviewCard({
   return (
     <section aria-label="用量概览" className="w-full">
       <NumberFlowGroup>
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-4">
-        {metrics.map((metric) => (
-          <Card
-            className="h-full min-h-[5.5rem] min-w-0 overflow-hidden rounded-2xl px-3.5 py-2.5 [contain:layout_style]"
-            key={metric.id}
-          >
-            <Card.Content className="flex h-full flex-col gap-1.5 p-0">
-              <div className="flex h-5 min-w-0 items-center justify-between gap-2">
-                {metric.id === 'total-tokens' ? (
-                  <TotalTokenLabel
-                    showRequestHelp={showLocalMetrics}
-                    summary={summary}
-                  />
-                ) : metric.id === 'input-tokens' && showLocalMetrics ? (
-                  <InputTokenLabel />
-                ) : (
-                  <p className="min-w-0 truncate text-xs font-medium leading-5 text-muted">
-                    {metric.label}
-                  </p>
-                )}
-                <div className="flex h-5 shrink-0 items-center justify-end">
-                  {metric.trend.comparison ? (
-                    <MetricTrend
-                      display={metric.trend.display}
-                      trend={metric.trend.comparison}
-                    />
-                  ) : null}
-                </div>
-              </div>
-              <div className="grid grid-cols-[minmax(0,1fr)_3.25rem] items-end gap-1.5 lg:grid-cols-[minmax(0,1fr)_4.5rem] lg:gap-2">
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <NestedAnimatedValue
-                    currency={metric.id === 'cost'}
-                    exactFormat={metric.exactFormat}
-                    label={metric.label}
-                    value={metric.value}
-                  />
-                  {metric.caption ? (
-                    <p className="truncate text-xs/4 text-muted tabular-nums">
-                      {metric.caption}
-                    </p>
-                  ) : null}
-                </div>
-                <MetricSparkline
-                  className={cn(
-                    'w-[3.25rem] justify-self-end lg:w-[4.5rem]',
-                    metric.caption ? 'h-7' : 'h-6',
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-4">
+          {metrics.map((metric) => (
+            <Card
+              className="h-full min-h-[5.5rem] min-w-0 overflow-hidden rounded-2xl px-3.5 py-2.5 [contain:layout_style]"
+              key={metric.id}
+            >
+              <Card.Content className="flex h-full flex-col gap-1.5 p-0">
+                <div className="flex h-5 min-w-0 items-center justify-between gap-2">
+                  {metric.id === 'total-tokens' ? (
+                    <TotalTokenLabel showRequestHelp={showLocalMetrics} summary={summary} />
+                  ) : metric.id === 'input-tokens' && showLocalMetrics ? (
+                    <InputTokenLabel />
+                  ) : (
+                    <p className="min-w-0 truncate text-xs font-medium leading-5 text-muted">{metric.label}</p>
                   )}
-                  label={`${metricTrendPeriodLabel}${metric.label}趋势`}
-                  smooth
-                  stroke={(metric.trend.comparison?.changeValue ?? 0) >= 0 ? 'var(--chart-2)' : 'var(--chart-5)'}
-                  values={metric.trend.values}
-                />
-              </div>
-            </Card.Content>
-          </Card>
-        ))}
-      </div>
+                  <div className="flex h-5 shrink-0 items-center justify-end">
+                    {metric.trend.comparison ? (
+                      <MetricTrend display={metric.trend.display} trend={metric.trend.comparison} />
+                    ) : null}
+                  </div>
+                </div>
+                <div className="grid grid-cols-[minmax(0,1fr)_3.25rem] items-end gap-1.5 lg:grid-cols-[minmax(0,1fr)_4.5rem] lg:gap-2">
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <NestedAnimatedValue
+                      currency={metric.id === 'cost'}
+                      exactFormat={metric.exactFormat}
+                      label={metric.label}
+                      value={metric.value}
+                    />
+                    {metric.caption ? (
+                      <p className="truncate text-xs/4 text-muted tabular-nums">{metric.caption}</p>
+                    ) : null}
+                  </div>
+                  <MetricSparkline
+                    className={cn('w-[3.25rem] justify-self-end lg:w-[4.5rem]', metric.caption ? 'h-7' : 'h-6')}
+                    label={`${metricTrendPeriodLabel}${metric.label}趋势`}
+                    smooth
+                    stroke={(metric.trend.comparison?.changeValue ?? 0) >= 0 ? 'var(--chart-2)' : 'var(--chart-5)'}
+                    values={metric.trend.values}
+                  />
+                </div>
+              </Card.Content>
+            </Card>
+          ))}
+        </div>
       </NumberFlowGroup>
 
       {belowMetrics}
 
       <Card className="mt-4 rounded-2xl [contain:layout_style]">
         <Card.Content>
-          <MemoHeatmapSection days={heatmapDays} modelRows={modelRows}
-            onSelectDate={onSelectDate} selectedDate={selectedDate} hidePlatformFilter={tauriDesktop} />
+          <MemoHeatmapSection
+            days={heatmapDays}
+            modelRows={modelRows}
+            onSelectDate={onSelectDate}
+            selectedDate={selectedDate}
+            hidePlatformFilter={tauriDesktop}
+          />
         </Card.Content>
       </Card>
     </section>
@@ -212,10 +181,7 @@ function formatRequestCaption(summary: DashboardUsageSummary): string | null {
 
 /** OpenUsage / Anthropic-style: cache_read / (input + cache_read + cache_write). */
 function cacheHitRateFromSummary(summary: DashboardUsageSummary): number | null {
-  const denom =
-    summary.inputTokens +
-    summary.cachedInputTokens +
-    summary.cacheCreationInputTokens;
+  const denom = summary.inputTokens + summary.cachedInputTokens + summary.cacheCreationInputTokens;
   return denom > 0 ? summary.cachedInputTokens / denom : null;
 }
 
@@ -231,9 +197,7 @@ function MetricHelpLabel({
 }) {
   return (
     <div className="flex min-w-0 items-center gap-1">
-      <p className="min-w-0 truncate text-xs font-medium leading-5 text-muted">
-        {label}
-      </p>
+      <p className="min-w-0 truncate text-xs font-medium leading-5 text-muted">{label}</p>
       <Tooltip closeDelay={120} delay={80}>
         <Button
           aria-label={ariaLabel}
@@ -255,24 +219,13 @@ function MetricHelpLabel({
   );
 }
 
-function TotalTokenLabel({
-  showRequestHelp,
-  summary,
-}: {
-  showRequestHelp: boolean;
-  summary: DashboardUsageSummary;
-}) {
+function TotalTokenLabel({ showRequestHelp, summary }: { showRequestHelp: boolean; summary: DashboardUsageSummary }) {
   return (
     <MetricHelpLabel
       ariaLabel="总 Token 构成说明"
       heading="总 Token 构成"
       label="总 Token"
-      panel={
-        <TokenBreakdownPanel
-          showRequestHelp={showRequestHelp}
-          summary={summary}
-        />
-      }
+      panel={<TokenBreakdownPanel showRequestHelp={showRequestHelp} summary={summary} />}
     />
   );
 }
@@ -292,9 +245,7 @@ function CacheHitRateHelpPanel() {
   return (
     <div className="grid max-w-56 gap-1.5 text-xs">
       <p className="font-medium text-foreground">缓存命中率</p>
-      <p className="leading-4 text-muted">
-        缓存读 ÷（输入 + 缓存读 + 缓存写）
-      </p>
+      <p className="leading-4 text-muted">缓存读 ÷（输入 + 缓存读 + 缓存写）</p>
     </div>
   );
 }
@@ -378,19 +329,11 @@ const TOKEN_FORMAT: Format = {
 };
 const METRIC_TIMING = { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
 
-function MetricTrend({
-  display,
-  trend,
-}: {
-  display: 'percent' | 'tokens';
-  trend: DashboardMetricTrend;
-}) {
+function MetricTrend({ display, trend }: { display: 'percent' | 'tokens'; trend: DashboardMetricTrend }) {
   const isIncrease = trend.changeValue >= 0;
   const direction = isIncrease ? '上涨' : '下降';
   const label =
-    display === 'tokens'
-      ? formatTokens(Math.abs(trend.changeValue))
-      : `${Math.abs(trend.changePct).toFixed(1)}%`;
+    display === 'tokens' ? formatTokens(Math.abs(trend.changeValue)) : `${Math.abs(trend.changePct).toFixed(1)}%`;
 
   return (
     <Chip

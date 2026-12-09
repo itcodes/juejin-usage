@@ -1,9 +1,5 @@
 import { useMemo, useState } from 'react';
-import {
-  ResponsiveHeatMap,
-  type ComputedCell,
-  type HeatMapDatum,
-} from '@nivo/heatmap';
+import { ResponsiveHeatMap, type ComputedCell, type HeatMapDatum } from '@nivo/heatmap';
 import { Card } from '@heroui/react';
 import { DashboardMetricTabs } from '@/components/DashboardMetricTabs';
 import {
@@ -51,13 +47,8 @@ const METRICS: Record<
 const ACTIVITY_METRICS = ['tokens', 'cost', 'duration'] as const;
 
 /** Demo 7×24 activity view with metric switching and HeroUI theme colors. */
-export function HourlyActivityHeatmap({
-  rows,
-}: {
-  rows: DashboardHourlyUsageRow[];
-}) {
-  const [metric, setMetric] =
-    useState<DashboardChartMetric>('tokens');
+export function HourlyActivityHeatmap({ rows }: { rows: DashboardHourlyUsageRow[] }) {
+  const [metric, setMetric] = useState<DashboardChartMetric>('tokens');
   const selectedMetric = METRICS[metric];
 
   const data = useMemo(
@@ -75,14 +66,7 @@ export function HourlyActivityHeatmap({
     [rows, selectedMetric.field],
   );
 
-  const maxValue = useMemo(
-    () =>
-      Math.max(
-        1,
-        ...data.flatMap((serie) => serie.data.map((datum) => datum.y)),
-      ),
-    [data],
-  );
+  const maxValue = useMemo(() => Math.max(1, ...data.flatMap((serie) => serie.data.map((datum) => datum.y))), [data]);
 
   return (
     <Card className="h-full min-w-0 overflow-hidden rounded-2xl">
@@ -97,9 +81,7 @@ export function HourlyActivityHeatmap({
               onMetricChange={setMetric}
             />
           </div>
-          <Card.Description className="mt-1">
-            按星期与小时查看活跃度分布
-          </Card.Description>
+          <Card.Description className="mt-1">按星期与小时查看活跃度分布</Card.Description>
         </div>
       </Card.Header>
 
@@ -118,15 +100,11 @@ export function HourlyActivityHeatmap({
             axisTop={{
               tickPadding: 10,
               tickSize: 0,
-              tickValues: DASHBOARD_HOURS.filter(
-                (_, index) => index % 2 === 0,
-              ),
+              tickValues: DASHBOARD_HOURS.filter((_, index) => index % 2 === 0),
             }}
             borderRadius={4}
             borderWidth={0}
-            colors={(cell) =>
-              getHeatmapColor(cell.value ?? 0, maxValue)
-            }
+            colors={(cell) => getHeatmapColor(cell.value ?? 0, maxValue)}
             data={data}
             emptyColor="rgba(4, 133, 247, 0.08)"
             enableGridX={false}
@@ -164,9 +142,7 @@ export function HourlyActivityHeatmap({
                 },
               },
             }}
-            tooltip={({ cell }) => (
-              <ActivityTooltip cell={cell} metric={metric} />
-            )}
+            tooltip={({ cell }) => <ActivityTooltip cell={cell} metric={metric} />}
             valueFormat={selectedMetric.format}
             // Nivo forwards these ratios to d3.scaleBand (valid range: 0–1).
             xInnerPadding={INNER_PADDING}
@@ -195,21 +171,13 @@ export function HourlyActivityHeatmap({
   );
 }
 
-function ActivityTooltip({
-  cell,
-  metric,
-}: {
-  cell: ComputedCell<ActivityDatum>;
-  metric: DashboardChartMetric;
-}) {
+function ActivityTooltip({ cell, metric }: { cell: ComputedCell<ActivityDatum>; metric: DashboardChartMetric }) {
   return (
     <div className="min-w-40 rounded-[10px] bg-overlay px-3 py-2.5 text-overlay-foreground">
       <p className="text-xs text-muted">
         {cell.data.day} · {cell.data.hourLabel}:00
       </p>
-      <p className="mt-1 text-sm font-semibold tabular-nums">
-        {METRICS[metric].format(cell.value ?? 0)}
-      </p>
+      <p className="mt-1 text-sm font-semibold tabular-nums">{METRICS[metric].format(cell.value ?? 0)}</p>
     </div>
   );
 }

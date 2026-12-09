@@ -10,12 +10,7 @@ import * as zlib from 'node:zlib';
 
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  computeTotalTokens,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, computeTotalTokens, type BucketAccumulator } from './shared.js';
 import { queryDbJson, readSqliteWithSnapshot } from './sqlite.js';
 
 export const ZED_COLLECTOR = 'zed';
@@ -116,9 +111,7 @@ function extractZedTotals(thread: Record<string, unknown>): { totals: ZedUsageTu
   const modelObj = thread.model;
   if (!modelObj || typeof modelObj !== 'object') return null;
   const modelId =
-    typeof (modelObj as { model?: unknown }).model === 'string'
-      ? (modelObj as { model: string }).model.trim()
-      : '';
+    typeof (modelObj as { model?: unknown }).model === 'string' ? (modelObj as { model: string }).model.trim() : '';
   if (!modelId) return null;
 
   const request = sumZedRequestUsage(thread.request_token_usage);
@@ -126,10 +119,7 @@ function extractZedTotals(thread: Record<string, unknown>): { totals: ZedUsageTu
     return { totals: request, model: modelId };
   }
   const cumulative = readZedUsage(thread.cumulative_token_usage);
-  if (
-    cumulative &&
-    cumulative.input + cumulative.output + cumulative.cache_read + cumulative.cache_write > 0
-  ) {
+  if (cumulative && cumulative.input + cumulative.output + cumulative.cache_read + cumulative.cache_write > 0) {
     return { totals: cumulative, model: modelId };
   }
   return null;
@@ -144,18 +134,12 @@ function buildZedThreadsQuery(dbPath: string, cursorUpdatedAt: string | null): s
     pragmaRows.map((row) => row?.name).filter((name): name is string => typeof name === 'string'),
   );
   const optional = (col: string) => (columns.has(col) ? col : `NULL AS ${col}`);
-  const escaped =
-    typeof cursorUpdatedAt === 'string' && cursorUpdatedAt
-      ? cursorUpdatedAt.replace(/'/g, "''")
-      : null;
+  const escaped = typeof cursorUpdatedAt === 'string' && cursorUpdatedAt ? cursorUpdatedAt.replace(/'/g, "''") : null;
   const where = escaped ? ` WHERE updated_at > '${escaped}'` : '';
   return `SELECT id, updated_at, ${optional('created_at')}, data_type, hex(data) AS data_hex FROM threads${where}`;
 }
 
-function readZedThreadRowsFromSqlite(
-  dbPath: string,
-  cursorUpdatedAt: string | null,
-): Record<string, unknown>[] {
+function readZedThreadRowsFromSqlite(dbPath: string, cursorUpdatedAt: string | null): Record<string, unknown>[] {
   const query = buildZedThreadsQuery(dbPath, cursorUpdatedAt);
   return queryDbJson(dbPath, query, { maxBuffer: 256 * 1024 * 1024, timeout: 60_000 });
 }
@@ -284,8 +268,7 @@ export async function parseZedIncremental(
   if (!cursors.zed) cursors.zed = {};
   if (!cursors.zed.threadTotals) cursors.zed.threadTotals = {};
   const threadTotals = cursors.zed.threadTotals as Record<string, ZedThreadTotals>;
-  const cursorUpdatedAt =
-    typeof cursors.zed.lastUpdatedAt === 'string' ? cursors.zed.lastUpdatedAt : null;
+  const cursorUpdatedAt = typeof cursors.zed.lastUpdatedAt === 'string' ? cursors.zed.lastUpdatedAt : null;
 
   const resolvedDb = zedDbPath();
   if (!resolvedDb) {
@@ -293,9 +276,7 @@ export async function parseZedIncremental(
     return { result: { buckets: [], eventsParsed: 0, filesProcessed: 0 }, cursors };
   }
 
-  const cursorDbMtime = Number.isFinite(cursors.zed.lastDbMtimeMs)
-    ? cursors.zed.lastDbMtimeMs!
-    : 0;
+  const cursorDbMtime = Number.isFinite(cursors.zed.lastDbMtimeMs) ? cursors.zed.lastDbMtimeMs! : 0;
   let currentMtime = 0;
   try {
     currentMtime = statSync(resolvedDb).mtimeMs;
@@ -321,9 +302,7 @@ export async function parseZedIncremental(
   let nextCursor = cursorUpdatedAt;
 
   try {
-    const rows = readSqliteWithSnapshot(resolvedDb, (snap) =>
-      readZedThreadRowsFromSqlite(snap, cursorUpdatedAt),
-    );
+    const rows = readSqliteWithSnapshot(resolvedDb, (snap) => readZedThreadRowsFromSqlite(snap, cursorUpdatedAt));
     filesProcessed = rows.length > 0 ? 1 : 0;
 
     if (rows.length > 0) {

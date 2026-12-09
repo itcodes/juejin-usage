@@ -22,16 +22,9 @@ function percentage(part: number, total: number) {
   return Math.round((part / total) * 1_000) / 10;
 }
 
-export function ToolModelUsagePanel({
-  rows,
-}: {
-  rows: DashboardToolUsageRow[];
-}) {
+export function ToolModelUsagePanel({ rows }: { rows: DashboardToolUsageRow[] }) {
   const headingId = useId();
-  const viewTotalTokens = useMemo(
-    () => rows.reduce((sum, row) => sum + row.tokens, 0),
-    [rows],
-  );
+  const viewTotalTokens = useMemo(() => rows.reduce((sum, row) => sum + row.tokens, 0), [rows]);
 
   const viewRows = useMemo(
     () =>
@@ -42,24 +35,15 @@ export function ToolModelUsagePanel({
     [rows, viewTotalTokens],
   );
 
-  const chart = useMemo(
-    () => buildToolModelStackedChart(viewRows),
-    [viewRows],
-  );
-  const chartMaximum = Math.max(
-    1,
-    viewTotalTokens,
-    ...chart.rows.map((row) => row.tokens),
-  );
+  const chart = useMemo(() => buildToolModelStackedChart(viewRows), [viewRows]);
+  const chartMaximum = Math.max(1, viewTotalTokens, ...chart.rows.map((row) => row.tokens));
   const hasScrollableRows = chart.rows.length > MAX_VISIBLE_TOOL_ROWS;
   return (
     <Card className="min-w-0 overflow-hidden rounded-2xl">
       <Card.Header className="flex-row items-start gap-3 pb-0">
         <div className="min-w-0">
           <Card.Title id={headingId}>工具与模型用量</Card.Title>
-          <Card.Description className="mt-1">
-            按平台比较总 Token
-          </Card.Description>
+          <Card.Description className="mt-1">按平台比较总 Token</Card.Description>
         </div>
       </Card.Header>
 
@@ -69,11 +53,7 @@ export function ToolModelUsagePanel({
             暂无工具或模型用量
           </p>
         ) : (
-          <div
-            aria-labelledby={headingId}
-            className="min-w-0"
-            role="region"
-          >
+          <div aria-labelledby={headingId} className="min-w-0" role="region">
             {chart.rows.length === 0 ? (
               <p className="mt-4 flex min-h-40 items-center justify-center px-4 text-center text-sm text-muted">
                 当前渠道暂无用量
@@ -81,13 +61,8 @@ export function ToolModelUsagePanel({
             ) : (
               <>
                 <div
-                  aria-label={
-                    hasScrollableRows ? '平台用量列表，可纵向滚动' : undefined
-                  }
-                  className={cn(
-                    'min-w-0 pr-1 focus:[outline:none]',
-                    hasScrollableRows && 'overflow-y-auto',
-                  )}
+                  aria-label={hasScrollableRows ? '平台用量列表，可纵向滚动' : undefined}
+                  className={cn('min-w-0 pr-1 focus:[outline:none]', hasScrollableRows && 'overflow-y-auto')}
                   style={{
                     maxHeight: TOOL_ROW_HEIGHT * MAX_VISIBLE_TOOL_ROWS,
                   }}
@@ -99,19 +74,12 @@ export function ToolModelUsagePanel({
                     role="img"
                   >
                     <ToolLabelColumn rows={chart.rows} />
-                    <ToolStackedBars
-                      chartMaximum={chartMaximum}
-                      rows={chart.rows}
-                      series={chart.series}
-                    />
+                    <ToolStackedBars chartMaximum={chartMaximum} rows={chart.rows} series={chart.series} />
                     <ToolValueColumn rows={chart.rows} />
                   </div>
                 </div>
 
-                <AccessibleUsageDetails
-                  rows={chart.rows}
-                  series={chart.series}
-                />
+                <AccessibleUsageDetails rows={chart.rows} series={chart.series} />
               </>
             )}
           </div>
@@ -183,23 +151,17 @@ function ToolStackedBars({
         });
 
         return (
-          <div
-            className="flex items-center"
-            key={row.source}
-            style={{ height: TOOL_ROW_HEIGHT }}
-          >
+          <div className="flex items-center" key={row.source} style={{ height: TOOL_ROW_HEIGHT }}>
             <div className="relative h-7 w-full overflow-hidden rounded-[6px] bg-surface-tertiary">
               <div
                 className="absolute inset-y-0 left-0 flex overflow-hidden"
                 style={{
-                  borderRadius:
-                    barWidthPct >= 99.95 ? '6px' : '6px 0 0 6px',
+                  borderRadius: barWidthPct >= 99.95 ? '6px' : '6px 0 0 6px',
                   width: `${barWidthPct}%`,
                 }}
               >
                 {activeSegments.map(({ item, segment }) => {
-                  const modelWidthPct =
-                    row.tokens > 0 ? (segment.tokens / row.tokens) * 100 : 0;
+                  const modelWidthPct = row.tokens > 0 ? (segment.tokens / row.tokens) * 100 : 0;
 
                   return (
                     <div
@@ -258,9 +220,7 @@ function ToolStackedBars({
             >
               <div className="flex min-w-0 items-center gap-2">
                 <ProviderIcon provider={hovered.row.source} size={15} />
-                <span className="truncate font-semibold">
-                  {sourceLabel(hovered.row.source)}
-                </span>
+                <span className="truncate font-semibold">{sourceLabel(hovered.row.source)}</span>
               </div>
               <div className="flex min-w-0 items-center gap-2">
                 <span
@@ -268,21 +228,15 @@ function ToolStackedBars({
                   className="size-2.5 shrink-0 rounded-full"
                   style={{ backgroundColor: hovered.color }}
                 />
-                <span
-                  className="truncate font-normal"
-                  title={hovered.segment.model}
-                >
+                <span className="truncate font-normal" title={hovered.segment.model}>
                   {hovered.segment.model}
                 </span>
               </div>
               <span className="text-muted tabular-nums">
-                {formatTokens(hovered.segment.tokens)} ·{' '}
-                {formatUsd(hovered.segment.costUsd)} ·{' '}
+                {formatTokens(hovered.segment.tokens)} · {formatUsd(hovered.segment.costUsd)} ·{' '}
                 {formatPct(hovered.segment.pct)}
               </span>
-              <span className="text-xs text-muted">
-                占 {sourceLabel(hovered.row.source)} Token
-              </span>
+              <span className="text-xs text-muted">占 {sourceLabel(hovered.row.source)} Token</span>
             </div>
           </div>,
           document.body,
@@ -303,9 +257,7 @@ function ToolValueColumn({ rows }: { rows: ToolModelStackedChartRow[] }) {
           <strong className="text-xs font-semibold text-foreground tabular-nums sm:text-sm">
             {formatPct(row.pct)}
           </strong>
-          <span className="mt-0.5 max-w-full truncate text-xs text-muted tabular-nums">
-            {formatTokens(row.tokens)}
-          </span>
+          <span className="mt-0.5 max-w-full truncate text-xs text-muted tabular-nums">{formatTokens(row.tokens)}</span>
         </div>
       ))}
     </div>
@@ -325,9 +277,8 @@ function AccessibleUsageDetails({
       <ol>
         {rows.map((row) => (
           <li key={row.source}>
-            {sourceLabel(row.source)}：{formatTokens(row.tokens)}，
-            {formatUsd(row.costUsd)}，占全部 Token {formatPct(row.pct)}，
-            {row.modelCount} 个模型。
+            {sourceLabel(row.source)}：{formatTokens(row.tokens)}，{formatUsd(row.costUsd)}，占全部 Token{' '}
+            {formatPct(row.pct)}，{row.modelCount} 个模型。
             <ul>
               {series.map((item) => {
                 const segment = row.segments[item.key];
@@ -335,8 +286,7 @@ function AccessibleUsageDetails({
 
                 return (
                   <li key={item.key}>
-                    {segment.model}：{formatTokens(segment.tokens)}，
-                    {formatUsd(segment.costUsd)}，占当前平台 Token{' '}
+                    {segment.model}：{formatTokens(segment.tokens)}，{formatUsd(segment.costUsd)}，占当前平台 Token{' '}
                     {formatPct(segment.pct)}。
                   </li>
                 );

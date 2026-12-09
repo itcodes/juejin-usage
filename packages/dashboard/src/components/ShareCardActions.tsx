@@ -76,9 +76,7 @@ export function ShareCardActions({
   toolLabel?: string;
   userName?: string;
 }) {
-  const [toastQueue] = useState(
-    () => new ToastQueue({ maxVisibleToasts: 2 }),
-  );
+  const [toastQueue] = useState(() => new ToastQueue({ maxVisibleToasts: 2 }));
   const [activeAction, setActiveAction] = useState<ShareAction | null>(null);
   const [exportRequest, setExportRequest] = useState<ExportRequest | null>(null);
   const [result, setResult] = useState<{
@@ -94,11 +92,7 @@ export function ShareCardActions({
   pendingRequestRef.current = exportRequest;
 
   useEffect(() => {
-    if (
-      !exportRequest
-      || !exportNodeRef.current
-      || processingRequestIdRef.current === exportRequest.id
-    ) {
+    if (!exportRequest || !exportNodeRef.current || processingRequestIdRef.current === exportRequest.id) {
       return;
     }
 
@@ -108,23 +102,21 @@ export function ShareCardActions({
       .then(request.resolve, request.reject)
       .finally(() => {
         processingRequestIdRef.current = null;
-        setExportRequest((current) => (
-          current?.id === request.id ? null : current
-        ));
+        setExportRequest((current) => (current?.id === request.id ? null : current));
       });
   }, [exportRequest]);
 
-  useEffect(() => () => {
-    if (resetTimerRef.current !== null) {
-      window.clearTimeout(resetTimerRef.current);
-    }
-    pendingRequestRef.current?.reject(new Error('分享弹窗已关闭'));
-  }, []);
+  useEffect(
+    () => () => {
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+      pendingRequestRef.current?.reject(new Error('分享弹窗已关闭'));
+    },
+    [],
+  );
 
-  const finish = (
-    action: ShareAction,
-    state: Exclude<ShareActionState, 'idle' | 'pending'>,
-  ) => {
+  const finish = (action: ShareAction, state: Exclude<ShareActionState, 'idle' | 'pending'>) => {
     setActiveAction(null);
     setResult({ action, state });
     if (resetTimerRef.current !== null) {

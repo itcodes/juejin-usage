@@ -11,12 +11,7 @@ import { stat } from 'node:fs/promises';
 
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  computeTotalTokens,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, computeTotalTokens, type BucketAccumulator } from './shared.js';
 import { AUTOCLAW_PROFILE_DIR } from './autoclaw.js';
 
 export const OPENCLAW_COLLECTOR = 'openclaw';
@@ -46,14 +41,7 @@ export function normalizeOpenclawUsage(
 ): Omit<TokenTotals, 'conversation_count'> | null {
   if (!usage || typeof usage !== 'object') return null;
 
-  const rawInput = getUsageField(
-    usage,
-    'input',
-    'inputTokens',
-    'input_tokens',
-    'promptTokens',
-    'prompt_tokens',
-  );
+  const rawInput = getUsageField(usage, 'input', 'inputTokens', 'input_tokens', 'promptTokens', 'prompt_tokens');
   const cacheRead = getUsageField(
     usage,
     'cacheRead',
@@ -113,11 +101,7 @@ export function openclawRoots(): string[] {
   }
 
   const home = homedir();
-  const roots: string[] = [
-    join(home, '.clawdbot'),
-    join(home, '.moltbot'),
-    join(home, '.moldbot'),
-  ];
+  const roots: string[] = [join(home, '.clawdbot'), join(home, '.moltbot'), join(home, '.moldbot')];
   const seen = new Set(roots);
 
   try {
@@ -194,16 +178,14 @@ export async function parseOpenclawIncremental(
   statsSince: string,
 ): Promise<{ result: ParseOpenclawResult; cursors: CursorsFile }> {
   const sinceMs = new Date(statsSince).getTime();
-  const openclaw = (cursors as CursorsFile & { openclaw?: { files: Record<string, OpenclawFileCursor> } })
-    .openclaw;
+  const openclaw = (cursors as CursorsFile & { openclaw?: { files: Record<string, OpenclawFileCursor> } }).openclaw;
   if (!openclaw) {
     (cursors as CursorsFile & { openclaw: { files: Record<string, OpenclawFileCursor> } }).openclaw = {
       files: {},
     };
   }
-  const fileCursors = (
-    cursors as CursorsFile & { openclaw: { files: Record<string, OpenclawFileCursor> } }
-  ).openclaw.files;
+  const fileCursors = (cursors as CursorsFile & { openclaw: { files: Record<string, OpenclawFileCursor> } }).openclaw
+    .files;
   const bucketState: BucketAccumulator = new Map();
 
   let eventsParsed = 0;
@@ -251,9 +233,7 @@ export async function parseOpenclawIncremental(
       const delta = normalizeOpenclawUsage(msg.usage);
       if (!delta) continue;
 
-      const stamp =
-        coerceTimestamp(obj.timestamp) ??
-        coerceTimestamp(msg.timestamp);
+      const stamp = coerceTimestamp(obj.timestamp) ?? coerceTimestamp(msg.timestamp);
       if (!stamp) continue;
 
       const hourStart = toUtcHalfHourStart(stamp);

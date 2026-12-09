@@ -23,18 +23,8 @@ export function PanelTabs() {
   if (!hasAgentRouter()) return null;
 
   function switchPanel(key: string | number) {
-    const nextKey: PanelTabKey =
-      key === 'gateway'
-        ? 'gateway'
-        : key === 'settings'
-          ? 'settings'
-          : 'dashboard';
-    const to =
-      nextKey === 'gateway'
-        ? '/gateway'
-        : nextKey === 'settings'
-          ? '/settings'
-          : '/dashboard';
+    const nextKey: PanelTabKey = key === 'gateway' ? 'gateway' : key === 'settings' ? 'settings' : 'dashboard';
+    const to = nextKey === 'gateway' ? '/gateway' : nextKey === 'settings' ? '/settings' : '/dashboard';
     if (to === pathname) return;
     startTransition(() => {
       setOptimisticKey(nextKey);
@@ -43,12 +33,7 @@ export function PanelTabs() {
   }
 
   return (
-    <Tabs
-      className="w-fit shrink-0"
-      orientation="horizontal"
-      selectedKey={selectedKey}
-      onSelectionChange={switchPanel}
-    >
+    <Tabs className="w-fit shrink-0" orientation="horizontal" selectedKey={selectedKey} onSelectionChange={switchPanel}>
       {/* Fixed icon strip; hide HeroUI overflow chevrons that flicker on subpixel scrollWidth. */}
       <Tabs.ListContainer className="panel-tabs-fixed w-fit">
         <Tabs.List aria-label="面板切换" className="!h-8 !min-h-8 !gap-1 !p-1">

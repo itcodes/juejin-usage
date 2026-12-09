@@ -18,6 +18,37 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    name: Lint 与格式检查
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+
+      # biome ci = lint + 格式检查，只读不写，并输出 GitHub 注解。
+      - name: Biome
+        run: pnpm exec biome ci .
+
+      # rustfmt 不需要编译；clippy 要编译 Tauri 依赖，放在 tauri.yml。
+      # 不带参数时 rustup 按仓库根 rust-toolchain.toml 安装（含 rustfmt / clippy）。
+      - name: Install Rust
+        run: rustup toolchain install
+
+      - name: rustfmt
+        run: node scripts/cargo.mjs fmt -- --check
+
   build-and-test:
     name: 构建与测试 (${{ matrix.os }})
     runs-on: ${{ matrix.os }}

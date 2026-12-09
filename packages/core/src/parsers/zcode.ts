@@ -9,11 +9,7 @@ import { homedir } from 'node:os';
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { resolveProjectName } from '../project-name.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, type BucketAccumulator } from './shared.js';
 import { queryDbJson, readSqliteWithSnapshot, sqliteTableExists } from './sqlite.js';
 import { diffGeminiTotals, sameGeminiTotals } from './gemini.js';
 import { deriveOpencodeMessageKey, normalizeOpencodeTokens } from './opencode.js';
@@ -29,11 +25,7 @@ export function isZcodeNativeMessage(data: Record<string, unknown> | null | unde
   // ZCode renamed providerID -> providerId in newer builds; accept both.
   const provider = String(data.providerID ?? data.providerId ?? '').toLowerCase();
   if (!provider) return false;
-  return !(
-    provider.includes('anthropic') ||
-    provider.includes('openai') ||
-    provider.includes('google')
-  );
+  return !(provider.includes('anthropic') || provider.includes('openai') || provider.includes('google'));
 }
 
 function coerceEpochMs(value: unknown): number | null {
@@ -61,36 +53,21 @@ function projectFromMessage(data: Record<string, unknown>): string {
 /** ZCode SQLite DB path ($ZCODE_HOME or ~/.zcode). */
 export function zcodeDbPath(): string {
   const env = process.env.ZCODE_HOME?.trim();
-  const home = env
-    ? env.startsWith('~')
-      ? join(homedir(), env.slice(1))
-      : env
-    : join(homedir(), '.zcode');
+  const home = env ? (env.startsWith('~') ? join(homedir(), env.slice(1)) : env) : join(homedir(), '.zcode');
   return join(home, 'cli', 'db', 'db.sqlite');
 }
 
-function ingestMessage(
-  opts: {
-    messageKey: string | null;
-    currentTotals: ZcodeTotals;
-    model: string;
-    project: string;
-    timestampMs: number | null;
-    sinceMs: number;
-    messageIndex: Record<string, { lastTotals: ZcodeTotals }>;
-    bucketState: BucketAccumulator;
-  },
-): number {
-  const {
-    messageKey,
-    currentTotals,
-    model,
-    project,
-    timestampMs,
-    sinceMs,
-    messageIndex,
-    bucketState,
-  } = opts;
+function ingestMessage(opts: {
+  messageKey: string | null;
+  currentTotals: ZcodeTotals;
+  model: string;
+  project: string;
+  timestampMs: number | null;
+  sinceMs: number;
+  messageIndex: Record<string, { lastTotals: ZcodeTotals }>;
+  bucketState: BucketAccumulator;
+}): number {
+  const { messageKey, currentTotals, model, project, timestampMs, sinceMs, messageIndex, bucketState } = opts;
 
   const prev = messageKey ? messageIndex[messageKey]?.lastTotals : undefined;
   const delta = diffGeminiTotals(currentTotals, prev);
@@ -121,9 +98,7 @@ function numField(value: unknown): number {
   return Math.max(0, Math.floor(Number(value) || 0));
 }
 
-function capRetainedMessageSnapshots(
-  messageIndex: Record<string, { lastTotals: ZcodeTotals }>,
-): void {
+function capRetainedMessageSnapshots(messageIndex: Record<string, { lastTotals: ZcodeTotals }>): void {
   const messageKeys = Object.keys(messageIndex);
   if (messageKeys.length <= MAX_RETAINED_MESSAGE_SNAPSHOTS) return;
 
@@ -147,8 +122,7 @@ function totalsFromUsageRow(row: Record<string, unknown>): ZcodeTotals | null {
   const reasoning = numField(row.reasoning_tokens);
   const cacheRead = numField(row.cache_read_input_tokens);
   const cacheWrite = numField(row.cache_creation_input_tokens);
-  const total =
-    (numField(row.computed_total_tokens) || input + output) + reasoning;
+  const total = (numField(row.computed_total_tokens) || input + output) + reasoning;
   if (total <= 0) return null;
   return {
     input_tokens: Math.max(0, input - cacheRead - cacheWrite),
@@ -194,18 +168,11 @@ function parseFromUsageTable(
 
     const usageId = typeof row.id === 'string' ? row.id : null;
     const sessionId = typeof row.session_id === 'string' ? row.session_id : null;
-    const messageKey = usageId
-      ? sessionId
-        ? `usage|${sessionId}|${usageId}`
-        : `usage|${usageId}`
-      : null;
+    const messageKey = usageId ? (sessionId ? `usage|${sessionId}|${usageId}` : `usage|${usageId}`) : null;
     const model = (typeof row.model_id === 'string' && row.model_id) || 'unknown';
     const project =
-      typeof row.rootPath === 'string' && row.rootPath.trim()
-        ? resolveProjectName(row.rootPath)
-        : 'unknown';
-    const timestampMs =
-      coerceEpochMs(row.completed_at) || coerceEpochMs(row.started_at);
+      typeof row.rootPath === 'string' && row.rootPath.trim() ? resolveProjectName(row.rootPath) : 'unknown';
+    const timestampMs = coerceEpochMs(row.completed_at) || coerceEpochMs(row.started_at);
 
     eventsParsed += ingestMessage({
       messageKey,
@@ -251,9 +218,7 @@ function parseFromSqlite(
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     if (/ENOENT|sqlite3 CLI not found/i.test(msg)) {
-      throw new Error(
-        'sqlite3 CLI not found. Install sqlite3 (or use Node >= 22.5) to sync ZCode data.',
-      );
+      throw new Error('sqlite3 CLI not found. Install sqlite3 (or use Node >= 22.5) to sync ZCode data.');
     }
     throw err;
   }
@@ -299,13 +264,11 @@ function parseFromSqlite(
     const project = projectFromMessage(data);
     const timestampMs =
       coerceEpochMs(row.completed) ||
-      coerceEpochMs(data.time && typeof data.time === 'object'
-        ? (data.time as { completed?: unknown }).completed
-        : null) ||
+      coerceEpochMs(
+        data.time && typeof data.time === 'object' ? (data.time as { completed?: unknown }).completed : null,
+      ) ||
       coerceEpochMs(row.created) ||
-      coerceEpochMs(data.time && typeof data.time === 'object'
-        ? (data.time as { created?: unknown }).created
-        : null);
+      coerceEpochMs(data.time && typeof data.time === 'object' ? (data.time as { created?: unknown }).created : null);
 
     eventsParsed += ingestMessage({
       messageKey,
@@ -335,16 +298,14 @@ export async function parseZcodeIncremental(
   statsSince: string,
 ): Promise<{ result: ParseZcodeResult; cursors: CursorsFile }> {
   const sinceMs = new Date(statsSince).getTime();
-  const zcode = (cursors as CursorsFile & { zcode?: { messages: Record<string, { lastTotals: ZcodeTotals }> } })
-    .zcode;
+  const zcode = (cursors as CursorsFile & { zcode?: { messages: Record<string, { lastTotals: ZcodeTotals }> } }).zcode;
   if (!zcode) {
     (cursors as CursorsFile & { zcode: { messages: Record<string, { lastTotals: ZcodeTotals }> } }).zcode = {
       messages: {},
     };
   }
-  const messageIndex = (
-    cursors as CursorsFile & { zcode: { messages: Record<string, { lastTotals: ZcodeTotals }> } }
-  ).zcode.messages;
+  const messageIndex = (cursors as CursorsFile & { zcode: { messages: Record<string, { lastTotals: ZcodeTotals }> } })
+    .zcode.messages;
   const bucketState: BucketAccumulator = new Map();
 
   const dbPath = zcodeDbPath();

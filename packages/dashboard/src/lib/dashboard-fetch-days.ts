@@ -7,10 +7,7 @@ function calendarDate(value: string): string {
 }
 
 /** Shanghai-calendar span from the day before `date` through today. */
-export function hourlyDaysForSelectedDate(
-  selectedDate: string | null | undefined,
-  now = new Date(),
-): number {
+export function hourlyDaysForSelectedDate(selectedDate: string | null | undefined, now = new Date()): number {
   const date = calendarDate(selectedDate ?? '');
   if (!date) return 1;
   const today = localDateNow(undefined, now);
@@ -37,9 +34,6 @@ export function resolveDashboardFetchDays(
   return {
     dailyDays: Math.max(rangeDays, HEATMAP_LOOKBACK_DAYS),
     breakdownDays: rangeDays,
-    hourlyDays: Math.max(
-      rangeDays === 1 ? 2 : rangeDays,
-      hourlyDaysForSelectedDate(selectedDate, now),
-    ),
+    hourlyDays: Math.max(rangeDays === 1 ? 2 : rangeDays, hourlyDaysForSelectedDate(selectedDate, now)),
   };
 }

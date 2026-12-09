@@ -40,11 +40,7 @@ async function withIsolatedConfigHome<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
-function findItem(
-  report: Awaited<ReturnType<typeof runDoctorDiagnostics>>,
-  categoryId: string,
-  itemId: string,
-) {
+function findItem(report: Awaited<ReturnType<typeof runDoctorDiagnostics>>, categoryId: string, itemId: string) {
   const category = report.categories.find((c) => c.id === categoryId);
   assert.ok(category, `missing category ${categoryId}`);
   const item = category.items.find((i) => i.id === itemId);
@@ -123,10 +119,7 @@ test('collectors use sync source ids, not catalog integration keys', async () =>
 test('runDoctorDiagnostics clears a stale tud.pid lock', async () => {
   const tempDir = await mkdtemp(join(tmpdir(), 'jusage-doctor-pid-test-'));
   const deadPid = 9999999;
-  await writeFile(
-    join(tempDir, 'tud.pid'),
-    JSON.stringify({ pid: deadPid, kind: 'cli' }),
-  );
+  await writeFile(join(tempDir, 'tud.pid'), JSON.stringify({ pid: deadPid, kind: 'cli' }));
 
   const report = await runDoctorDiagnostics({
     dataDir: tempDir,

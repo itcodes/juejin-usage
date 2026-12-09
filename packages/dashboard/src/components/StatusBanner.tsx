@@ -16,11 +16,7 @@ interface StatusBannerProps {
 }
 
 /** Shared feedback banner using HeroUI's semantic status colors. */
-export function StatusBanner({
-  tone = 'info',
-  title,
-  description,
-}: StatusBannerProps) {
+export function StatusBanner({ tone = 'info', title, description }: StatusBannerProps) {
   return (
     <Alert status={statusByTone[tone]}>
       <Alert.Indicator />

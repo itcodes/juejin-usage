@@ -3,10 +3,7 @@ import { TrendIcon } from './TrendIcon';
 import { CircleQuestion } from '@gravity-ui/icons';
 import { Button, Card, Chip, Tooltip } from '@heroui/react';
 import { formatTokens, formatTokensExact, formatUsd } from '@/lib/format';
-import type {
-  DashboardMetricChanges,
-  DashboardUsageSummary,
-} from '@/lib/dashboard-mock-data';
+import type { DashboardMetricChanges, DashboardUsageSummary } from '@/lib/dashboard-mock-data';
 
 /** Responsive demo metrics for the dashboard's primary usage summary. */
 export function DashboardMetricCards({
@@ -52,20 +49,12 @@ export function DashboardMetricCards({
   ] as const;
 
   return (
-    <section
-      aria-label="用量概览"
-      className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
-    >
+    <section aria-label="用量概览" className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {metrics.map((metric) => (
-        <Card
-          key={metric.label}
-          className="min-h-28 min-w-0 rounded-2xl p-4"
-        >
+        <Card key={metric.label} className="min-h-28 min-w-0 rounded-2xl p-4">
           <Card.Content className="flex h-full flex-col justify-between gap-4 p-0">
             <div className="flex items-center gap-1">
-              <p className="text-sm font-medium text-muted">
-                {metric.label}
-              </p>
+              <p className="text-sm font-medium text-muted">{metric.label}</p>
               {metric.showTokenHelp && <TokenFormatHelp />}
             </div>
             <AnimatedMetricValue
@@ -94,14 +83,8 @@ function TokenFormatHelp() {
       >
         <CircleQuestion className="h-3.5 w-3.5" />
       </Button>
-      <Tooltip.Content
-        className="max-w-64 p-3"
-        placement="top"
-        showArrow
-      >
-        <p className="text-xs font-semibold text-foreground">
-          Token 缩略换算
-        </p>
+      <Tooltip.Content className="max-w-64 p-3" placement="top" showArrow>
+        <p className="text-xs font-semibold text-foreground">Token 缩略换算</p>
         <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
           <dt className="font-medium tabular-nums">1K</dt>
           <dd>= 1,000 Token</dd>
@@ -112,9 +95,7 @@ function TokenFormatHelp() {
           <dt className="font-medium tabular-nums">1T</dt>
           <dd>= 1 万亿 Token</dd>
         </dl>
-        <p className="mt-2 text-xs text-muted">
-          最多保留一位小数，例如 125 万显示为 1.3M。
-        </p>
+        <p className="mt-2 text-xs text-muted">最多保留一位小数，例如 125 万显示为 1.3M。</p>
       </Tooltip.Content>
     </Tooltip>
   );
@@ -160,9 +141,7 @@ function MetricTrend({ changePct }: { changePct: number }) {
       variant="soft"
     >
       <TrendIcon direction={isIncrease ? 'up' : 'down'} />
-      <Chip.Label className="tabular-nums">
-        {Math.abs(changePct).toFixed(2)}%
-      </Chip.Label>
+      <Chip.Label className="tabular-nums">{Math.abs(changePct).toFixed(2)}%</Chip.Label>
     </Chip>
   );
 }

@@ -14,13 +14,7 @@ import {
   saveUploadStateFile,
   setUploadSlot,
 } from '../src/upload/state.js';
-import {
-  computeUploadWindow,
-  filterBucketsByScanFrom,
-  hourFloorIso,
-  maxIso,
-  minIso,
-} from '../src/upload/window.js';
+import { computeUploadWindow, filterBucketsByScanFrom, hourFloorIso, maxIso, minIso } from '../src/upload/window.js';
 
 function bucket(hour: string, tokens = 10): IngestBucket {
   return {
@@ -43,24 +37,15 @@ test('normalizeApiUrl strips trailing slash', () => {
 });
 
 test('maxIso picks the latest timestamp', () => {
-  assert.equal(
-    maxIso('2026-01-01T00:00:00.000Z', '2026-06-01T00:00:00.000Z'),
-    '2026-06-01T00:00:00.000Z',
-  );
+  assert.equal(maxIso('2026-01-01T00:00:00.000Z', '2026-06-01T00:00:00.000Z'), '2026-06-01T00:00:00.000Z');
 });
 
 test('minIso picks the earliest timestamp', () => {
-  assert.equal(
-    minIso('2026-01-01T00:00:00.000Z', '2026-06-01T00:00:00.000Z'),
-    '2026-01-01T00:00:00.000Z',
-  );
+  assert.equal(minIso('2026-01-01T00:00:00.000Z', '2026-06-01T00:00:00.000Z'), '2026-01-01T00:00:00.000Z');
 });
 
 test('hourFloorIso zeros minutes', () => {
-  assert.equal(
-    hourFloorIso('2026-07-22T14:32:11.123Z'),
-    '2026-07-22T14:00:00.000Z',
-  );
+  assert.equal(hourFloorIso('2026-07-22T14:32:11.123Z'), '2026-07-22T14:00:00.000Z');
 });
 
 test('computeUploadWindow uses max(local, ingestMin) and dataThrough', () => {
@@ -101,10 +86,7 @@ test('upload slots are isolated per apiUrl and deviceId', async () => {
   const deviceA = '11111111-1111-1111-1111-111111111111';
   const deviceB = '22222222-2222-2222-2222-222222222222';
 
-  const { nextState } = diffUploadBuckets(
-    [bucket('2026-07-01T00:00:00.000Z', 5)],
-    { buckets: {} },
-  );
+  const { nextState } = diffUploadBuckets([bucket('2026-07-01T00:00:00.000Z', 5)], { buckets: {} });
   file = setUploadSlot(file, aUrl, deviceA, nextState);
   await saveUploadStateFile(dir, file);
 

@@ -34,7 +34,10 @@ fn vault_key_path() -> PathBuf {
 }
 
 fn valid_key(value: &str) -> bool {
-    STANDARD.decode(value).ok().is_some_and(|bytes| bytes.len() == 32)
+    STANDARD
+        .decode(value)
+        .ok()
+        .is_some_and(|bytes| bytes.len() == 32)
 }
 
 fn read_file_key(path: &Path) -> Result<String, ()> {
@@ -75,7 +78,8 @@ fn write_file_key(path: &Path, value: &str) -> Result<(), ()> {
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        let _ = File::open(path).and_then(|file| file.set_permissions(fs::Permissions::from_mode(0o600)));
+        let _ = File::open(path)
+            .and_then(|file| file.set_permissions(fs::Permissions::from_mode(0o600)));
     }
     if read_file_key(path)? != value {
         return Err(());

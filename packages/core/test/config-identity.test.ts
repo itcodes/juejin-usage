@@ -16,11 +16,7 @@ import {
   resolveLocalCollectSince,
   touchStatsSince,
 } from '../src/config.js';
-import {
-  BAKED_PRICING_TTL_MS,
-  BAKED_PRICING_URL,
-  resolvePricingRefreshConfig,
-} from '../src/pricing/index.js';
+import { BAKED_PRICING_TTL_MS, BAKED_PRICING_URL, resolvePricingRefreshConfig } from '../src/pricing/index.js';
 import type { TudConfig } from '../src/types.js';
 
 function baseConfig(partial?: Partial<TudConfig>): TudConfig {
@@ -156,10 +152,7 @@ test('resolveLinkedUserId treats deviceId fallback as unlinked', () => {
   assert.equal(resolveLinkedUserId(deviceId, ''), null);
   assert.equal(resolveLinkedUserId(deviceId, deviceId), null);
   assert.equal(resolveLinkedUserId(deviceId, ` ${deviceId} `), null);
-  assert.equal(
-    resolveLinkedUserId(deviceId, 'jau.opaque-token-example'),
-    'jau.opaque-token-example',
-  );
+  assert.equal(resolveLinkedUserId(deviceId, 'jau.opaque-token-example'), 'jau.opaque-token-example');
 });
 
 test('daysAgoIso and resolveLocalCollectSince helpers', () => {

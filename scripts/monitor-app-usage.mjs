@@ -59,11 +59,8 @@ function classify(command) {
 // ---------- sampling ----------
 function runPs() {
   return new Promise((resolve, reject) => {
-    execFile(
-      'ps',
-      ['-axo', 'pid=,pcpu=,rss=,command='],
-      { maxBuffer: 16 * 1024 * 1024 },
-      (err, stdout) => (err ? reject(err) : resolve(stdout)),
+    execFile('ps', ['-axo', 'pid=,pcpu=,rss=,command='], { maxBuffer: 16 * 1024 * 1024 }, (err, stdout) =>
+      err ? reject(err) : resolve(stdout),
     );
   });
 }
@@ -181,10 +178,7 @@ async function tailSyncLog() {
           kind: 'start',
         });
       } else if (entry.event === 'signal_sync_done') {
-        const secs =
-          entry.durationMs != null
-            ? ` ${(entry.durationMs / 1000).toFixed(1)}s`
-            : '';
+        const secs = entry.durationMs != null ? ` ${(entry.durationMs / 1000).toFixed(1)}s` : '';
         events.push({ t, label: `同步完成(${entry.reason}${secs})`, kind: 'auto' });
       } else if (entry.event === 'signal_sync_error') {
         events.push({ t, label: `同步出错(${entry.reason})`, kind: 'auto' });

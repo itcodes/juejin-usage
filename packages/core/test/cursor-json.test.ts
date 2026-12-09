@@ -3,8 +3,14 @@ import test from 'node:test';
 import { matchesCursorJson } from '../src/queue/cursor-json.js';
 
 test('cursor comparison preserves JSON escapes, omitted fields, arrays and numeric values', () => {
-  const value = { source: { files: { 'a"\\\n😀': { offset: 10, absent: undefined } },
-    hashes: ['a', '\\', '\n', '😀', undefined], last: null, number: NaN } };
+  const value = {
+    source: {
+      files: { 'a"\\\n😀': { offset: 10, absent: undefined } },
+      hashes: ['a', '\\', '\n', '😀', undefined],
+      last: null,
+      number: NaN,
+    },
+  };
   const serialized = JSON.stringify(value);
   assert.equal(matchesCursorJson(value, serialized), true);
   assert.equal(matchesCursorJson(value, serialized + ' '), false);

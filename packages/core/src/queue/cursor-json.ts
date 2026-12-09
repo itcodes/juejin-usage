@@ -14,8 +14,12 @@ export function matchesCursorJson(value: unknown, serialized: string): boolean {
     return true;
   }
   function visit(current: unknown, depth: number): boolean {
-    if (current === null || typeof current !== 'object' || depth >= 3
-      || typeof (current as { toJSON?: unknown }).toJSON === 'function') {
+    if (
+      current === null ||
+      typeof current !== 'object' ||
+      depth >= 3 ||
+      typeof (current as { toJSON?: unknown }).toJSON === 'function'
+    ) {
       return consume(JSON.stringify(current) ?? 'null');
     }
     if (depth === 2 && Array.isArray(current)) {

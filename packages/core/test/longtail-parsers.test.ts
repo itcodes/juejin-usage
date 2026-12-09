@@ -124,13 +124,7 @@ test('parseCodeartsAgentIncremental reads opencode-style message tokens and diff
       tokens: { input: 30, output: 10, reasoning: 3, cache: { read: 5, write: 2 } },
       path: { root: '/tmp/codearts-demo' },
     };
-    db.prepare('INSERT INTO message VALUES (?, ?, ?, ?, ?)').run(
-      'msg_1',
-      'ses_1',
-      0,
-      0,
-      JSON.stringify(payload),
-    );
+    db.prepare('INSERT INTO message VALUES (?, ?, ?, ?, ?)').run('msg_1', 'ses_1', 0, 0, JSON.stringify(payload));
     db.close();
 
     const { result, cursors } = await parseCodeartsAgentIncremental({}, SINCE);
@@ -196,14 +190,7 @@ test('parseKilocodeIncremental reads ui_messages via AI_USAGE_KILOCODE_ROOTS', a
   const prev = process.env.AI_USAGE_KILOCODE_ROOTS;
   process.env.AI_USAGE_KILOCODE_ROOTS = root;
   try {
-    const taskDir = join(
-      root,
-      'User',
-      'globalStorage',
-      'kilocode.kilo-code',
-      'tasks',
-      'task-kc-1',
-    );
+    const taskDir = join(root, 'User', 'globalStorage', 'kilocode.kilo-code', 'tasks', 'task-kc-1');
     await mkdir(taskDir, { recursive: true });
     const messages = [
       {

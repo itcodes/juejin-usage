@@ -17,10 +17,7 @@ import yoyoIdle from '../assets/share-pets/yoyo-idle.png';
 import type { DashboardUsageSummary } from '../lib/dashboard-mock-data';
 import { formatTokens, formatUsd } from '../lib/format';
 import { JUEJIN_ONLINE_PAGE } from '../lib/juejin-client-link';
-import {
-  SHARE_CARD_FONT_FAMILY,
-  SHARE_CARD_MONO_FONT_FAMILY,
-} from '../lib/share-card-image';
+import { SHARE_CARD_FONT_FAMILY, SHARE_CARD_MONO_FONT_FAMILY } from '../lib/share-card-image';
 
 export const SHARE_CARD_COLORS = ['#141b1A', '#087FFA'] as const;
 
@@ -64,9 +61,7 @@ function getPreviewPosition(relativeIndex: number, total: number) {
 
   const leftCardCount = Math.ceil(sideCardCount / 2);
   const isLeft = relativeIndex < leftCardCount;
-  const distance = isLeft
-    ? leftCardCount - relativeIndex
-    : relativeIndex - leftCardCount + 1;
+  const distance = isLeft ? leftCardCount - relativeIndex : relativeIndex - leftCardCount + 1;
 
   return {
     offset: (isLeft ? -1 : 1) * 38 * distance,
@@ -124,8 +119,7 @@ function hasAlignmentEye(matrix: boolean[][]): boolean {
   const oy = n - 9;
   for (let dy = 0; dy < 5; dy++) {
     for (let dx = 0; dx < 5; dx++) {
-      const expected =
-        dx === 0 || dx === 4 || dy === 0 || dy === 4 || (dx === 2 && dy === 2);
+      const expected = dx === 0 || dx === 4 || dy === 0 || dy === 4 || (dx === 2 && dy === 2);
       if (Boolean(matrix[oy + dy]?.[ox + dx]) !== expected) return false;
     }
   }
@@ -188,8 +182,7 @@ export function StyledShareQrCode({
   const eyeColor = accent ?? ink;
   const borderColor = frameInk ?? ink;
 
-  const isFinder = (x: number, y: number) =>
-    (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7);
+  const isFinder = (x: number, y: number) => (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7);
   const isAlignment = (x: number, y: number) =>
     alignmentEye && x >= alignStart && x < alignStart + 5 && y >= alignStart && y < alignStart + 5;
   const isCenterLogo = (x: number, y: number) =>
@@ -241,21 +234,24 @@ export function StyledShareQrCode({
   const frameSpan = total - frameInset * 2;
 
   return (
-    <svg
-      height={size}
-      role="img"
-      viewBox={`0 0 ${total} ${total}`}
-      width={size}
-    >
+    <svg height={size} role="img" viewBox={`0 0 ${total} ${total}`} width={size}>
       <title>访问稀土掘金 AI 用量页面</title>
 
       {/* Symmetrical 4-corner frame so bottom-right never appears missing */}
       {style === 'dots' && (
         <g fill="none" stroke={borderColor} strokeWidth="0.65" strokeLinecap="round" opacity="0.52">
-          <path d={`M${frameInset} ${frameInset + bracketLen}V${frameInset + 2}A2 2 0 0 1 ${frameInset + 2} ${frameInset}H${frameInset + bracketLen}`} />
-          <path d={`M${total - frameInset - bracketLen} ${frameInset}H${total - frameInset - 2}A2 2 0 0 1 ${total - frameInset} ${frameInset + 2}V${frameInset + bracketLen}`} />
-          <path d={`M${frameInset} ${total - frameInset - bracketLen}V${total - frameInset - 2}A2 2 0 0 0 ${frameInset + 2} ${total - frameInset}H${frameInset + bracketLen}`} />
-          <path d={`M${total - frameInset - bracketLen} ${total - frameInset}H${total - frameInset - 2}A2 2 0 0 0 ${total - frameInset} ${total - frameInset - 2}V${total - frameInset - bracketLen}`} />
+          <path
+            d={`M${frameInset} ${frameInset + bracketLen}V${frameInset + 2}A2 2 0 0 1 ${frameInset + 2} ${frameInset}H${frameInset + bracketLen}`}
+          />
+          <path
+            d={`M${total - frameInset - bracketLen} ${frameInset}H${total - frameInset - 2}A2 2 0 0 1 ${total - frameInset} ${frameInset + 2}V${frameInset + bracketLen}`}
+          />
+          <path
+            d={`M${frameInset} ${total - frameInset - bracketLen}V${total - frameInset - 2}A2 2 0 0 0 ${frameInset + 2} ${total - frameInset}H${frameInset + bracketLen}`}
+          />
+          <path
+            d={`M${total - frameInset - bracketLen} ${total - frameInset}H${total - frameInset - 2}A2 2 0 0 0 ${total - frameInset} ${total - frameInset - 2}V${total - frameInset - bracketLen}`}
+          />
         </g>
       )}
       {style === 'liquid' && (
@@ -274,9 +270,15 @@ export function StyledShareQrCode({
       {style === 'pixel' && (
         <g fill="none" stroke={borderColor} strokeWidth="0.7" opacity="0.52">
           <path d={`M${frameInset} ${frameInset + bracketLen}V${frameInset}H${frameInset + bracketLen}`} />
-          <path d={`M${total - frameInset - bracketLen} ${frameInset}H${total - frameInset}V${frameInset + bracketLen}`} />
-          <path d={`M${frameInset} ${total - frameInset - bracketLen}V${total - frameInset}H${frameInset + bracketLen}`} />
-          <path d={`M${total - frameInset - bracketLen} ${total - frameInset}H${total - frameInset}V${total - frameInset - bracketLen}`} />
+          <path
+            d={`M${total - frameInset - bracketLen} ${frameInset}H${total - frameInset}V${frameInset + bracketLen}`}
+          />
+          <path
+            d={`M${frameInset} ${total - frameInset - bracketLen}V${total - frameInset}H${frameInset + bracketLen}`}
+          />
+          <path
+            d={`M${total - frameInset - bracketLen} ${total - frameInset}H${total - frameInset}V${total - frameInset - bracketLen}`}
+          />
         </g>
       )}
       {style === 'diamond' && (
@@ -297,16 +299,7 @@ export function StyledShareQrCode({
       <g transform={`translate(${pad} ${pad})`}>
         {finders.map(([ox, oy], index) => (
           <g key={index} transform={`translate(${ox} ${oy})`}>
-            <rect
-              fill="none"
-              height="6"
-              rx={outerRx}
-              stroke={ink}
-              strokeWidth="1"
-              width="6"
-              x="0.5"
-              y="0.5"
-            />
+            <rect fill="none" height="6" rx={outerRx} stroke={ink} strokeWidth="1" width="6" x="0.5" y="0.5" />
             {style === 'diamond' ? (
               <rect
                 fill={eyeColor}
@@ -354,18 +347,10 @@ export function StyledShareQrCode({
         )}
 
         {style === 'dots' &&
-          dots.map(dot => (
-            <circle
-              key={`${dot.x}-${dot.y}`}
-              cx={dot.x + 0.5}
-              cy={dot.y + 0.5}
-              fill={ink}
-              r="0.41"
-            />
-          ))}
+          dots.map((dot) => <circle key={`${dot.x}-${dot.y}`} cx={dot.x + 0.5} cy={dot.y + 0.5} fill={ink} r="0.41" />)}
 
         {style === 'pixel' &&
-          dots.map(dot => (
+          dots.map((dot) => (
             <rect
               key={`${dot.x}-${dot.y}`}
               x={dot.x + 0.08}
@@ -378,7 +363,7 @@ export function StyledShareQrCode({
           ))}
 
         {style === 'diamond' &&
-          dots.map(dot => (
+          dots.map((dot) => (
             <rect
               key={`${dot.x}-${dot.y}`}
               x={dot.x + 0.16}
@@ -393,7 +378,7 @@ export function StyledShareQrCode({
 
         {style === 'liquid' && (
           <g fill={ink}>
-            {liquidRuns.map(run => (
+            {liquidRuns.map((run) => (
               <rect
                 key={`h-${run.x}-${run.y}`}
                 x={run.x + 0.07}
@@ -403,14 +388,8 @@ export function StyledShareQrCode({
                 rx="0.43"
               />
             ))}
-            {liquidVerticalLinks.map(link => (
-              <rect
-                key={`v-${link.x}-${link.y}`}
-                x={link.x + 0.07}
-                y={link.y + 0.5}
-                width="0.86"
-                height="1"
-              />
+            {liquidVerticalLinks.map((link) => (
+              <rect key={`v-${link.x}-${link.y}`} x={link.x + 0.07} y={link.y + 0.5} width="0.86" height="1" />
             ))}
           </g>
         )}
@@ -428,13 +407,13 @@ export function StyledShareQrCode({
 }
 
 export function ShareQrCode({
-  ink = "#fff",
+  ink = '#fff',
   size = 48,
   marginSize = 4,
-  level = "H",
+  level = 'H',
   logoSize = 12,
   shapeRendering,
-  className = "ml-auto size-12 shrink-0 self-center overflow-hidden rounded-[6px]",
+  className = 'ml-auto size-12 shrink-0 self-center overflow-hidden rounded-[6px]',
 }: {
   ink?: string;
   size?: number;
@@ -472,13 +451,7 @@ const METRIC_SPARKLINE_PATHS = [
   'M0 43 C17 42 23 25 39 29 S62 37 78 23 S105 19 120 8',
 ] as const;
 
-function MetricSparklineBackground({
-  color,
-  index,
-}: {
-  color: string;
-  index: number;
-}) {
+function MetricSparklineBackground({ color, index }: { color: string; index: number }) {
   const path = METRIC_SPARKLINE_PATHS[index] ?? METRIC_SPARKLINE_PATHS[0];
 
   return (
@@ -488,11 +461,7 @@ function MetricSparklineBackground({
       preserveAspectRatio="none"
       viewBox="0 0 120 52"
     >
-      <path
-        d={`${path} L120 52 L0 52 Z`}
-        fill={color}
-        fillOpacity="0.06"
-      />
+      <path d={`${path} L120 52 L0 52 Z`} fill={color} fillOpacity="0.06" />
       <path
         d={path}
         fill="none"
@@ -511,8 +480,10 @@ function getCardTransform(offset = 0, rotation = 0, scale = 1) {
 }
 
 function shouldReduceMotion() {
-  return document.querySelector('[data-reduce-motion="true"]') !== null
-    || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return (
+    document.querySelector('[data-reduce-motion="true"]') !== null ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
 }
 
 export function ShareCardArtwork({
@@ -573,7 +544,8 @@ export function ShareCardArtwork({
               aria-hidden="true"
               className="absolute bottom-0 left-1/2 h-4 w-20 -translate-x-1/2 rounded-[50%]"
               style={{
-                background: 'radial-gradient(ellipse at center, rgba(12, 18, 30, 0.3) 0%, rgba(12, 18, 30, 0.2) 42%, rgba(12, 18, 30, 0) 76%)',
+                background:
+                  'radial-gradient(ellipse at center, rgba(12, 18, 30, 0.3) 0%, rgba(12, 18, 30, 0.2) 42%, rgba(12, 18, 30, 0) 76%)',
               }}
             />
             <img
@@ -595,9 +567,7 @@ export function ShareCardArtwork({
               key={metric.label}
             >
               <MetricSparklineBackground color={valueColor} index={index} />
-              <dt className="relative z-10 truncate text-xs font-normal text-white/60">
-                {metric.label}
-              </dt>
+              <dt className="relative z-10 truncate text-xs font-normal text-white/60">{metric.label}</dt>
               <dd
                 className="relative z-10 mt-2 truncate text-base font-medium tracking-tight tabular-nums"
                 style={{
@@ -613,10 +583,7 @@ export function ShareCardArtwork({
       </dl>
 
       <div className="flex max-w-full items-center gap-2.5 px-4 pb-4 pt-4">
-        <Avatar
-          className="aspect-square size-9 shrink-0 overflow-hidden rounded-full"
-          variant="soft"
-        >
+        <Avatar className="aspect-square size-9 shrink-0 overflow-hidden rounded-full" variant="soft">
           {avatarUrl ? (
             <Avatar.Image
               alt={isHidden ? '' : `${displayName}的头像`}
@@ -624,23 +591,15 @@ export function ShareCardArtwork({
               src={avatarUrl}
             />
           ) : null}
-          <Avatar.Fallback
-            className="aspect-square size-full rounded-full border-none bg-white/15 font-normal text-white/70"
-          >
+          <Avatar.Fallback className="aspect-square size-full rounded-full border-none bg-white/15 font-normal text-white/70">
             {avatarInitial}
           </Avatar.Fallback>
         </Avatar>
         <div className="min-w-0 text-left font-normal">
-          <p
-            className="max-w-40 truncate pb-0.5 text-xs leading-4"
-            title={displayName}
-          >
+          <p className="max-w-40 truncate pb-0.5 text-xs leading-4" title={displayName}>
             @{displayName}
           </p>
-          <p
-            className="max-w-40 truncate text-xs leading-3.5 text-white/55"
-            title={filterLabel}
-          >
+          <p className="max-w-40 truncate text-xs leading-3.5 text-white/55" title={filterLabel}>
             {filterLabel}
           </p>
         </div>
@@ -707,9 +666,8 @@ export const SHARE_CARD_VARIANTS = [
 }>;
 
 export function getShareCardVariant(index: number) {
-  const normalizedIndex = (
-    (index % SHARE_CARD_VARIANTS.length) + SHARE_CARD_VARIANTS.length
-  ) % SHARE_CARD_VARIANTS.length;
+  const normalizedIndex =
+    ((index % SHARE_CARD_VARIANTS.length) + SHARE_CARD_VARIANTS.length) % SHARE_CARD_VARIANTS.length;
   return SHARE_CARD_VARIANTS[normalizedIndex] ?? SHARE_CARD_VARIANTS[0];
 }
 
@@ -732,18 +690,15 @@ export function ShareCardCarousel({
 }) {
   const [transition, setTransition] = useState<CardTransition | null>(null);
   const animationFrameRef = useRef<number | null>(null);
-  const currentIndex = (
-    (activeIndex % SHARE_CARD_VARIANTS.length) + SHARE_CARD_VARIANTS.length
-  ) % SHARE_CARD_VARIANTS.length;
+  const currentIndex =
+    ((activeIndex % SHARE_CARD_VARIANTS.length) + SHARE_CARD_VARIANTS.length) % SHARE_CARD_VARIANTS.length;
 
   useEffect(() => {
     if (transition?.phase !== 'prepare') return undefined;
 
     animationFrameRef.current = window.requestAnimationFrame(() => {
       animationFrameRef.current = window.requestAnimationFrame(() => {
-        setTransition((current) => (
-          current ? { ...current, phase: 'running' } : current
-        ));
+        setTransition((current) => (current ? { ...current, phase: 'running' } : current));
       });
     });
 
@@ -757,9 +712,7 @@ export function ShareCardCarousel({
   const move = (direction: SlideDirection) => {
     if (transition) return;
 
-    const toIndex = (
-      currentIndex + direction + SHARE_CARD_VARIANTS.length
-    ) % SHARE_CARD_VARIANTS.length;
+    const toIndex = (currentIndex + direction + SHARE_CARD_VARIANTS.length) % SHARE_CARD_VARIANTS.length;
 
     if (shouldReduceMotion()) {
       onActiveIndexChange(toIndex);
@@ -800,13 +753,9 @@ export function ShareCardCarousel({
 
         <div className="relative aspect-2/3 w-full max-w-75 min-w-0 justify-self-center">
           {SHARE_CARD_VARIANTS.map((variant, cardIndex) => {
-            const relativeIndex = (
-              cardIndex - stackActiveIndex + SHARE_CARD_VARIANTS.length
-            ) % SHARE_CARD_VARIANTS.length;
-            const position = getPreviewPosition(
-              relativeIndex,
-              SHARE_CARD_VARIANTS.length,
-            );
+            const relativeIndex =
+              (cardIndex - stackActiveIndex + SHARE_CARD_VARIANTS.length) % SHARE_CARD_VARIANTS.length;
+            const position = getPreviewPosition(relativeIndex, SHARE_CARD_VARIANTS.length);
 
             return (
               <div
@@ -833,9 +782,10 @@ export function ShareCardCarousel({
                 rangeLabel={rangeLabel}
                 style={{
                   opacity: transition.phase === 'running' ? 0 : 1,
-                  transform: transition.phase === 'running'
-                    ? getCardTransform(-transition.direction * 72, -transition.direction * 4, 0.96)
-                    : getCardTransform(),
+                  transform:
+                    transition.phase === 'running'
+                      ? getCardTransform(-transition.direction * 72, -transition.direction * 4, 0.96)
+                      : getCardTransform(),
                   zIndex: 20,
                 }}
                 summary={summary}
@@ -850,9 +800,10 @@ export function ShareCardCarousel({
                 rangeLabel={rangeLabel}
                 style={{
                   opacity: transition.phase === 'running' ? 1 : 0,
-                  transform: transition.phase === 'running'
-                    ? getCardTransform()
-                    : getCardTransform(transition.direction * 72, transition.direction * 4, 0.96),
+                  transform:
+                    transition.phase === 'running'
+                      ? getCardTransform()
+                      : getCardTransform(transition.direction * 72, transition.direction * 4, 0.96),
                   zIndex: 10,
                 }}
                 summary={summary}

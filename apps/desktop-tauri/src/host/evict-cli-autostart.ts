@@ -39,9 +39,7 @@ async function evictMacosCliAutostart(): Promise<void> {
 }
 
 function evictWindowsCliAutostart(): void {
-  const quoted = WINDOWS_TASK_NAMES.map((name) => `'${name.replace(/'/g, "''")}'`).join(
-    ', ',
-  );
+  const quoted = WINDOWS_TASK_NAMES.map((name) => `'${name.replace(/'/g, "''")}'`).join(', ');
   spawnSync(
     'powershell.exe',
     [
@@ -57,10 +55,14 @@ function evictWindowsCliAutostart(): void {
 }
 
 async function evictLinuxCliAutostart(): Promise<void> {
-  const run=(args:string[])=>spawnSync('systemctl',['--user',...args],{stdio:'ignore',timeout:5_000});
-  run(['disable','--now','jusage.service']);
-  const root=process.env.XDG_CONFIG_HOME?.trim() || join(homedir(),'.config');
-  try { await unlink(join(root,'systemd','user','jusage.service')); } catch { /* not installed */ }
+  const run = (args: string[]) => spawnSync('systemctl', ['--user', ...args], { stdio: 'ignore', timeout: 5_000 });
+  run(['disable', '--now', 'jusage.service']);
+  const root = process.env.XDG_CONFIG_HOME?.trim() || join(homedir(), '.config');
+  try {
+    await unlink(join(root, 'systemd', 'user', 'jusage.service'));
+  } catch {
+    /* not installed */
+  }
   run(['daemon-reload']);
 }
 
@@ -71,14 +73,14 @@ export async function evictCliAutostart(): Promise<void> {
       await evictMacosCliAutostart();
       return;
     }
-    if (process.platform === 'linux') { await evictLinuxCliAutostart(); return; }
+    if (process.platform === 'linux') {
+      await evictLinuxCliAutostart();
+      return;
+    }
     if (process.platform === 'win32') {
       evictWindowsCliAutostart();
     }
   } catch (err) {
-    console.warn(
-      '[tud-desktop] failed to evict CLI autostart:',
-      err instanceof Error ? err.message : err,
-    );
+    console.warn('[tud-desktop] failed to evict CLI autostart:', err instanceof Error ? err.message : err);
   }
 }

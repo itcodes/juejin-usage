@@ -1,16 +1,6 @@
-export type ReceiptThemeId =
-  | 'classic'
-  | 'paper'
-  | 'kraft'
-  | 'juejin'
-  | 'obsidian';
+export type ReceiptThemeId = 'classic' | 'paper' | 'kraft' | 'juejin' | 'obsidian';
 
-export type ReceiptTextureKind =
-  | 'none'
-  | 'paper'
-  | 'kraft'
-  | 'grid'
-  | 'carbon';
+export type ReceiptTextureKind = 'none' | 'paper' | 'kraft' | 'grid' | 'carbon';
 
 export interface ReceiptTheme {
   id: ReceiptThemeId;
@@ -222,9 +212,5 @@ export function hexToRgb01(hex: string): [number, number, number] {
   const r = Number.parseInt(clean.slice(0, 2), 16) / 255;
   const g = Number.parseInt(clean.slice(2, 4), 16) / 255;
   const b = Number.parseInt(clean.slice(4, 6), 16) / 255;
-  return [
-    Number.isFinite(r) ? r : 0,
-    Number.isFinite(g) ? g : 0,
-    Number.isFinite(b) ? b : 0,
-  ];
+  return [Number.isFinite(r) ? r : 0, Number.isFinite(g) ? g : 0, Number.isFinite(b) ? b : 0];
 }

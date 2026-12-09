@@ -58,9 +58,7 @@ export interface UsageMetricTrendValues {
  * sparklines. Every client consumes this projection so a card cannot show a
  * summary for one range and a trend line from another range.
  */
-export function buildUsageMetricTrendValues(
-  rows: readonly UsageMetricTrendPoint[],
-): UsageMetricTrendValues {
+export function buildUsageMetricTrendValues(rows: readonly UsageMetricTrendPoint[]): UsageMetricTrendValues {
   return {
     costUsd: rows.map((row) => row.costUsd),
     totalTokens: rows.map((row) => row.totalTokens),
@@ -110,17 +108,9 @@ export function buildUsageTrendChartRows({
   );
 }
 
-function buildUsageTrendChartPoint(
-  point: Omit<UsageTrendChartPoint, 'otherTokens'>,
-): UsageTrendChartPoint {
+function buildUsageTrendChartPoint(point: Omit<UsageTrendChartPoint, 'otherTokens'>): UsageTrendChartPoint {
   return {
     ...point,
-    otherTokens: Math.max(
-      0,
-      point.totalTokens -
-        point.inputTokens -
-        point.cachedInputTokens -
-        point.outputTokens,
-    ),
+    otherTokens: Math.max(0, point.totalTokens - point.inputTokens - point.cachedInputTokens - point.outputTokens),
   };
 }

@@ -1,14 +1,21 @@
 import { RouterError } from './config.js';
 
 export type GeminiAction = 'generateContent' | 'streamGenerateContent' | 'countTokens';
-export interface GeminiRoute { model?: string; action?: GeminiAction }
+export interface GeminiRoute {
+  model?: string;
+  action?: GeminiAction;
+}
 export function parseGeminiRoute(path: string): GeminiRoute | undefined {
   if (path === '/v1beta/models') return {};
   if (!path.startsWith('/v1beta/models/')) return;
   const raw = path.slice('/v1beta/models/'.length);
   const match = /:(generateContent|streamGenerateContent|countTokens)$/.exec(raw);
   let model: string;
-  try { model = decodeURIComponent(match ? raw.slice(0, match.index) : raw); } catch { throw new RouterError('INVALID_MODEL_PATH', 400); }
+  try {
+    model = decodeURIComponent(match ? raw.slice(0, match.index) : raw);
+  } catch {
+    throw new RouterError('INVALID_MODEL_PATH', 400);
+  }
   if (!model || /[\x00-\x20\x7f?#]/.test(model)) throw new RouterError('INVALID_MODEL_PATH', 400);
   return { model, ...(match ? { action: match[1] as GeminiAction } : {}) };
 }

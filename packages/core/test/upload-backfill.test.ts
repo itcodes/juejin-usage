@@ -33,20 +33,14 @@ function bucket(hour: string, tokens = 10): IngestBucket {
 }
 
 test('hourStartFromIngestKey reads the last ISO field', () => {
-  assert.equal(
-    hourStartFromIngestKey('claude||claude-opus-4-6|2026-05-21T00:00:00.000Z'),
-    '2026-05-21T00:00:00.000Z',
-  );
+  assert.equal(hourStartFromIngestKey('claude||claude-opus-4-6|2026-05-21T00:00:00.000Z'), '2026-05-21T00:00:00.000Z');
 });
 
 test('splitLiveAndBackfill sends last 48h live when slot is empty', () => {
   const nowMs = Date.parse('2026-08-19T12:00:00.000Z');
   const slot: UploadSlotState = { buckets: {} };
   const { live, backfill } = splitLiveAndBackfill(
-    [
-      bucket('2026-08-18T12:00:00.000Z'),
-      bucket('2026-07-01T00:00:00.000Z'),
-    ],
+    [bucket('2026-08-18T12:00:00.000Z'), bucket('2026-07-01T00:00:00.000Z')],
     slot,
     nowMs,
   );
@@ -71,9 +65,7 @@ test('enqueueBackfillKeys dedupes against existing items', () => {
   const slot: UploadSlotState = {
     buckets: { 'claude||m|2026-07-01T00:00:00.000Z': 'hash' },
     backfill: {
-      items: [
-        { key: 'claude||m|2026-07-02T00:00:00.000Z', attempts: 0, nextRetryAt: null },
-      ],
+      items: [{ key: 'claude||m|2026-07-02T00:00:00.000Z', attempts: 0, nextRetryAt: null }],
     },
   };
   const { added, slot: next } = enqueueBackfillKeys(slot, [
@@ -142,14 +134,11 @@ test('selectDrainBatch holds every item when ingestMin is missing', () => {
 });
 
 test('selectDrainBatch holds every item when ingestMin is unparseable', () => {
-  const selected = selectDrainBatch(
-    [{ key: 'claude||m|2026-08-18T00:00:00.000Z', attempts: 0, nextRetryAt: null }],
-    {
-      ingestMinIso: 'not-a-date',
-      productSinceIso: '2026-05-21T00:00:00.000Z',
-      nowMs: Date.parse('2026-08-19T12:00:00.000Z'),
-    },
-  );
+  const selected = selectDrainBatch([{ key: 'claude||m|2026-08-18T00:00:00.000Z', attempts: 0, nextRetryAt: null }], {
+    ingestMinIso: 'not-a-date',
+    productSinceIso: '2026-05-21T00:00:00.000Z',
+    nowMs: Date.parse('2026-08-19T12:00:00.000Z'),
+  });
   assert.equal(selected.send.length, 0);
   assert.equal(selected.hold.length, 1);
 });
@@ -204,23 +193,14 @@ test('shouldCommitBackfillBatch rejects unknown floor and floored events', () =>
 
 test('ingest hold and failure backoff keep items on the list', () => {
   const nowMs = Date.parse('2026-08-19T12:00:00.000Z');
-  const held = applyIngestHold(
-    [{ key: 'claude||m|2026-07-01T00:00:00.000Z', attempts: 0, nextRetryAt: null }],
-    nowMs,
-  );
+  const held = applyIngestHold([{ key: 'claude||m|2026-07-01T00:00:00.000Z', attempts: 0, nextRetryAt: null }], nowMs);
   assert.equal(held[0]!.attempts, 0);
-  assert.equal(
-    Date.parse(held[0]!.nextRetryAt!),
-    nowMs + BACKFILL_HOLD_MS,
-  );
+  assert.equal(Date.parse(held[0]!.nextRetryAt!), nowMs + BACKFILL_HOLD_MS);
 
   const failed = applyBackfillFailure(
     [{ key: 'claude||m|2026-07-01T00:00:00.000Z', attempts: 0, nextRetryAt: null }],
     nowMs,
   );
   assert.equal(failed[0]!.attempts, 1);
-  assert.equal(
-    Date.parse(failed[0]!.nextRetryAt!),
-    nowMs + backfillRetryDelayMs(1),
-  );
+  assert.equal(Date.parse(failed[0]!.nextRetryAt!), nowMs + backfillRetryDelayMs(1));
 });

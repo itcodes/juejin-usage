@@ -5,10 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { cursorCliConfigPath, cursorStateVscdbPath } from '../paths.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  CursorSafeStorageError,
-  unwrapCursorAccessToken,
-} from '../subscription/readers/cursor-safe-storage.js';
+import { CursorSafeStorageError, unwrapCursorAccessToken } from '../subscription/readers/cursor-safe-storage.js';
 import {
   accumulateBucket,
   bucketStateKey,
@@ -318,19 +315,11 @@ function normalizeCursorRecord(record: CursorCsvRecord): TokenTotals | null {
     ...totals,
     total_tokens: total,
     conversation_count: 1,
-    local_metrics: localEvidence(
-      1,
-      true,
-      record.cacheComplete !== false,
-      record.cacheComplete !== false,
-    ),
+    local_metrics: localEvidence(1, true, record.cacheComplete !== false, record.cacheComplete !== false),
   };
 }
 
-export function recordsToBuckets(
-  records: CursorCsvRecord[],
-  statsSince: string,
-): QueueBucket[] {
+export function recordsToBuckets(records: CursorCsvRecord[], statsSince: string): QueueBucket[] {
   const sinceMs = new Date(statsSince).getTime();
   const bucketState: BucketAccumulator = new Map();
   const costByKey = new Map<string, number>();

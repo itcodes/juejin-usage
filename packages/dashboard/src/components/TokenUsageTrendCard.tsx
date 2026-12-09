@@ -1,14 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { Card } from '@/components/UsageCard';
 import { Tabs } from '@heroui/react';
-import {
-  Area,
-  CartesianGrid,
-  ComposedChart,
-  Line,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Area, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts';
 import {
   CHART_TOOLTIP_SURFACE_CLASSNAME,
   ChartContainer,
@@ -16,23 +9,12 @@ import {
   type ChartConfig,
 } from '@/components/ChartPrimitives';
 import { CompositionBar, CompositionTable } from '@/components/UsageComposition';
-import {
-  buildUsageTrendChartRows,
-  type UsageTrendChartPoint,
-} from '@juejin-opensource/jusage-core/dashboard-trend';
-import type {
-  DashboardDailyUsageRow,
-  DashboardHourlyUsageRow,
-} from '@/lib/dashboard-mock-data';
+import { buildUsageTrendChartRows, type UsageTrendChartPoint } from '@juejin-opensource/jusage-core/dashboard-trend';
+import type { DashboardDailyUsageRow, DashboardHourlyUsageRow } from '@/lib/dashboard-mock-data';
 import { formatTokens, formatTokensExact, formatUsd } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
-const SERIES_KEYS = [
-  'inputTokens',
-  'outputTokens',
-  'cachedInputTokens',
-  'otherTokens',
-] as const;
+const SERIES_KEYS = ['inputTokens', 'outputTokens', 'cachedInputTokens', 'otherTokens'] as const;
 type SeriesKey = (typeof SERIES_KEYS)[number];
 type TokenTrendView = 'all' | 'detail';
 
@@ -70,30 +52,21 @@ export function TokenUsageTrendCard({
     [dailyRows, hourly, hourlyRows],
   );
 
-  const title = hourly
-    ? dayScoped
-      ? '当日 Token 用量'
-      : '今日 Token 用量'
-    : 'Token 用量';
-  const description =
-    trendView === 'all'
-      ? '总 Token 用量趋势'
-      : '输入、输出、缓存与其他 Token 趋势';
+  const title = hourly ? (dayScoped ? '当日 Token 用量' : '今日 Token 用量') : 'Token 用量';
+  const description = trendView === 'all' ? '总 Token 用量趋势' : '输入、输出、缓存与其他 Token 趋势';
 
   return (
     <Card className="h-full min-w-0 overflow-hidden rounded-2xl">
       <Card.Header className="flex-row flex-nowrap items-start justify-between gap-4 pb-0">
         <div className="min-w-0 flex-1">
           <Card.Title>{title}</Card.Title>
-          {!hideDescription && (<Card.Description className="mt-1">{description}</Card.Description>)}
+          {!hideDescription && <Card.Description className="mt-1">{description}</Card.Description>}
         </div>
         <Tabs
           aria-label="Token 趋势展示方式"
           className="w-fit shrink-0 text-center"
           selectedKey={trendView}
-          onSelectionChange={(key) =>
-            setTrendView(String(key) as TokenTrendView)
-          }
+          onSelectionChange={(key) => setTrendView(String(key) as TokenTrendView)}
         >
           <Tabs.ListContainer>
             <Tabs.List
@@ -121,24 +94,10 @@ export function TokenUsageTrendCard({
             config={CHART_CONFIG}
             initialDimension={{ width: 720, height: 260 }}
           >
-            <ComposedChart
-              accessibilityLayer
-              data={rows}
-              margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
-            >
+            <ComposedChart accessibilityLayer data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
               <defs>
-                {(trendView === 'all'
-                  ? (['totalTokens'] as const)
-                  : SERIES_KEYS
-                ).map((key) => (
-                  <linearGradient
-                    id={`${gradientId}-${key}`}
-                    key={key}
-                    x1="0"
-                    x2="0"
-                    y1="0"
-                    y2="1"
-                  >
+                {(trendView === 'all' ? (['totalTokens'] as const) : SERIES_KEYS).map((key) => (
+                  <linearGradient id={`${gradientId}-${key}`} key={key} x1="0" x2="0" y1="0" y2="1">
                     <stop offset="0%" stopColor={`var(--color-${key})`} stopOpacity={0.32} />
                     <stop offset="72%" stopColor={`var(--color-${key})`} stopOpacity={0.08} />
                     <stop offset="100%" stopColor={`var(--color-${key})`} stopOpacity={0} />
@@ -157,13 +116,7 @@ export function TokenUsageTrendCard({
               <YAxis
                 axisLine={false}
                 tick={({ payload, y }) => (
-                  <text
-                    className="fill-muted text-xs"
-                    dy="0.32em"
-                    textAnchor="start"
-                    x={0}
-                    y={y}
-                  >
+                  <text className="fill-muted text-xs" dy="0.32em" textAnchor="start" x={0} y={y}>
                     {formatTokens(Number(payload?.value ?? 0))}
                   </text>
                 )}
@@ -177,9 +130,7 @@ export function TokenUsageTrendCard({
               {trendView === 'all' ? (
                 <TrendSeries gradientId={gradientId} seriesKey="totalTokens" />
               ) : (
-                SERIES_KEYS.map((key) => (
-                  <TrendSeries gradientId={gradientId} key={key} seriesKey={key} />
-                ))
+                SERIES_KEYS.map((key) => <TrendSeries gradientId={gradientId} key={key} seriesKey={key} />)
               )}
             </ComposedChart>
           </ChartContainer>
@@ -189,13 +140,7 @@ export function TokenUsageTrendCard({
   );
 }
 
-function TrendSeries({
-  gradientId,
-  seriesKey,
-}: {
-  gradientId: string;
-  seriesKey: 'totalTokens' | SeriesKey;
-}) {
+function TrendSeries({ gradientId, seriesKey }: { gradientId: string; seriesKey: 'totalTokens' | SeriesKey }) {
   return (
     <>
       <Area
@@ -244,17 +189,10 @@ function TokenDayTooltip({
     color: CHART_CONFIG[key].color,
     count: Number(row[key] ?? 0),
   }));
-  const hasShares =
-    row.totalTokens > 0 &&
-    breakdownRows.reduce((sum, item) => sum + item.count, 0) <= row.totalTokens;
+  const hasShares = row.totalTokens > 0 && breakdownRows.reduce((sum, item) => sum + item.count, 0) <= row.totalTokens;
 
   return (
-    <div
-      className={cn(
-        'w-72 max-w-[90vw] p-3 text-left',
-        CHART_TOOLTIP_SURFACE_CLASSNAME,
-      )}
-    >
+    <div className={cn('w-72 max-w-[90vw] p-3 text-left', CHART_TOOLTIP_SURFACE_CLASSNAME)}>
       <p className="text-sm font-semibold tabular-nums">{row.label}</p>
       <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
         <strong
@@ -264,15 +202,9 @@ function TokenDayTooltip({
           {formatTokens(row.totalTokens)}
         </strong>
         <span className="text-sm text-muted">总 Token</span>
-        <span className="ml-auto text-sm text-muted tabular-nums">
-          {formatUsd(row.costUsd)}
-        </span>
+        <span className="ml-auto text-sm text-muted tabular-nums">{formatUsd(row.costUsd)}</span>
       </p>
-      <CompositionBar
-        total={row.totalTokens}
-        segments={breakdownRows}
-        hasShares={hasShares}
-      />
+      <CompositionBar total={row.totalTokens} segments={breakdownRows} hasShares={hasShares} />
       <CompositionTable
         ariaLabel="图表 Token 构成明细"
         categoryLabel="Token 类别"

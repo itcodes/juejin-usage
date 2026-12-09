@@ -10,16 +10,25 @@ function aliasBase(provider: RouterProvider): string | undefined {
 /** Allocate once, then persist with the provider. Removing or reordering another
  * account must never move an existing alias onto a different credential. */
 export function assignProviderAliases(providers: RouterProvider[]): void {
-  const used = new Set(['auto', ...providers.map(p => p.id), ...providers.flatMap(p => p.alias ? [p.alias] : [])]);
+  const used = new Set([
+    'auto',
+    ...providers.map((p) => p.id),
+    ...providers.flatMap((p) => (p.alias ? [p.alias] : [])),
+  ]);
   // Preset ids double as fixed provider ids, so a custom name must not claim them.
-  const presets = ROUTER_PRESETS.flatMap(p => [p.id, ...['responses', 'messages', 'gemini'].map(protocol => `${p.id}-${protocol}`)]);
+  const presets = ROUTER_PRESETS.flatMap((p) => [
+    p.id,
+    ...['responses', 'messages', 'gemini'].map((protocol) => `${p.id}-${protocol}`),
+  ]);
   for (const provider of [...providers].sort((a, b) => a.id.localeCompare(b.id))) {
     const base = provider.alias ? undefined : aliasBase(provider);
     if (!base) continue;
     const taken = UUID_SUFFIX.test(provider.id) ? used : new Set([...used, ...presets]);
-    let alias = base; let number = 2;
+    let alias = base;
+    let number = 2;
     while (taken.has(alias)) alias = `${base}-${number++}`;
-    provider.alias = alias; used.add(alias);
+    provider.alias = alias;
+    used.add(alias);
   }
 }
 export function publicModelId(provider: RouterProvider, model: string): string {
@@ -27,9 +36,10 @@ export function publicModelId(provider: RouterProvider, model: string): string {
 }
 /** Long IDs remain accepted but are no longer repeated in discovery menus. */
 export function resolveModelId(config: AgentRouterConfig, requested: string): string | undefined {
-  for (const provider of config.providers) for (const model of provider.models) {
-    if (provider.excludedModels?.includes(model)) continue;
-    const legacy = `${provider.id}/${model}`;
-    if (requested === legacy || requested === publicModelId(provider, model)) return legacy;
-  }
+  for (const provider of config.providers)
+    for (const model of provider.models) {
+      if (provider.excludedModels?.includes(model)) continue;
+      const legacy = `${provider.id}/${model}`;
+      if (requested === legacy || requested === publicModelId(provider, model)) return legacy;
+    }
 }

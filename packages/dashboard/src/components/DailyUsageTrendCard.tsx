@@ -1,14 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import { Card } from '@/components/UsageCard';
-import {
-  Area,
-  Bar,
-  CartesianGrid,
-  ComposedChart,
-  Line,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Area, Bar, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from 'recharts';
 import {
   CHART_TOOLTIP_SURFACE_CLASSNAME,
   ChartContainer,
@@ -17,14 +9,8 @@ import {
 } from '@/components/ChartPrimitives';
 import { DashboardMetricTabs } from '@/components/DashboardMetricTabs';
 import { CompositionBar, CompositionTable } from '@/components/UsageComposition';
-import {
-  buildUsageTrendChartRows,
-  type UsageTrendChartPoint,
-} from '@juejin-opensource/jusage-core/dashboard-trend';
-import type {
-  DashboardDailyUsageRow,
-  DashboardHourlyUsageRow,
-} from '@/lib/dashboard-mock-data';
+import { buildUsageTrendChartRows, type UsageTrendChartPoint } from '@juejin-opensource/jusage-core/dashboard-trend';
+import type { DashboardDailyUsageRow, DashboardHourlyUsageRow } from '@/lib/dashboard-mock-data';
 import { formatDashboardMetricCompact } from '@/lib/dashboard-metric-format';
 import { formatTokens, formatTokensExact, formatUsd } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -88,15 +74,9 @@ export function DailyUsageTrendCard({
     () => buildUsageTrendChartRows({ dailyRows: rows, hourly, hourlyRows }),
     [hourly, hourlyRows, rows],
   );
-  const xAxisInterval = hourly
-    ? 2
-    : Math.max(0, Math.ceil(chartRows.length / (compact ? 5 : 8)) - 1);
+  const xAxisInterval = hourly ? 2 : Math.max(0, Math.ceil(chartRows.length / (compact ? 5 : 8)) - 1);
 
-  const title = hourly
-    ? dayScoped
-      ? '当日趋势'
-      : '今日趋势'
-    : '每日趋势';
+  const title = hourly ? (dayScoped ? '当日趋势' : '今日趋势') : '每日趋势';
   const description = hourly
     ? dayScoped
       ? '当日按小时的 Token 与费用趋势'
@@ -108,9 +88,9 @@ export function DailyUsageTrendCard({
       <Card.Header className={`flex-row flex-nowrap items-start justify-between gap-3 ${compact ? 'p-0' : 'pb-0'}`}>
         <div className="min-w-0 flex-1">
           <Card.Title className={compact ? 'text-sm' : undefined}>{title}</Card.Title>
-          {!hideDescription && (<Card.Description className={compact ? 'sr-only' : 'mt-1'}>
-            {description}
-          </Card.Description>)}
+          {!hideDescription && (
+            <Card.Description className={compact ? 'sr-only' : 'mt-1'}>{description}</Card.Description>
+          )}
         </div>
         <DashboardMetricTabs
           ariaLabel={hourly ? '今日趋势指标' : '每日趋势指标'}
@@ -122,9 +102,7 @@ export function DailyUsageTrendCard({
 
       <Card.Content className={compact ? 'px-0 pt-2 pb-0' : 'pt-3'}>
         {chartRows.length === 0 ? (
-          <p className="py-12 text-center text-sm text-muted">
-            暂无数据
-          </p>
+          <p className="py-12 text-center text-sm text-muted">暂无数据</p>
         ) : (
           <ChartContainer
             className={`${compact ? 'h-40' : 'h-[260px]'} w-full`}
@@ -134,9 +112,7 @@ export function DailyUsageTrendCard({
             <ComposedChart
               accessibilityLayer
               data={chartRows}
-                margin={compact
-                  ? { top: 8, right: 12, bottom: 0, left: 12 }
-                  : { top: 8, right: 8, bottom: 0, left: 0 }}
+              margin={compact ? { top: 8, right: 12, bottom: 0, left: 12 } : { top: 8, right: 8, bottom: 0, left: 0 }}
             >
               <defs>
                 <linearGradient id={`${gradientId}-cost`} x1="0" x2="0" y1="0" y2="1">
@@ -160,9 +136,7 @@ export function DailyUsageTrendCard({
               ) : metric === 'tokens' ? (
                 <YAxis
                   axisLine={false}
-                  tickFormatter={(value: number) =>
-                    formatDashboardMetricCompact('tokens', value)
-                  }
+                  tickFormatter={(value: number) => formatDashboardMetricCompact('tokens', value)}
                   tickLine={false}
                   tickMargin={8}
                   width={52}
@@ -254,12 +228,7 @@ export function DailyUsageTrendCard({
   );
 }
 
-const TOOLTIP_BREAKDOWN = [
-  'inputTokens',
-  'outputTokens',
-  'cachedInputTokens',
-  'otherTokens',
-] as const;
+const TOOLTIP_BREAKDOWN = ['inputTokens', 'outputTokens', 'cachedInputTokens', 'otherTokens'] as const;
 
 function DailyTrendTooltip({
   active,
@@ -281,18 +250,12 @@ function DailyTrendTooltip({
     count: point[key],
   }));
   const hasShares =
-    point.totalTokens > 0 &&
-    breakdownRows.reduce((sum, item) => sum + item.count, 0) <= point.totalTokens;
+    point.totalTokens > 0 && breakdownRows.reduce((sum, item) => sum + item.count, 0) <= point.totalTokens;
   const tokens = formatTokens(point.totalTokens);
   const amount = formatUsd(point.costUsd);
 
   return (
-    <div
-      className={cn(
-        'w-72 max-w-[90vw] p-3 text-left',
-        CHART_TOOLTIP_SURFACE_CLASSNAME,
-      )}
-    >
+    <div className={cn('w-72 max-w-[90vw] p-3 text-left', CHART_TOOLTIP_SURFACE_CLASSNAME)}>
       <p className="text-sm font-semibold tabular-nums">{point.label}</p>
       <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
         <strong
@@ -301,18 +264,10 @@ function DailyTrendTooltip({
         >
           {cost ? amount : tokens}
         </strong>
-        <span className="text-sm text-muted">
-          {cost ? '预估费用' : '总 Token'}
-        </span>
-        <span className="ml-auto text-sm text-muted tabular-nums">
-          {cost ? `${tokens} Token` : amount}
-        </span>
+        <span className="text-sm text-muted">{cost ? '预估费用' : '总 Token'}</span>
+        <span className="ml-auto text-sm text-muted tabular-nums">{cost ? `${tokens} Token` : amount}</span>
       </p>
-      <CompositionBar
-        total={point.totalTokens}
-        segments={breakdownRows}
-        hasShares={hasShares}
-      />
+      <CompositionBar total={point.totalTokens} segments={breakdownRows} hasShares={hasShares} />
       <CompositionTable
         ariaLabel="图表 Token 构成明细"
         categoryLabel="Token 类别"

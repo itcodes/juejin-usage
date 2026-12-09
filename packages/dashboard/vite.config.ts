@@ -6,9 +6,9 @@ import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const pkg = JSON.parse(
-  readFileSync(fileURLToPath(new URL('./package.json', import.meta.url)), 'utf8'),
-) as { version: string };
+const pkg = JSON.parse(readFileSync(fileURLToPath(new URL('./package.json', import.meta.url)), 'utf8')) as {
+  version: string;
+};
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -139,10 +139,7 @@ export default defineConfig(({ mode }) => {
         '@': path.resolve(rootDir, './src'),
         // cards:build / cards:watch write src; point dashboard at src so local
         // catalog + preview update without a full jusage-core tsc.
-        '@juejin-opensource/jusage-core/usage-cards': path.resolve(
-          rootDir,
-          '../core/src/usage-cards.ts',
-        ),
+        '@juejin-opensource/jusage-core/usage-cards': path.resolve(rootDir, '../core/src/usage-cards.ts'),
       },
     },
     server: {

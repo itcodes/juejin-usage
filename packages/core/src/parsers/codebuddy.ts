@@ -137,17 +137,11 @@ export function resolveCodebuddyExtensionRoots(env: NodeJS.ProcessEnv = process.
   if (plat === 'win32') {
     const appData = env.APPDATA || join(home, 'AppData', 'Roaming');
     const localAppData = env.LOCALAPPDATA || join(home, 'AppData', 'Local');
-    return [
-      join(appData, CODEBUDDY_EXTENSION_DIR, 'Data'),
-      join(localAppData, CODEBUDDY_EXTENSION_DIR, 'Data'),
-    ];
+    return [join(appData, CODEBUDDY_EXTENSION_DIR, 'Data'), join(localAppData, CODEBUDDY_EXTENSION_DIR, 'Data')];
   }
   const dataHome = env.XDG_DATA_HOME || join(home, '.local', 'share');
   const configHome = env.XDG_CONFIG_HOME || join(home, '.config');
-  return [
-    join(dataHome, CODEBUDDY_EXTENSION_DIR, 'Data'),
-    join(configHome, CODEBUDDY_EXTENSION_DIR, 'Data'),
-  ];
+  return [join(dataHome, CODEBUDDY_EXTENSION_DIR, 'Data'), join(configHome, CODEBUDDY_EXTENSION_DIR, 'Data')];
 }
 
 /**
@@ -195,12 +189,7 @@ export interface CodebuddyExtensionMessageFile {
 }
 
 /** VS Code / Cursor plugin id that owns `genie-history/<base64(cwd)>/`. */
-const CODEBUDDY_PLUGIN_STORAGE = join(
-  'User',
-  'globalStorage',
-  'tencent-cloud.coding-copilot',
-  'genie-history',
-);
+const CODEBUDDY_PLUGIN_STORAGE = join('User', 'globalStorage', 'tencent-cloud.coding-copilot', 'genie-history');
 
 /**
  * Decode a directory segment that stores an absolute workspace path as
@@ -307,9 +296,10 @@ export function resolveCodebuddyGenieHistoryRoots(env: NodeJS.ProcessEnv = proce
  * plugin writes session → workspace here instead. `workspaceCwds` keys are
  * `md5(cwd)` — the same id used as the folder under extension `history/`.
  */
-export function loadCodebuddyEditorWorkspaceMaps(
-  env: NodeJS.ProcessEnv = process.env,
-): { sessionCwds: Map<string, string>; workspaceCwds: Map<string, string> } {
+export function loadCodebuddyEditorWorkspaceMaps(env: NodeJS.ProcessEnv = process.env): {
+  sessionCwds: Map<string, string>;
+  workspaceCwds: Map<string, string>;
+} {
   const sessionCwds = new Map<string, string>();
   const workspaceCwds = new Map<string, string>();
   for (const gh of resolveCodebuddyGenieHistoryRoots(env)) {
@@ -387,9 +377,7 @@ export function readCodebuddyExtensionMessage(filePath: string): CodebuddyExtens
  * includes `cachedInputTokens`); `lastStep*` only describes the final call and
  * under-reports usage by roughly 7x.
  */
-function usageFromCodebuddySnapshot(
-  snapshot: Record<string, unknown>,
-): Omit<TokenTotals, 'conversation_count'> | null {
+function usageFromCodebuddySnapshot(snapshot: Record<string, unknown>): Omit<TokenTotals, 'conversation_count'> | null {
   const inputTotal = toNonNeg(snapshot.inputTokens);
   const output = toNonNeg(snapshot.outputTokens);
   const cached = toNonNeg(snapshot.cachedInputTokens);
@@ -420,9 +408,7 @@ function usageFromCodebuddySnapshot(
  * channel — the billed new input is `input - cached`. Steps without any usage
  * are tool/assistant intermediate states and carry no model call.
  */
-function usageFromCodebuddyExtra(
-  extra: Record<string, unknown>,
-): Omit<TokenTotals, 'conversation_count'> | null {
+function usageFromCodebuddyExtra(extra: Record<string, unknown>): Omit<TokenTotals, 'conversation_count'> | null {
   const snapshot = extra.statsSnapshot;
   if (snapshot && typeof snapshot === 'object') {
     const fromSnapshot = usageFromCodebuddySnapshot(snapshot as Record<string, unknown>);
@@ -501,9 +487,7 @@ const EXT_FILE_MTIMES_CAP = 20_000;
 function capExtFileMtimes(map: Record<string, number>): Record<string, number> {
   const keys = Object.keys(map);
   if (keys.length <= EXT_FILE_MTIMES_CAP) return map;
-  const dropped = keys
-    .sort((a, b) => map[a]! - map[b]!)
-    .slice(0, keys.length - EXT_FILE_MTIMES_CAP);
+  const dropped = keys.sort((a, b) => map[a]! - map[b]!).slice(0, keys.length - EXT_FILE_MTIMES_CAP);
   for (const key of dropped) delete map[key];
   return map;
 }
@@ -520,9 +504,7 @@ function toNonNeg(n: unknown): number {
   return Math.floor(v);
 }
 
-function normalizeCodebuddyUsage(
-  rawUsage: Record<string, unknown>,
-): Omit<TokenTotals, 'conversation_count'> | null {
+function normalizeCodebuddyUsage(rawUsage: Record<string, unknown>): Omit<TokenTotals, 'conversation_count'> | null {
   const promptTokens = toNonNeg(rawUsage.prompt_tokens);
   const completionTokens = toNonNeg(rawUsage.completion_tokens);
   const details =
@@ -624,13 +606,9 @@ export async function parseCodebuddyIncremental(
       if (!rawUsage) continue;
 
       const sessionId =
-        typeof entry.sessionId === 'string' && entry.sessionId
-          ? entry.sessionId
-          : basename(filePath, '.jsonl');
+        typeof entry.sessionId === 'string' && entry.sessionId ? entry.sessionId : basename(filePath, '.jsonl');
       const tsMs =
-        Number.isFinite(Number(entry.timestamp)) && Number(entry.timestamp) > 0
-          ? Number(entry.timestamp)
-          : null;
+        Number.isFinite(Number(entry.timestamp)) && Number(entry.timestamp) > 0 ? Number(entry.timestamp) : null;
       const messageId =
         typeof entry.uuid === 'string' && entry.uuid
           ? entry.uuid
@@ -657,10 +635,7 @@ export async function parseCodebuddyIncremental(
         continue;
       }
 
-      const model =
-        normalizeModel(provider?.model) ??
-        normalizeModel(entry.model) ??
-        fallbackModel;
+      const model = normalizeModel(provider?.model) ?? normalizeModel(entry.model) ?? fallbackModel;
 
       accumulateBucket(
         bucketState,
@@ -693,8 +668,7 @@ export async function parseCodebuddyIncremental(
   // An explicit `projectFiles` list scopes the run to the CLI channel (used by
   // tests and by callers that already resolved their own files); the extension
   // channel is only auto-discovered on a normal full parse.
-  const extensionFiles =
-    opts?.extensionFiles ?? (opts?.projectFiles ? [] : resolveCodebuddyExtensionMessageFiles(env));
+  const extensionFiles = opts?.extensionFiles ?? (opts?.projectFiles ? [] : resolveCodebuddyExtensionMessageFiles(env));
 
   // Project attribution, in order: desktop session db → editor genie-history
   // (session id / workspace md5) → base64 path above `history/` (anonymous tree).
@@ -763,10 +737,7 @@ export async function parseCodebuddyIncremental(
       continue;
     }
 
-    const model =
-      normalizeModel(message.extra.modelId) ??
-      normalizeModel(message.extra.modelName) ??
-      fallbackModel;
+    const model = normalizeModel(message.extra.modelId) ?? normalizeModel(message.extra.modelName) ?? fallbackModel;
     const project = resolveExtensionProject(entry);
 
     accumulateBucket(

@@ -7,13 +7,19 @@ const ACCOUNT = 'Cursor Key';
 
 export type SecurityRunner = (args: string[], stdin?: string) => Promise<string>;
 
-const runSecurity: SecurityRunner = (args, stdin) => new Promise((resolve, reject) => {
-  const child = execFile(SECURITY_BIN, args, { encoding: 'utf8', timeout: 15_000, maxBuffer: 4096 }, (error, stdout) => {
-    if (error) reject(error);
-    else resolve(stdout);
+const runSecurity: SecurityRunner = (args, stdin) =>
+  new Promise((resolve, reject) => {
+    const child = execFile(
+      SECURITY_BIN,
+      args,
+      { encoding: 'utf8', timeout: 15_000, maxBuffer: 4096 },
+      (error, stdout) => {
+        if (error) reject(error);
+        else resolve(stdout);
+      },
+    );
+    child.stdin?.end(stdin ?? '');
   });
-  child.stdin?.end(stdin ?? '');
-});
 
 function quote(value: string): string {
   return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;

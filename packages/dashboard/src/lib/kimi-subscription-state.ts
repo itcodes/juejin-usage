@@ -5,9 +5,12 @@ export function selectKimiSubscription(snapshots: KimiSubscriptionSnapshot[]): K
   const visible = snapshots.filter(isKimiSubscriptionVisible);
   let candidates = visible.filter((snapshot) => snapshot.status === 'ready');
   if (candidates.length === 0) {
-    return visible.find((snapshot) => snapshot.planLabel === 'Free')
-      ?? visible.find((snapshot) => snapshot.status === 'custom-provider')
-      ?? visible[0] ?? null;
+    return (
+      visible.find((snapshot) => snapshot.planLabel === 'Free') ??
+      visible.find((snapshot) => snapshot.status === 'custom-provider') ??
+      visible[0] ??
+      null
+    );
   }
   // Prefer fresh, useful readings. Code can provide both the shared pool and
   // its rolling limits; otherwise retain the confirmed subscription allowance.
@@ -28,11 +31,14 @@ export function selectKimiSubscription(snapshots: KimiSubscriptionSnapshot[]): K
 export function isKimiSubscriptionVisible(
   snapshot: KimiSubscriptionSnapshot | null,
 ): snapshot is KimiSubscriptionSnapshot {
-  if (!snapshot || snapshot.status === 'not-installed'
-    || snapshot.status === 'not-signed-in' || snapshot.status === 'expired') return false;
+  if (
+    !snapshot ||
+    snapshot.status === 'not-installed' ||
+    snapshot.status === 'not-signed-in' ||
+    snapshot.status === 'expired'
+  )
+    return false;
   // A failed first lookup has no paid plan or allowance to show. Keep confirmed
   // Free metadata, successful readings and custom-provider feedback.
-  return snapshot.status !== 'temporarily-unavailable'
-    || snapshot.fetchedAt !== null
-    || snapshot.planLabel === 'Free';
+  return snapshot.status !== 'temporarily-unavailable' || snapshot.fetchedAt !== null || snapshot.planLabel === 'Free';
 }

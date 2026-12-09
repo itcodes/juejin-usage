@@ -10,7 +10,8 @@ export function modelDetails(model: ModelOption) {
 export function piModel(model: ModelOption) {
   const details = modelDetails(model);
   return {
-    id: model.id, name: model.name,
+    id: model.id,
+    name: model.name,
     ...(details.context ? { contextWindow: details.context } : {}),
     ...(details.output ? { maxTokens: details.output } : {}),
     ...(details.vision !== undefined ? { input: details.vision ? ['text', 'image'] : ['text'] } : {}),

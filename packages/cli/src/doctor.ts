@@ -26,13 +26,7 @@ export function printDoctorReport(report: DoctorReport): void {
   const useColor = shouldUseColors();
 
   console.log();
-  console.log(
-    c(
-      'bold',
-      `🩺 ${c('cyan', 'JUsage Doctor', useColor)} - 系统环境与数据源全面诊断`,
-      useColor,
-    ),
-  );
+  console.log(c('bold', `🩺 ${c('cyan', 'JUsage Doctor', useColor)} - 系统环境与数据源全面诊断`, useColor));
   console.log(c('dim', `诊断时间: ${new Date(report.timestamp).toLocaleString()}`, useColor));
   console.log();
 
@@ -80,9 +74,7 @@ export function printDoctorReport(report: DoctorReport): void {
 
   if (undetected.length > 0) {
     const unNames = undetected.map((u) => u.displayName).join(', ');
-    console.log(
-      `  ${c('dim', `- 未探测到日志的工具 (${undetected.length}): ${unNames}`, useColor)}`,
-    );
+    console.log(`  ${c('dim', `- 未探测到日志的工具 (${undetected.length}): ${unNames}`, useColor)}`);
   }
   console.log();
 
@@ -98,28 +90,12 @@ export function printDoctorReport(report: DoctorReport): void {
   // Summary conclusion line
   if (report.summary.status === 'ok') {
     console.log(
-      c(
-        'green',
-        `🎉 诊断完成: ${report.summary.okCount} 项正常, 0 个错误, 0 个警告。所有核心组件运行良好！`,
-        useColor,
-      ),
+      c('green', `🎉 诊断完成: ${report.summary.okCount} 项正常, 0 个错误, 0 个警告。所有核心组件运行良好！`, useColor),
     );
   } else if (report.summary.status === 'warn') {
-    console.log(
-      c(
-        'yellow',
-        `⚠️  诊断完成: ${report.summary.warnCount} 个提醒事项，请根据上方建议进行调整。`,
-        useColor,
-      ),
-    );
+    console.log(c('yellow', `⚠️  诊断完成: ${report.summary.warnCount} 个提醒事项，请根据上方建议进行调整。`, useColor));
   } else {
-    console.log(
-      c(
-        'red',
-        `❌ 诊断完成: 发现 ${report.summary.errorCount} 个异常项，请优先处理上方错误。`,
-        useColor,
-      ),
-    );
+    console.log(c('red', `❌ 诊断完成: 发现 ${report.summary.errorCount} 个异常项，请优先处理上方错误。`, useColor));
   }
   console.log();
 }

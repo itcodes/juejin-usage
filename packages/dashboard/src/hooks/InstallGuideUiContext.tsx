@@ -11,9 +11,7 @@ export interface InstallGuideUiContextValue {
   reason: InstallGuideUiReason;
 }
 
-const InstallGuideUiContext = createContext<InstallGuideUiContextValue | null>(
-  null,
-);
+const InstallGuideUiContext = createContext<InstallGuideUiContextValue | null>(null);
 
 export function InstallGuideUiProvider({
   children,
@@ -22,11 +20,7 @@ export function InstallGuideUiProvider({
   children: ReactNode;
   value: InstallGuideUiContextValue;
 }) {
-  return (
-    <InstallGuideUiContext.Provider value={value}>
-      {children}
-    </InstallGuideUiContext.Provider>
-  );
+  return <InstallGuideUiContext.Provider value={value}>{children}</InstallGuideUiContext.Provider>;
 }
 
 /** Returns null outside the provider (e.g. CLI) so callers can no-op. */

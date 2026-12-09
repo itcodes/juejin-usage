@@ -4,7 +4,7 @@ import { fetchSubscription, setSubscriptionFetch } from '../src/subscription/tra
 
 test('subscription transport can be injected without Electron', async () => {
   const calls: string[] = [];
-  setSubscriptionFetch(async input => {
+  setSubscriptionFetch(async (input) => {
     calls.push(String(input));
     return Response.json({ ok: true });
   });

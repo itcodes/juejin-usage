@@ -30,9 +30,7 @@ export interface KimiSubscriptionSnapshot {
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown>
-    : null;
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }
 
 function finiteNumber(value: unknown): number | null {
@@ -56,9 +54,7 @@ function windowLabel(window: Record<string, unknown> | null, fallback: string): 
   const duration = finiteNumber(window.duration);
   const unit = String(window.timeUnit ?? window.unit ?? '').toLowerCase();
   if (duration === null || duration <= 0) return fallback;
-  if (unit.includes('minute')) return duration >= 60 && duration % 60 === 0
-    ? `${duration / 60}h`
-    : `${duration}m`;
+  if (unit.includes('minute')) return duration >= 60 && duration % 60 === 0 ? `${duration / 60}h` : `${duration}m`;
   if (unit.includes('hour')) return `${duration}h`;
   if (unit.includes('day')) return `${duration}d`;
   if (unit.includes('week')) return `${duration * 7}d`;
@@ -78,13 +74,12 @@ function toWindow(
   if (limit === null || limit <= 0) return null;
   const used = explicitUsed ?? (remaining !== null && remaining >= 0 && remaining <= limit ? limit - remaining : null);
   if (used === null || used < 0) return null;
-  const label = typeof record.name === 'string' && record.name.trim()
-    ? record.name.trim()
-    : windowLabel(window, fallback);
+  const label =
+    typeof record.name === 'string' && record.name.trim() ? record.name.trim() : windowLabel(window, fallback);
   return {
     id: label.toLowerCase().replace(/\s+/g, '-'),
     label,
-    usedPercent: boundedPercent(used / limit * 100),
+    usedPercent: boundedPercent((used / limit) * 100),
     amounts: subscriptionAmounts(limit, explicitUsed, remaining),
     resetsAt: resetAt(record.resetTime ?? record.reset_at ?? record.resetAt),
   };
@@ -98,16 +93,19 @@ export function mapKimiUsage(value: unknown): KimiRateLimitWindow[] {
   const limits: KimiRateLimitWindow[] = [];
   const usages = asRecord(payload.usages);
   for (const [key, label] of [
-    ['limit_5h', '5h'], ['limit_7d', '7d'], ['limit_month_total', '月度共享额度'],
+    ['limit_5h', '5h'],
+    ['limit_7d', '7d'],
+    ['limit_month_total', '月度共享额度'],
   ] as const) {
     const entry = asRecord(usages?.[key]);
     const ratio = finiteNumber(entry?.used_ratio);
-    if (ratio !== null) limits.push({
-      id: key,
-      label,
-      usedPercent: boundedPercent(ratio * 100),
-      resetsAt: resetAt(entry?.reset_time),
-    });
+    if (ratio !== null)
+      limits.push({
+        id: key,
+        label,
+        usedPercent: boundedPercent(ratio * 100),
+        resetsAt: resetAt(entry?.reset_time),
+      });
   }
   const summary = toWindow(payload.usage, '7d', { duration: 1, unit: 'week' });
   if (summary) limits.push({ ...summary, id: 'weekly', label: '7d' });
@@ -126,11 +124,10 @@ export function mapKimiUsage(value: unknown): KimiRateLimitWindow[] {
     const canonical = item.label.toLowerCase();
     if (!byLabel.has(canonical)) byLabel.set(canonical, item);
   }
-  return [...byLabel.values()]
-    .sort((left, right) => {
-      const rank = (label: string) => label === '5h' ? 0 : label === '7d' ? 1 : 2;
-      return rank(left.label) - rank(right.label);
-    });
+  return [...byLabel.values()].sort((left, right) => {
+    const rank = (label: string) => (label === '5h' ? 0 : label === '7d' ? 1 : 2);
+    return rank(left.label) - rank(right.label);
+  });
 }
 
 export function kimiRemainingPercent(usedPercent: number): number {
@@ -146,21 +143,36 @@ export function mapKimiDesktopSubscription(value: unknown): Pick<KimiSubscriptio
   const isFree = level === 10 || level === 12 || level === 'LEVEL_FREE' || level === 'LEVEL_FREE_FRESHMAN';
   const planLabel = isFree ? 'Free' : canonicalSubscriptionPlanLabel(goods?.title);
   const balance = Array.isArray(root?.balances)
-    ? root.balances.map(asRecord).find((entry) => entry
-      && (entry.feature === 'FEATURE_OMNI' || entry.feature === 100)
-      && (entry.type === 'SUBSCRIPTION' || entry.type === 1))
+    ? root.balances
+        .map(asRecord)
+        .find(
+          (entry) =>
+            entry &&
+            (entry.feature === 'FEATURE_OMNI' || entry.feature === 100) &&
+            (entry.type === 'SUBSCRIPTION' || entry.type === 1),
+        )
     : null;
   // Protobuf JSON omits a scalar ratio when it equals zero. Only a matching
   // balance establishes that default; null/invalid values are still unknown.
-  const ratio = !balance ? null : Object.hasOwn(balance, 'amountUsedRatio')
-    ? finiteNumber(balance.amountUsedRatio)
-    : Object.hasOwn(balance, 'amount_used_ratio') ? finiteNumber(balance.amount_used_ratio) : 0;
+  const ratio = !balance
+    ? null
+    : Object.hasOwn(balance, 'amountUsedRatio')
+      ? finiteNumber(balance.amountUsedRatio)
+      : Object.hasOwn(balance, 'amount_used_ratio')
+        ? finiteNumber(balance.amount_used_ratio)
+        : 0;
   return {
     planLabel,
-    limits: ratio === null ? [] : [{
-      id: 'subscription', label: '订阅额度',
-      usedPercent: boundedPercent(ratio * 100),
-      resetsAt: resetAt(balance?.expireTime ?? balance?.expire_time),
-    }],
+    limits:
+      ratio === null
+        ? []
+        : [
+            {
+              id: 'subscription',
+              label: '订阅额度',
+              usedPercent: boundedPercent(ratio * 100),
+              resetsAt: resetAt(balance?.expireTime ?? balance?.expire_time),
+            },
+          ],
   };
 }

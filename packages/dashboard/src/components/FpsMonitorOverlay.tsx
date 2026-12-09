@@ -58,8 +58,7 @@ function FpsMonitorOverlayInner() {
         const ms = stats.frames[idx] ?? 0;
         if (ms <= 0) continue;
         const barH = Math.max(2, Math.min(h, (ms / 50) * h));
-        ctx.fillStyle =
-          ms > 33.4 ? '#f87171' : ms > 18.5 ? '#fbbf24' : '#34d399';
+        ctx.fillStyle = ms > 33.4 ? '#f87171' : ms > 18.5 ? '#fbbf24' : '#34d399';
         ctx.fillRect(i * barW, h - barH, Math.max(1, barW - 0.5), barH);
       }
     };
@@ -84,18 +83,15 @@ function FpsMonitorOverlayInner() {
 
         if (fpsRef.current) {
           fpsRef.current.textContent = `${fps} FPS`;
-          fpsRef.current.style.color =
-            fps >= 55 ? '#34d399' : fps >= 35 ? '#fbbf24' : '#f87171';
+          fpsRef.current.style.color = fps >= 55 ? '#34d399' : fps >= 35 ? '#fbbf24' : '#f87171';
         }
         if (maxRef.current) {
           maxRef.current.textContent = `${stats.maxMs.toFixed(1)}ms`;
-          maxRef.current.style.color =
-            stats.maxMs > 50 ? '#f87171' : stats.maxMs > 24 ? '#fbbf24' : '#e5e7eb';
+          maxRef.current.style.color = stats.maxMs > 50 ? '#f87171' : stats.maxMs > 24 ? '#fbbf24' : '#e5e7eb';
         }
         if (jankRef.current) {
           jankRef.current.textContent = `${stats.jankCount}`;
-          jankRef.current.style.color =
-            stats.jankCount > 0 ? '#f87171' : '#9ca3af';
+          jankRef.current.style.color = stats.jankCount > 0 ? '#f87171' : '#9ca3af';
         }
         drawBars();
       }
@@ -129,20 +125,21 @@ function FpsMonitorOverlayInner() {
         </span>
         <div className="flex items-center gap-2 text-[10px] text-white/60">
           <span>
-            Max <strong ref={maxRef} className="font-medium text-white/90">0.0ms</strong>
+            Max{' '}
+            <strong ref={maxRef} className="font-medium text-white/90">
+              0.0ms
+            </strong>
           </span>
           <span>
-            Jank <strong ref={jankRef} className="font-medium text-white/60">0</strong>
+            Jank{' '}
+            <strong ref={jankRef} className="font-medium text-white/60">
+              0
+            </strong>
           </span>
         </div>
       </div>
 
-      <canvas
-        ref={canvasRef}
-        width={120}
-        height={26}
-        className="block rounded bg-white/[0.04]"
-      />
+      <canvas ref={canvasRef} width={120} height={26} className="block rounded bg-white/[0.04]" />
 
       <div className="flex items-center gap-1">
         <button

@@ -13,10 +13,7 @@ export function formatSyncSourceList(): string {
 }
 
 /** Describe cloud identity without exposing the upload credential. */
-export function formatUploadTokenStatus(
-  deviceId: string,
-  token: string | null | undefined,
-): string {
+export function formatUploadTokenStatus(deviceId: string, token: string | null | undefined): string {
   if (!token?.trim()) return '未配置';
   return resolveLinkedUserId(deviceId, token) ? '已配置（已关联）' : '未关联';
 }
@@ -37,8 +34,7 @@ export function isWildcardListenHost(host: string): boolean {
 
 export function formatListenUrl(host: string, port: number): string {
   const display = isWildcardListenHost(host) ? DEFAULT_HOST : host;
-  const formatted =
-    display.includes(':') && !display.startsWith('[') ? `[${display}]` : display;
+  const formatted = display.includes(':') && !display.startsWith('[') ? `[${display}]` : display;
   return `http://${formatted}:${port}`;
 }
 

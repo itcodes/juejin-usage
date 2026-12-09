@@ -129,9 +129,7 @@ export function readCodexLedgerThreads(dbPath: string): CodexLedgerThread[] {
   if (!sqliteTableExists(dbPath, THREADS_TABLE)) return [];
 
   const present = new Set(
-    queryDbJson(dbPath, `SELECT name FROM pragma_table_info('${THREADS_TABLE}')`).map((row) =>
-      asText(row.name),
-    ),
+    queryDbJson(dbPath, `SELECT name FROM pragma_table_info('${THREADS_TABLE}')`).map((row) => asText(row.name)),
   );
   const projection = LEDGER_COLUMNS.map(([column, missing]) =>
     present.has(column) ? column : `${missing} AS ${column}`,
@@ -231,10 +229,7 @@ function emptyScan(): CodexRolloutScan {
   return { emitted: 0, lifetime: null, observed: 0, sessionId: null };
 }
 
-function scanForThread(
-  thread: CodexLedgerThread,
-  scans: ReadonlyMap<string, CodexRolloutScan>,
-): CodexRolloutScan {
+function scanForThread(thread: CodexLedgerThread, scans: ReadonlyMap<string, CodexRolloutScan>): CodexRolloutScan {
   if (thread.rolloutPath) {
     const byPath = scans.get(basename(thread.rolloutPath));
     if (byPath) return byPath;
@@ -255,11 +250,8 @@ function scanForThread(
  * when that is higher, so a later ledger catch-up does not re-bill JSONL.
  * It does not add the file lifetime on top of the previous watermark.
  */
-export function reconcileCodexLedgerThread(
-  thread: CodexLedgerThread,
-  opts: ReconcileCodexLedgerOptions,
-): boolean {
-  const seen = Object.prototype.hasOwnProperty.call(opts.ledgerTotals, thread.id);
+export function reconcileCodexLedgerThread(thread: CodexLedgerThread, opts: ReconcileCodexLedgerOptions): boolean {
+  const seen = Object.hasOwn(opts.ledgerTotals, thread.id);
   const previous = opts.ledgerTotals[thread.id]?.tokens ?? 0;
   const lifetimeFloor = opts.jsonlLifetime ?? 0;
 

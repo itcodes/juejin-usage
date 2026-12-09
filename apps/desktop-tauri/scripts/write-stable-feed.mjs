@@ -18,9 +18,7 @@ import { updateManifest } from './update-manifest.mjs';
 
 const [root, baseUrl, version] = process.argv.slice(2);
 if (!root || !baseUrl || !version) {
-  throw new Error(
-    'Usage: write-stable-feed.mjs <artifact-directory> <HTTPS-release-base-URL> <version>',
-  );
+  throw new Error('Usage: write-stable-feed.mjs <artifact-directory> <HTTPS-release-base-URL> <version>');
 }
 const manifest = updateManifest(resolve(root), baseUrl, version, 'macos-windows');
 // GitHub stores uploaded asset names with spaces replaced by dots; Gitee mirrors those files as-is.
@@ -32,9 +30,7 @@ for (const platform of Object.values(manifest.platforms)) {
   url.pathname = segments.join('/');
   platform.url = url.href;
 }
-const out = resolve(
-  fileURLToPath(new URL('../../../releases/tauri/latest.json', import.meta.url)),
-);
+const out = resolve(fileURLToPath(new URL('../../../releases/tauri/latest.json', import.meta.url)));
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(`Wrote ${out} for ${version}; review URLs then push to sync Gitee`);

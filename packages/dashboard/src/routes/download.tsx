@@ -15,8 +15,7 @@ export const Route = createFileRoute('/download')({
 
 function DownloadPage() {
   const installGuideUi = useInstallGuideUi();
-  const reason =
-    installGuideUi?.reason === 'uninstalled' ? 'uninstalled' : 'new_user';
+  const reason = installGuideUi?.reason === 'uninstalled' ? 'uninstalled' : 'new_user';
 
   return <InstallGuidePage reason={reason} />;
 }

@@ -14,12 +14,7 @@ import {
   type DashboardToolUsageRow,
   type DashboardUsageSummary,
 } from './dashboard-mock-data.ts';
-import {
-  modelDisplayName,
-  modelFamilyKey,
-  modelFamilySet,
-  modelInFamilySet,
-} from './model-family.ts';
+import { modelDisplayName, modelFamilyKey, modelFamilySet, modelInFamilySet } from './model-family.ts';
 import { localDateNow } from './stats-timezone.ts';
 import { sourceLabel } from './tokens.ts';
 
@@ -41,9 +36,7 @@ export function collectPlatformSources(
   return sources;
 }
 
-export function buildModelSourceFallback(
-  modelRows: ModelBreakdownRow[],
-): Map<string, string> {
+export function buildModelSourceFallback(modelRows: ModelBreakdownRow[]): Map<string, string> {
   const map = new Map<string, string>();
   for (const row of modelRows) {
     if (!row.model) continue;
@@ -54,10 +47,7 @@ export function buildModelSourceFallback(
   return map;
 }
 
-export function resolveActiveKeys(
-  allKeys: string[],
-  selected: string[] | null,
-): string[] {
+export function resolveActiveKeys(allKeys: string[], selected: string[] | null): string[] {
   if (selected == null) return allKeys;
   const available = new Set(allKeys);
   return selected.filter((key) => available.has(key));
@@ -101,18 +91,15 @@ export function filterShareForDay(
   const entries = Object.entries(dayModels).filter(([, tokens]) => tokens > 0);
   if (entries.length === 0) return opts.fallbackShare;
 
-  const sourceSet =
-    selectedSources == null ? null : new Set(opts.activeSources);
-  const modelFamilies =
-    selectedModels == null ? null : modelFamilySet(opts.activeModels);
+  const sourceSet = selectedSources == null ? null : new Set(opts.activeSources);
+  const modelFamilies = selectedModels == null ? null : modelFamilySet(opts.activeModels);
 
   let total = 0;
   let matched = 0;
   for (const [key, tokens] of entries) {
     total += tokens;
     const parsed = parseDailyModelKey(key);
-    const source =
-      parsed.source ?? opts.sourceFallback.get(parsed.model) ?? 'unknown';
+    const source = parsed.source ?? opts.sourceFallback.get(parsed.model) ?? 'unknown';
     const model = parsed.model;
     if (sourceSet && !sourceInSet(source, sourceSet)) continue;
     if (modelFamilies && !modelInFamilySet(model, modelFamilies)) continue;
@@ -133,10 +120,8 @@ export function computeModelRowsShare(
   if (selectedSources != null && opts.activeSources.length === 0) return 0;
   if (selectedModels != null && opts.activeModels.length === 0) return 0;
 
-  const sourceSet =
-    selectedSources == null ? null : new Set(opts.activeSources);
-  const modelFamilies =
-    selectedModels == null ? null : modelFamilySet(opts.activeModels);
+  const sourceSet = selectedSources == null ? null : new Set(opts.activeSources);
+  const modelFamilies = selectedModels == null ? null : modelFamilySet(opts.activeModels);
 
   let total = 0;
   let matched = 0;
@@ -183,8 +168,7 @@ export function filterToolRows(
   selectedModels: string[] = [],
 ): DashboardToolUsageRow[] {
   const sourceSet = selectedSources.length > 0 ? new Set(selectedSources) : null;
-  const modelFamilies =
-    selectedModels.length > 0 ? modelFamilySet(selectedModels) : null;
+  const modelFamilies = selectedModels.length > 0 ? modelFamilySet(selectedModels) : null;
   if (!sourceSet && !modelFamilies) return toolRows;
 
   const next: DashboardToolUsageRow[] = [];
@@ -195,9 +179,7 @@ export function filterToolRows(
       continue;
     }
 
-    const models = row.models.filter((model) =>
-      modelInFamilySet(model.model, modelFamilies),
-    );
+    const models = row.models.filter((model) => modelInFamilySet(model.model, modelFamilies));
     const tokens = models.reduce((sum, model) => sum + model.tokens, 0);
     if (tokens <= 0) continue;
     const costUsd = models.reduce((sum, model) => sum + model.costUsd, 0);
@@ -232,14 +214,12 @@ export function filterDayModelsBySources(
   if (selectedModels != null && activeModels.length === 0) return {};
 
   const sourceSet = selectedSources == null ? null : new Set(opts.activeSources);
-  const modelFamilies =
-    selectedModels == null ? null : modelFamilySet(activeModels);
+  const modelFamilies = selectedModels == null ? null : modelFamilySet(activeModels);
   const next: Record<string, number> = {};
   for (const [key, tokens] of Object.entries(dayModels)) {
     if (tokens <= 0) continue;
     const parsed = parseDailyModelKey(key);
-    const source =
-      parsed.source ?? opts.sourceFallback.get(parsed.model) ?? 'unknown';
+    const source = parsed.source ?? opts.sourceFallback.get(parsed.model) ?? 'unknown';
     if (sourceSet && !sourceInSet(source, sourceSet)) continue;
     if (modelFamilies && !modelInFamilySet(parsed.model, modelFamilies)) {
       continue;
@@ -269,10 +249,7 @@ export function filterTrendRowsBySources(opts: {
   hourlyRows: DashboardHourlyUsageRow[];
 } {
   const selectedSources = opts.selectedSources.length > 0 ? opts.selectedSources : null;
-  const selectedModels =
-    opts.selectedModels && opts.selectedModels.length > 0
-      ? opts.selectedModels
-      : null;
+  const selectedModels = opts.selectedModels && opts.selectedModels.length > 0 ? opts.selectedModels : null;
 
   if (selectedSources == null && selectedModels == null) {
     return { dailyRows: opts.dailyRows, hourlyRows: opts.hourlyRows };
@@ -283,12 +260,10 @@ export function filterTrendRowsBySources(opts: {
   const allModels = collectModelKeys(opts.toolRows, opts.modelRows);
   const activeModels = resolveActiveKeys(allModels, selectedModels);
   const sourceFallback = buildModelSourceFallback(opts.modelRows);
-  const rangeFilterShare = computeModelRowsShare(
-    opts.modelRows,
-    selectedSources,
-    selectedModels,
-    { activeSources, activeModels },
-  );
+  const rangeFilterShare = computeModelRowsShare(opts.modelRows, selectedSources, selectedModels, {
+    activeSources,
+    activeModels,
+  });
   const dayByDate = new Map(opts.heatmapDays.map((day) => [day.date, day]));
 
   const shareForDate = (date: string): number => {
@@ -302,9 +277,7 @@ export function filterTrendRowsBySources(opts: {
     });
   };
 
-  const dailyRows = opts.dailyRows.map((row) =>
-    scaleDailyTrendRow(row, shareForDate(row.date)),
-  );
+  const dailyRows = opts.dailyRows.map((row) => scaleDailyTrendRow(row, shareForDate(row.date)));
 
   // Hourly: filter by source then re-bucket — do not scale all hours by day share.
   const hourlyDate = opts.hourlyDate;
@@ -312,9 +285,7 @@ export function filterTrendRowsBySources(opts: {
   if (hourlyDate != null) {
     if (opts.hourlyApiRows.length === 0) {
       // Sample / legacy payloads without per-source hourly rows.
-      hourlyRows = opts.hourlyRows.map((row) =>
-        scaleHourlyTrendRow(row, shareForDate(hourlyDate)),
-      );
+      hourlyRows = opts.hourlyRows.map((row) => scaleHourlyTrendRow(row, shareForDate(hourlyDate)));
     } else {
       const sourceSet = selectedSources == null ? null : new Set(activeSources);
       const filteredApiRows =
@@ -322,25 +293,14 @@ export function filterTrendRowsBySources(opts: {
           ? opts.hourlyApiRows
           : activeSources.length === 0
             ? []
-            : opts.hourlyApiRows.filter((row) =>
-                sourceInSet(row.source || 'unknown', sourceSet),
-              );
-      const upToHour =
-        opts.hourlyRows.length > 0
-          ? Math.max(...opts.hourlyRows.map((row) => row.hour))
-          : undefined;
-      let sourceFilteredHourly = buildFilledHourlyForDate(
-        filteredApiRows,
-        hourlyDate,
-        upToHour,
-      );
+            : opts.hourlyApiRows.filter((row) => sourceInSet(row.source || 'unknown', sourceSet));
+      const upToHour = opts.hourlyRows.length > 0 ? Math.max(...opts.hourlyRows.map((row) => row.hour)) : undefined;
+      let sourceFilteredHourly = buildFilledHourlyForDate(filteredApiRows, hourlyDate, upToHour);
       if (selectedModels != null) {
-        const sourceOnlyRangeShare = computeModelRowsShare(
-          opts.modelRows,
-          selectedSources,
-          null,
-          { activeSources, activeModels: [] },
-        );
+        const sourceOnlyRangeShare = computeModelRowsShare(opts.modelRows, selectedSources, null, {
+          activeSources,
+          activeModels: [],
+        });
         const day = dayByDate.get(hourlyDate);
         const sourceOnlyShare = day
           ? filterShareForDay(day.models ?? {}, selectedSources, null, {
@@ -351,11 +311,8 @@ export function filterTrendRowsBySources(opts: {
             })
           : sourceOnlyRangeShare;
         const combinedShare = shareForDate(hourlyDate);
-        const modelWithinSourceShare =
-          sourceOnlyShare > 0 ? Math.min(1, combinedShare / sourceOnlyShare) : 0;
-        sourceFilteredHourly = sourceFilteredHourly.map((row) =>
-          scaleHourlyTrendRow(row, modelWithinSourceShare),
-        );
+        const modelWithinSourceShare = sourceOnlyShare > 0 ? Math.min(1, combinedShare / sourceOnlyShare) : 0;
+        sourceFilteredHourly = sourceFilteredHourly.map((row) => scaleHourlyTrendRow(row, modelWithinSourceShare));
       }
       hourlyRows = sourceFilteredHourly;
     }
@@ -377,19 +334,12 @@ export function summarizeTrendRows(opts: {
       outputTokens: summary.outputTokens + row.outputTokens,
       cachedInputTokens: summary.cachedInputTokens + row.cachedInputTokens,
       cacheCreationInputTokens:
-        summary.cacheCreationInputTokens +
-        ('cacheCreationInputTokens' in row
-          ? row.cacheCreationInputTokens
-          : 0),
+        summary.cacheCreationInputTokens + ('cacheCreationInputTokens' in row ? row.cacheCreationInputTokens : 0),
       totalTokens: summary.totalTokens + row.totalTokens,
       totalCostUsd: summary.totalCostUsd + row.costUsd,
-      totalDurationMinutes:
-        summary.totalDurationMinutes + row.durationMinutes,
+      totalDurationMinutes: summary.totalDurationMinutes + row.durationMinutes,
       requestCount: mergeRequestCount(summary.requestCount, row.requestCount),
-      knownRequestCount: mergeKnownRequestCount(
-        summary.knownRequestCount,
-        row.knownRequestCount,
-      ),
+      knownRequestCount: mergeKnownRequestCount(summary.knownRequestCount, row.knownRequestCount),
     }),
     {
       inputTokens: 0,
@@ -429,16 +379,9 @@ export function buildVisibleMetricTrends(opts: {
   const currentDate = opts.currentDate ?? localDateNow();
 
   if (opts.hourly) {
-    const throughHour = Math.max(
-      0,
-      ...opts.currentHourlyRows.map((row) => row.hour),
-    );
+    const throughHour = Math.max(0, ...opts.currentHourlyRows.map((row) => row.hour));
     const previousDate = addLocalDays(currentDate, -1);
-    const previousBase = buildFilledHourlyForDate(
-      opts.hourlyApiRows,
-      previousDate,
-      throughHour,
-    );
+    const previousBase = buildFilledHourlyForDate(opts.hourlyApiRows, previousDate, throughHour);
     const previous = filterTrendRowsBySources({
       dailyRows: [],
       hourlyRows: previousBase,
@@ -463,9 +406,7 @@ export function buildVisibleMetricTrends(opts: {
   const currentStart = addLocalDays(currentDate, -(opts.rangeDays - 1));
   const previousStart = addLocalDays(currentStart, -opts.rangeDays);
   const previousEnd = addLocalDays(currentStart, -1);
-  const previousBase = opts.heatmapDailyRows.filter(
-    (row) => row.date >= previousStart && row.date <= previousEnd,
-  );
+  const previousBase = opts.heatmapDailyRows.filter((row) => row.date >= previousStart && row.date <= previousEnd);
   const previous = filterTrendRowsBySources({
     dailyRows: previousBase,
     hourlyRows: [],
@@ -497,21 +438,10 @@ export function filterHeatmapDaysBySources(
   const models = selectedModels.length > 0 ? selectedModels : null;
   if (sources == null && models == null) return rows;
 
-  const activeSources = resolveActiveKeys(
-    collectPlatformSources([], modelRows),
-    sources,
-  );
-  const activeModels = resolveActiveKeys(
-    collectModelKeys([], modelRows),
-    models,
-  );
+  const activeSources = resolveActiveKeys(collectPlatformSources([], modelRows), sources);
+  const activeModels = resolveActiveKeys(collectModelKeys([], modelRows), models);
   const sourceFallback = buildModelSourceFallback(modelRows);
-  const fallbackShare = computeModelRowsShare(
-    modelRows,
-    sources,
-    models,
-    { activeSources, activeModels },
-  );
+  const fallbackShare = computeModelRowsShare(modelRows, sources, models, { activeSources, activeModels });
 
   return rows.map((row) => {
     const filteredModels = filterDayModelsBySources(row.models ?? {}, sources, {
@@ -520,14 +450,8 @@ export function filterHeatmapDaysBySources(
       selectedModels: models,
       activeModels,
     });
-    const originalTokens = Object.values(row.models ?? {}).reduce(
-      (total, tokens) => total + Math.max(0, tokens),
-      0,
-    );
-    const tokens = Object.values(filteredModels).reduce(
-      (total, value) => total + Math.max(0, value),
-      0,
-    );
+    const originalTokens = Object.values(row.models ?? {}).reduce((total, tokens) => total + Math.max(0, tokens), 0);
+    const tokens = Object.values(filteredModels).reduce((total, value) => total + Math.max(0, value), 0);
     const share = originalTokens > 0 ? tokens / originalTokens : fallbackShare;
     return {
       ...row,
@@ -544,8 +468,7 @@ export function filterModelRowsBySources(
   selectedModels: string[] = [],
 ): ModelBreakdownRow[] {
   const sourceSet = selectedSources.length > 0 ? new Set(selectedSources) : null;
-  const modelFamilies =
-    selectedModels.length > 0 ? modelFamilySet(selectedModels) : null;
+  const modelFamilies = selectedModels.length > 0 ? modelFamilySet(selectedModels) : null;
   if (!sourceSet && !modelFamilies) return rows;
   return rows.filter(
     (row) =>
@@ -554,10 +477,7 @@ export function filterModelRowsBySources(
   );
 }
 
-function metricTrendSet(
-  current: DashboardUsageSummary,
-  previous: DashboardUsageSummary,
-): DashboardMetricTrends {
+function metricTrendSet(current: DashboardUsageSummary, previous: DashboardUsageSummary): DashboardMetricTrends {
   const trend = (now: number, before: number) =>
     now > 0 && before > 0
       ? {
@@ -584,9 +504,7 @@ export function filterProjectRowsBySources(
   const next: DashboardProjectUsageRow[] = [];
 
   for (const row of rows) {
-    const models = row.models.filter((model) =>
-      sourceInSet(model.source, selected),
-    );
+    const models = row.models.filter((model) => sourceInSet(model.source, selected));
     if (models.length === 0) continue;
 
     const tokens = models.reduce((sum, model) => sum + model.tokens, 0);
@@ -611,15 +529,11 @@ export function filterProjectRowsBySources(
  * Build tool / model pie rows from visible tool usage.
  * Uses source keys as tool ids and chart colors by rank (not source brand color).
  */
-export function buildToolModelDistributions(
-  toolRows: DashboardToolUsageRow[],
-): {
+export function buildToolModelDistributions(toolRows: DashboardToolUsageRow[]): {
   tools: DashboardDistributionRow[];
   models: DashboardDistributionRow[];
 } {
-  const activeTools = toolRows
-    .filter((row) => row.tokens > 0)
-    .sort((a, b) => b.tokens - a.tokens);
+  const activeTools = toolRows.filter((row) => row.tokens > 0).sort((a, b) => b.tokens - a.tokens);
 
   const tools: DashboardDistributionRow[] = activeTools.map((row, index) => ({
     id: row.source,
@@ -655,10 +569,7 @@ export function buildToolModelDistributions(
   return { tools, models };
 }
 
-function scaleDailyTrendRow(
-  row: DashboardDailyUsageRow,
-  share: number,
-): DashboardDailyUsageRow {
+function scaleDailyTrendRow(row: DashboardDailyUsageRow, share: number): DashboardDailyUsageRow {
   if (share === 1) return row;
   if (share <= 0) {
     return {
@@ -694,10 +605,7 @@ function scaleDailyTrendRow(
   };
 }
 
-function scaleHourlyTrendRow(
-  row: DashboardHourlyUsageRow,
-  share: number,
-): DashboardHourlyUsageRow {
+function scaleHourlyTrendRow(row: DashboardHourlyUsageRow, share: number): DashboardHourlyUsageRow {
   if (share === 1) return row;
   if (share <= 0) {
     return {

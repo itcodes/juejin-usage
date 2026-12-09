@@ -42,9 +42,7 @@ export function AntigravitySubscriptionCard() {
   }, [reload]);
 
   const hasAccount =
-    snapshot.status !== 'not-installed' &&
-    snapshot.status !== 'not-signed-in' &&
-    snapshot.status !== 'custom-provider';
+    snapshot.status !== 'not-installed' && snapshot.status !== 'not-signed-in' && snapshot.status !== 'custom-provider';
 
   return (
     <SubscriptionUsageCard
@@ -53,9 +51,7 @@ export function AntigravitySubscriptionCard() {
         metrics: geminiProgressMetrics(snapshot),
         metricLimit: 2,
         expandMetrics: true,
-        detailRows: snapshot.accountEmail
-          ? [{ label: '账号', value: snapshot.accountEmail }]
-          : undefined,
+        detailRows: snapshot.accountEmail ? [{ label: '账号', value: snapshot.accountEmail }] : undefined,
         planLabel: snapshot.planLabel,
         hasAccount,
         message: snapshot.message,

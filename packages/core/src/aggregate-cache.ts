@@ -1,27 +1,13 @@
-import {
-  emptyLocalMetrics,
-  mergeLocalMetrics,
-  type LocalUsageMetrics,
-} from './local-metrics.js';
+import { emptyLocalMetrics, mergeLocalMetrics, type LocalUsageMetrics } from './local-metrics.js';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
-import {
-  aggregateDaily,
-  aggregateHourly,
-  aggregateModelBreakdown,
-  aggregateUsageSummary,
-} from './aggregate.js';
+import { aggregateDaily, aggregateHourly, aggregateModelBreakdown, aggregateUsageSummary } from './aggregate.js';
 import { sealedDailyCachePath } from './paths.js';
 import { normalizeProjectName } from './project-label.js';
 import { roundCostUsd } from './pricing/index.js';
-import {
-  DEFAULT_STATS_TIMEZONE,
-  localDateAndHour,
-  localDateDaysAgo,
-  localDateNow,
-} from './timezone.js';
+import { DEFAULT_STATS_TIMEZONE, localDateAndHour, localDateDaysAgo, localDateNow } from './timezone.js';
 import type {
   DailyUsageResponse,
   DailyUsageRow,
@@ -94,10 +80,7 @@ function emptySummary(statsSince: string): UsageSummary {
 }
 
 /** Collect local dates touched by buckets (for targeted reseal). */
-export function touchedLocalDates(
-  buckets: QueueBucket[],
-  timeZone: string = DEFAULT_STATS_TIMEZONE,
-): string[] {
+export function touchedLocalDates(buckets: QueueBucket[], timeZone: string = DEFAULT_STATS_TIMEZONE): string[] {
   const dates = new Set<string>();
   for (const bucket of buckets) {
     dates.add(localDateAndHour(bucket.hour_start, timeZone).date);
@@ -105,11 +88,7 @@ export function touchedLocalDates(
   return Array.from(dates).sort();
 }
 
-function buildSealedDay(
-  rows: QueueBucket[],
-  date: string,
-  timeZone: string,
-): SealedDayEntry | null {
+function buildSealedDay(rows: QueueBucket[], date: string, timeZone: string): SealedDayEntry | null {
   const bounds = { fromDate: date, toDate: date };
   const daily = aggregateDaily(rows, 1, EPOCH_SINCE, timeZone, bounds);
   const hourly = aggregateHourly(rows, 1, EPOCH_SINCE, timeZone, bounds);
@@ -129,29 +108,25 @@ function buildSealedDay(
       projects: [],
     },
     hourly: hourly.hours,
-    models: breakdown.models.map(
-      ({ model, source, tokens, costUsd, localMetrics }) => ({
-        model,
-        source,
-        tokens,
-        costUsd,
-        localMetrics,
-      }),
-    ),
+    models: breakdown.models.map(({ model, source, tokens, costUsd, localMetrics }) => ({
+      model,
+      source,
+      tokens,
+      costUsd,
+      localMetrics,
+    })),
     projects: breakdown.projects.map((p) => ({
       project: p.project,
       tokens: p.tokens,
       costUsd: p.costUsd,
       localMetrics: p.localMetrics,
-      models: p.models.map(
-        ({ model, source, tokens, costUsd, localMetrics }) => ({
-          model,
-          source,
-          tokens,
-          costUsd,
-          localMetrics,
-        }),
-      ),
+      models: p.models.map(({ model, source, tokens, costUsd, localMetrics }) => ({
+        model,
+        source,
+        tokens,
+        costUsd,
+        localMetrics,
+      })),
     })),
   };
 }
@@ -386,22 +361,15 @@ export class AggregateCache {
   }
 
   private todayRows(rows: QueueBucket[], today: string): QueueBucket[] {
-    return rows.filter(
-      (row) => localDateAndHour(row.hour_start, this.timeZone).date === today,
-    );
+    return rows.filter((row) => localDateAndHour(row.hour_start, this.timeZone).date === today);
   }
 
-  getDaily(
-    rows: QueueBucket[],
-    days: number,
-    statsSince: string,
-  ): DailyUsageResponse {
+  getDaily(rows: QueueBucket[], days: number, statsSince: string): DailyUsageResponse {
     const fromDate = localDateDaysAgo(days, this.timeZone);
     const today = localDateNow(this.timeZone);
-    const statsDate =
-      /^\d{4}-\d{2}-\d{2}$/.test(statsSince)
-        ? statsSince
-        : localDateAndHour(statsSince, this.timeZone).date;
+    const statsDate = /^\d{4}-\d{2}-\d{2}$/.test(statsSince)
+      ? statsSince
+      : localDateAndHour(statsSince, this.timeZone).date;
 
     const out: DailyUsageRow[] = [];
     for (const [date, entry] of this.days) {
@@ -411,13 +379,10 @@ export class AggregateCache {
       out.push(entry.daily);
     }
 
-    const todayAgg = aggregateDaily(
-      this.todayRows(rows, today),
-      1,
-      EPOCH_SINCE,
-      this.timeZone,
-      { fromDate: today, toDate: today },
-    );
+    const todayAgg = aggregateDaily(this.todayRows(rows, today), 1, EPOCH_SINCE, this.timeZone, {
+      fromDate: today,
+      toDate: today,
+    });
     if (today >= fromDate && today >= statsDate) {
       out.push(...todayAgg.days);
     }
@@ -426,17 +391,12 @@ export class AggregateCache {
     return { days: out };
   }
 
-  getHourly(
-    rows: QueueBucket[],
-    days: number,
-    statsSince: string,
-  ): HourlyUsageResponse {
+  getHourly(rows: QueueBucket[], days: number, statsSince: string): HourlyUsageResponse {
     const fromDate = localDateDaysAgo(days, this.timeZone);
     const today = localDateNow(this.timeZone);
-    const statsDate =
-      /^\d{4}-\d{2}-\d{2}$/.test(statsSince)
-        ? statsSince
-        : localDateAndHour(statsSince, this.timeZone).date;
+    const statsDate = /^\d{4}-\d{2}-\d{2}$/.test(statsSince)
+      ? statsSince
+      : localDateAndHour(statsSince, this.timeZone).date;
 
     const hours: HourlyUsageRow[] = [];
     for (const [date, entry] of this.days) {
@@ -444,37 +404,24 @@ export class AggregateCache {
       hours.push(...entry.hourly);
     }
 
-    const todayAgg = aggregateHourly(
-      this.todayRows(rows, today),
-      1,
-      EPOCH_SINCE,
-      this.timeZone,
-      { fromDate: today, toDate: today },
-    );
+    const todayAgg = aggregateHourly(this.todayRows(rows, today), 1, EPOCH_SINCE, this.timeZone, {
+      fromDate: today,
+      toDate: today,
+    });
     if (today >= fromDate && today >= statsDate) {
       hours.push(...todayAgg.hours);
     }
 
-    hours.sort(
-      (a, b) =>
-        a.date.localeCompare(b.date) ||
-        a.hour - b.hour ||
-        a.source.localeCompare(b.source),
-    );
+    hours.sort((a, b) => a.date.localeCompare(b.date) || a.hour - b.hour || a.source.localeCompare(b.source));
     return { hours, timeZone: this.timeZone };
   }
 
-  getModelBreakdown(
-    rows: QueueBucket[],
-    days: number,
-    statsSince: string,
-  ): ModelBreakdownResponse {
+  getModelBreakdown(rows: QueueBucket[], days: number, statsSince: string): ModelBreakdownResponse {
     const fromDate = localDateDaysAgo(days, this.timeZone);
     const today = localDateNow(this.timeZone);
-    const statsDate =
-      /^\d{4}-\d{2}-\d{2}$/.test(statsSince)
-        ? statsSince
-        : localDateAndHour(statsSince, this.timeZone).date;
+    const statsDate = /^\d{4}-\d{2}-\d{2}$/.test(statsSince)
+      ? statsSince
+      : localDateAndHour(statsSince, this.timeZone).date;
 
     const modelParts: SealedModelRow[] = [];
     const projectParts: SealedProjectRow[] = [];
@@ -484,13 +431,10 @@ export class AggregateCache {
       projectParts.push(...entry.projects);
     }
 
-    const todayBreakdown = aggregateModelBreakdown(
-      this.todayRows(rows, today),
-      1,
-      EPOCH_SINCE,
-      this.timeZone,
-      { fromDate: today, toDate: today },
-    );
+    const todayBreakdown = aggregateModelBreakdown(this.todayRows(rows, today), 1, EPOCH_SINCE, this.timeZone, {
+      fromDate: today,
+      toDate: today,
+    });
     if (today >= fromDate && today >= statsDate) {
       for (const m of todayBreakdown.models) {
         modelParts.push({
@@ -507,15 +451,13 @@ export class AggregateCache {
           tokens: p.tokens,
           costUsd: p.costUsd,
           localMetrics: p.localMetrics,
-          models: p.models.map(
-            ({ model, source, tokens, costUsd, localMetrics }) => ({
-              model,
-              source,
-              tokens,
-              costUsd,
-              localMetrics,
-            }),
-          ),
+          models: p.models.map(({ model, source, tokens, costUsd, localMetrics }) => ({
+            model,
+            source,
+            tokens,
+            costUsd,
+            localMetrics,
+          })),
         });
       }
     }
@@ -532,10 +474,9 @@ export class AggregateCache {
    */
   getUsageSummary(rows: QueueBucket[], statsSince: string): UsageSummary {
     const today = localDateNow(this.timeZone);
-    const statsDate =
-      /^\d{4}-\d{2}-\d{2}$/.test(statsSince)
-        ? statsSince
-        : localDateAndHour(statsSince, this.timeZone).date;
+    const statsDate = /^\d{4}-\d{2}-\d{2}$/.test(statsSince)
+      ? statsSince
+      : localDateAndHour(statsSince, this.timeZone).date;
 
     // If cache is empty, fall back to full scan (cold start before rebuild).
     if (this.days.size === 0) {
@@ -548,10 +489,7 @@ export class AggregateCache {
         tokens: number;
         costUsd: number;
         localMetrics: LocalUsageMetrics;
-        models: Map<
-          string,
-          { tokens: number; costUsd: number; localMetrics: LocalUsageMetrics }
-        >;
+        models: Map<string, { tokens: number; costUsd: number; localMetrics: LocalUsageMetrics }>;
       }
     >();
     let totalTokens = 0;
@@ -566,10 +504,7 @@ export class AggregateCache {
           tokens: 0,
           costUsd: 0,
           localMetrics: emptyLocalMetrics(),
-          models: new Map<
-            string,
-            { tokens: number; costUsd: number; localMetrics: LocalUsageMetrics }
-          >(),
+          models: new Map<string, { tokens: number; costUsd: number; localMetrics: LocalUsageMetrics }>(),
         };
         src.tokens += m.tokens;
         src.costUsd += m.costUsd;
@@ -593,11 +528,7 @@ export class AggregateCache {
       }
     }
 
-    const todaySummary = aggregateUsageSummary(
-      this.todayRows(rows, today),
-      statsSince,
-      this.timeZone,
-    );
+    const todaySummary = aggregateUsageSummary(this.todayRows(rows, today), statsSince, this.timeZone);
     totalTokens += todaySummary.totalTokens;
     totalCostUsd += todaySummary.totalCostUsd;
     for (const src of todaySummary.bySource) {
@@ -605,10 +536,7 @@ export class AggregateCache {
         tokens: 0,
         costUsd: 0,
         localMetrics: emptyLocalMetrics(),
-        models: new Map<
-          string,
-          { tokens: number; costUsd: number; localMetrics: LocalUsageMetrics }
-        >(),
+        models: new Map<string, { tokens: number; costUsd: number; localMetrics: LocalUsageMetrics }>(),
       };
       existing.tokens += src.tokens;
       existing.costUsd += src.costUsd;
@@ -697,10 +625,9 @@ export class AggregateCache {
     statsSince: string,
   ): { totalTokens: number; days: Array<{ date: string; tokens: number }> } {
     const today = localDateNow(this.timeZone);
-    const statsDate =
-      /^\d{4}-\d{2}-\d{2}$/.test(statsSince)
-        ? statsSince
-        : localDateAndHour(statsSince, this.timeZone).date;
+    const statsDate = /^\d{4}-\d{2}-\d{2}$/.test(statsSince)
+      ? statsSince
+      : localDateAndHour(statsSince, this.timeZone).date;
 
     const days: Array<{ date: string; tokens: number }> = [];
     let totalTokens = 0;
@@ -713,13 +640,10 @@ export class AggregateCache {
       totalTokens += tokens;
     }
 
-    const todayAgg = aggregateDaily(
-      this.todayRows(rows, today),
-      1,
-      EPOCH_SINCE,
-      this.timeZone,
-      { fromDate: today, toDate: today },
-    );
+    const todayAgg = aggregateDaily(this.todayRows(rows, today), 1, EPOCH_SINCE, this.timeZone, {
+      fromDate: today,
+      toDate: today,
+    });
     const todayTokens = Math.max(0, todayAgg.days[0]?.tokens ?? 0);
     if (today >= statsDate) {
       days.push({ date: today, tokens: todayTokens });

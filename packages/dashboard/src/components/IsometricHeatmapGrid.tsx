@@ -75,9 +75,7 @@ const BLUE_CUBE_PALETTE: readonly CubePalette[] = [
 function columnHeightForCell(cell: HeatmapCell, maxLog: number): number {
   if (cell.value <= 0 || maxLog <= 0) return EMPTY_HEIGHT;
   const logRatio = Math.log1p(cell.value) / maxLog;
-  const height =
-    MIN_ACTIVE_HEIGHT +
-    Math.pow(logRatio, 1.4) * (MAX_COLUMN_HEIGHT - MIN_ACTIVE_HEIGHT);
+  const height = MIN_ACTIVE_HEIGHT + logRatio ** 1.4 * (MAX_COLUMN_HEIGHT - MIN_ACTIVE_HEIGHT);
   return Math.min(MAX_COLUMN_HEIGHT, Math.max(MIN_ACTIVE_HEIGHT, height));
 }
 

@@ -164,4 +164,3 @@ test('parseCursorIncremental skips cursor.com when Cursor is not logged in', asy
     rmSync(appDir, { recursive: true, force: true });
   }
 });
-

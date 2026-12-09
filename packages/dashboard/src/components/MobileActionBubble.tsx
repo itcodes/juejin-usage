@@ -1,19 +1,7 @@
-import {
-  ArrowsRotateRight,
-  CircleInfo,
-  Ellipsis,
-  Gear,
-  NodesRight,
-  Xmark,
-} from '@gravity-ui/icons';
+import { ArrowsRotateRight, CircleInfo, Ellipsis, Gear, NodesRight, Xmark } from '@gravity-ui/icons';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { isCliBackend, triggerSync } from '@/lib/api';
-import {
-  dispatchDataSynced,
-  dispatchOpenAbout,
-  dispatchOpenSettings,
-  shareCurrentPage,
-} from '@/lib/shell-events';
+import { dispatchDataSynced, dispatchOpenAbout, dispatchOpenSettings, shareCurrentPage } from '@/lib/shell-events';
 import { cn } from '@/lib/utils';
 
 const FAB_SIZE = 'size-9'; // 36px
@@ -71,10 +59,7 @@ export function MobileActionBubble() {
     try {
       if (cliBackend) {
         await triggerSync();
-        if (
-          typeof (window as { tud?: { onDataSynced?: unknown } }).tud
-            ?.onDataSynced !== 'function'
-        ) {
+        if (typeof (window as { tud?: { onDataSynced?: unknown } }).tud?.onDataSynced !== 'function') {
           dispatchDataSynced();
         }
       } else {
@@ -118,11 +103,7 @@ export function MobileActionBubble() {
       onClick: () => {
         void refreshData();
       },
-      icon: (
-        <ArrowsRotateRight
-          className={cn('size-4 shrink-0', busy && 'animate-spin')}
-        />
-      ),
+      icon: <ArrowsRotateRight className={cn('size-4 shrink-0', busy && 'animate-spin')} />,
     },
     {
       id: 'settings',
@@ -149,12 +130,7 @@ export function MobileActionBubble() {
         aria-expanded={open}
         aria-controls={menuMounted ? menuId : undefined}
         onClick={() => setOpen((prev) => !prev)}
-        className={cn(
-          FAB_SIZE,
-          FAB_SHADOW,
-          FAB_SURFACE,
-          'relative flex items-center justify-center',
-        )}
+        className={cn(FAB_SIZE, FAB_SHADOW, FAB_SURFACE, 'relative flex items-center justify-center')}
       >
         <span
           className={cn(
@@ -163,10 +139,7 @@ export function MobileActionBubble() {
           )}
         >
           <Ellipsis
-            className={cn(
-              'size-4 shrink-0 transition-opacity duration-150',
-              open ? 'opacity-0' : 'opacity-100',
-            )}
+            className={cn('size-4 shrink-0 transition-opacity duration-150', open ? 'opacity-0' : 'opacity-100')}
           />
           <Xmark
             className={cn(
@@ -178,12 +151,7 @@ export function MobileActionBubble() {
       </button>
 
       {menuMounted ? (
-        <div
-          id={menuId}
-          role="menu"
-          aria-label="快捷操作"
-          className="flex flex-col-reverse items-center gap-2"
-        >
+        <div id={menuId} role="menu" aria-label="快捷操作" className="flex flex-col-reverse items-center gap-2">
           {actions.map((action, index) => (
             <button
               key={action.id}
@@ -198,9 +166,7 @@ export function MobileActionBubble() {
                 FAB_SHADOW,
                 FAB_SURFACE,
                 'flex items-center justify-center transition-[opacity,transform,background-color,color] duration-200 ease-out disabled:pointer-events-none disabled:opacity-40',
-                open
-                  ? 'scale-100 opacity-100'
-                  : 'pointer-events-none scale-50 opacity-0',
+                open ? 'scale-100 opacity-100' : 'pointer-events-none scale-50 opacity-0',
               )}
               style={{
                 transitionDelay: open

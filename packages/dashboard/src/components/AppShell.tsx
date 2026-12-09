@@ -21,29 +21,15 @@ import { ServerTopNav } from './ServerTopNav';
 import { UsageReceiptModal } from './UsageReceiptModal';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { SettingsPage } from '@/pages/SettingsPage';
-import {
-  InstallGuideUiProvider,
-  type InstallGuideUiContextValue,
-} from '@/hooks/InstallGuideUiContext';
+import { InstallGuideUiProvider, type InstallGuideUiContextValue } from '@/hooks/InstallGuideUiContext';
 import { JuejinAuthProvider } from '@/hooks/JuejinAuthContext';
 import { ShareSnapshotProvider } from '@/hooks/ShareSnapshotContext';
 import { useJuejinClientLinkFlow } from '@/hooks/useJuejinClientLinkFlow';
 import { hasAgentRouter } from '@/lib/agent-router';
-import {
-  fetchConfig,
-  fetchInstallGuide,
-  isCliBackend,
-  type InstallGuideResponse,
-} from '@/lib/api';
-import {
-  openJuejinLogin,
-  resolveClientLinkSearch,
-} from '@/lib/juejin-client-link';
+import { fetchConfig, fetchInstallGuide, isCliBackend, type InstallGuideResponse } from '@/lib/api';
+import { openJuejinLogin, resolveClientLinkSearch } from '@/lib/juejin-client-link';
 import { getTauriDesktopBridge } from '@/lib/tauri-desktop';
-import {
-  OPEN_SETTINGS_EVENT,
-  type OpenSettingsDetail,
-} from '@/lib/shell-events';
+import { OPEN_SETTINGS_EVENT, type OpenSettingsDetail } from '@/lib/shell-events';
 import { cn } from '@/lib/utils';
 
 const AUTO_INSTALL_GUIDE_KEY = 'tud.installGuideAutoOpened';
@@ -55,15 +41,8 @@ const MemoDashboardPage = memo(DashboardPage);
 const MemoAIGatewayCard = memo(AIGatewayCard);
 const MemoSettingsPage = memo(SettingsPage);
 
-function isKeepAlivePanel(
-  path: string,
-  allowGateway: boolean,
-): path is KeepAlivePanel {
-  return (
-    path === '/dashboard' ||
-    path === '/settings' ||
-    (allowGateway && path === '/gateway')
-  );
+function isKeepAlivePanel(path: string, allowGateway: boolean): path is KeepAlivePanel {
+  return path === '/dashboard' || path === '/settings' || (allowGateway && path === '/gateway');
 }
 
 /** Root shell: filter chrome actions + nested route outlet. */
@@ -78,9 +57,7 @@ export function AppShell() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const scrollPositionsRef = useRef<Record<string, number>>({});
   const activePathRef = useRef(pathname);
-  const [installGuide, setInstallGuide] = useState<InstallGuideResponse | null>(
-    null,
-  );
+  const [installGuide, setInstallGuide] = useState<InstallGuideResponse | null>(null);
   const [installGuideReady, setInstallGuideReady] = useState(false);
   const cliBackend = isCliBackend();
   const tauriDesktop = Boolean(getTauriDesktopBridge());
@@ -92,35 +69,37 @@ export function AppShell() {
     activeKeepAlive ? [activeKeepAlive] : [],
   );
   if (activeKeepAlive && !mountedPanels.includes(activeKeepAlive)) {
-    setMountedPanels((prev) =>
-      prev.includes(activeKeepAlive) ? prev : [...prev, activeKeepAlive],
-    );
+    setMountedPanels((prev) => (prev.includes(activeKeepAlive) ? prev : [...prev, activeKeepAlive]));
   }
   const showScrollShade = cliBackend && !tauriDesktop;
-  const {
-    authStatus,
-    userId,
-    userName,
-    avatarLarge,
-    refreshAuth,
-    toastQueue,
-    ToastProvider,
-  } = useJuejinClientLinkFlow();
+  const { authStatus, userId, userName, avatarLarge, refreshAuth, toastQueue, ToastProvider } =
+    useJuejinClientLinkFlow();
 
   useEffect(() => {
-    const bridge=getTauriDesktopBridge();if(!bridge)return;
-    const restore=()=>{void bridge.takePendingSettings().then(tab=>{if(tab)window.dispatchEvent(new CustomEvent('tud:open-settings',{detail:{tab}}));}).catch(()=>{});};
-    restore();window.addEventListener('tud:open-settings',restore);
-    return()=>window.removeEventListener('tud:open-settings',restore);
+    const bridge = getTauriDesktopBridge();
+    if (!bridge) return;
+    const restore = () => {
+      void bridge
+        .takePendingSettings()
+        .then((tab) => {
+          if (tab) window.dispatchEvent(new CustomEvent('tud:open-settings', { detail: { tab } }));
+        })
+        .catch(() => {});
+    };
+    restore();
+    window.addEventListener('tud:open-settings', restore);
+    return () => window.removeEventListener('tud:open-settings', restore);
   }, []);
 
   useEffect(() => {
     if (!getTauriDesktopBridge()) return;
     const onSyncResult = (event: Event) => {
       const result = (event as CustomEvent<{ ok: boolean; message?: string }>).detail;
-      toastQueue.add(result.ok
-        ? { title: '同步完成', variant: 'success' }
-        : { title: '同步失败', description: result.message, variant: 'danger' });
+      toastQueue.add(
+        result.ok
+          ? { title: '同步完成', variant: 'success' }
+          : { title: '同步失败', description: result.message, variant: 'danger' },
+      );
     };
     window.addEventListener('tud:desktop-sync-result', onSyncResult);
     return () => window.removeEventListener('tud:desktop-sync-result', onSyncResult);
@@ -154,10 +133,7 @@ export function AppShell() {
       }
     }
     activePathRef.current = pathname;
-    if (
-      headerSlotEl?.animate &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
+    if (headerSlotEl?.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       headerSlotEl.animate([{ opacity: 0 }, { opacity: 1 }], {
         duration: 200,
         easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
@@ -243,9 +219,7 @@ export function AppShell() {
   const installGuideUiValue = useMemo<InstallGuideUiContextValue>(
     () => ({
       // Web shell always exposes the entry; guests count as ready with no data.
-      ready: cliBackend
-        ? false
-        : installGuideReady || authStatus !== 'authenticated',
+      ready: cliBackend ? false : installGuideReady || authStatus !== 'authenticated',
       hasUserData: installGuide?.reason === 'active',
       reason:
         installGuide?.reason === 'uninstalled'
@@ -267,15 +241,15 @@ export function AppShell() {
 
   return (
     <AppToastProvider queue={toastQueue}>
-      <JuejinAuthProvider
-        authStatus={authStatus}
-        userId={userId}
-        userName={userName}
-        avatarLarge={avatarLarge}
-      >
+      <JuejinAuthProvider authStatus={authStatus} userId={userId} userName={userName} avatarLarge={avatarLarge}>
         <InstallGuideUiProvider value={installGuideUiValue}>
           <ShareSnapshotProvider>
-            <div className={cn('flex h-svh min-w-0 max-w-full flex-col overflow-hidden bg-background text-foreground', tauriDesktop && 'tauri-desktop')}>
+            <div
+              className={cn(
+                'flex h-svh min-w-0 max-w-full flex-col overflow-hidden bg-background text-foreground',
+                tauriDesktop && 'tauri-desktop',
+              )}
+            >
               <ToastProvider placement="top end" queue={toastQueue} />
               <TauriTitleBar />
               <TauriRuntimeStatus />
@@ -326,10 +300,7 @@ export function AppShell() {
               </aside>
             ) : null} */}
 
-                <PanelHeaderSlotProvider
-                  enabled={showPersistentTopBar}
-                  slotEl={headerSlotEl}
-                >
+                <PanelHeaderSlotProvider enabled={showPersistentTopBar} slotEl={headerSlotEl}>
                   <div
                     className={cn(
                       'relative mx-auto w-full px-4 sm:px-6 md:px-12',
@@ -341,17 +312,11 @@ export function AppShell() {
                     {showPersistentTopBar && (
                       <header className="sticky top-0 z-30 -mx-4 mb-3 flex min-h-8 min-w-0 select-none flex-wrap items-center gap-2 bg-background px-4 py-2.5 [transform:translateZ(0)] sm:-mx-6 sm:px-6 md:-mx-12 md:px-12">
                         <PanelTabs />
-                        <div
-                          ref={setHeaderSlotEl}
-                          className="flex min-w-0 flex-1 flex-wrap items-center gap-2"
-                        />
+                        <div ref={setHeaderSlotEl} className="flex min-w-0 flex-1 flex-wrap items-center gap-2" />
                       </header>
                     )}
 
-                    <main
-                      data-panel-content
-                      className="relative min-w-0 w-full"
-                    >
+                    <main data-panel-content className="relative min-w-0 w-full">
                       {mountedPanels.map((panel) => {
                         const isActive = activeKeepAlive === panel;
                         return (
@@ -377,9 +342,7 @@ export function AppShell() {
                       })}
 
                       {activeKeepAlive === null &&
-                        (!cliBackend &&
-                        authStatus === 'unauthenticated' &&
-                        pathname === '/dashboard' ? (
+                        (!cliBackend && authStatus === 'unauthenticated' && pathname === '/dashboard' ? (
                           <ServerLoginGate
                             loading={false}
                             onDownload={() => {
@@ -396,11 +359,7 @@ export function AppShell() {
 
                 {/* {cliBackend ? <MobileActionBubble /> : null} */}
 
-                <AboutModal
-                  hideTrigger
-                  isOpen={aboutOpen}
-                  onOpenChange={setAboutOpen}
-                />
+                <AboutModal hideTrigger isOpen={aboutOpen} onOpenChange={setAboutOpen} />
                 <UsageReceiptModal />
               </div>
               {import.meta.env.DEV ? <FpsMonitorOverlay /> : null}

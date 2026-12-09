@@ -14,8 +14,7 @@ export function AboutContent() {
       <section className="space-y-1.5">
         <h3 className="text-sm font-medium text-foreground">版本信息</h3>
         <p className="text-sm text-foreground/70">
-          {APP_DISPLAY_NAME}{' '}
-          <span className="font-mono text-foreground/90">v{version}</span>
+          {APP_DISPLAY_NAME} <span className="font-mono text-foreground/90">v{version}</span>
         </p>
       </section>
 
@@ -47,9 +46,7 @@ export function AboutContent() {
 
       <section className="space-y-2">
         <h3 className="text-sm font-medium text-foreground">支持的工具</h3>
-        <p className="text-xs text-foreground/55">
-          同一系列的多端形态用括号标出。
-        </p>
+        <p className="text-xs text-foreground/55">同一系列的多端形态用括号标出。</p>
         <SupportedToolsGrid />
       </section>
     </div>

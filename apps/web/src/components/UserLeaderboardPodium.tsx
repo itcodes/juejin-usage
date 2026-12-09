@@ -1,15 +1,7 @@
 import type { ReactNode } from 'react';
-import type {
-  LeaderboardMetric,
-  LeaderboardRow,
-  LeaderboardUserProfile,
-} from '@/lib/api';
+import type { LeaderboardMetric, LeaderboardRow, LeaderboardUserProfile } from '@/lib/api';
 import { formatTokens } from '@/lib/format';
-import {
-  formatRankUsd,
-  getPodiumRows,
-  resolveRankUser,
-} from '@web/lib/rank-view';
+import { formatRankUsd, getPodiumRows, resolveRankUser } from '@web/lib/rank-view';
 import { cn } from '@web/lib/utils';
 import { UserLeaderboardAvatar } from './UserLeaderboardAvatar';
 
@@ -49,16 +41,27 @@ export function UserLeaderboardPodium({
   metric: LeaderboardMetric;
   profiles: Record<string, LeaderboardUserProfile>;
 }) {
-  return <LeaderboardPodium metric={metric} entries={rows.slice(0, 3).map(row => {
-    const user = resolveRankUser(row, profiles);
-    return {
-      ...user, id: user.userHash,
-      avatar: (className: string, fallbackClassName: string) => (
-        <UserLeaderboardAvatar lazy={false} name={user.displayName} src={user.avatarUrl}
-          className={className} fallbackClassName={fallbackClassName} />
-      ),
-    };
-  })} />;
+  return (
+    <LeaderboardPodium
+      metric={metric}
+      entries={rows.slice(0, 3).map((row) => {
+        const user = resolveRankUser(row, profiles);
+        return {
+          ...user,
+          id: user.userHash,
+          avatar: (className: string, fallbackClassName: string) => (
+            <UserLeaderboardAvatar
+              lazy={false}
+              name={user.displayName}
+              src={user.avatarUrl}
+              className={className}
+              fallbackClassName={fallbackClassName}
+            />
+          ),
+        };
+      })}
+    />
+  );
 }
 
 interface PodiumEntry {
@@ -77,16 +80,11 @@ export function LeaderboardPodium({ entries, metric }: { entries: PodiumEntry[];
   if (podiumRows.length === 0) return null;
 
   return (
-    <div
-      aria-label="前三名领奖台"
-      className="relative overflow-hidden px-3 pt-6 pb-5 sm:px-6 sm:pt-9 sm:pb-7"
-    >
+    <div aria-label="前三名领奖台" className="relative overflow-hidden px-3 pt-6 pb-5 sm:px-6 sm:pt-9 sm:pb-7">
       <div className="mx-auto flex max-w-2xl items-end justify-center gap-2 sm:gap-10 md:gap-14">
         {podiumRows.map((entry) => {
           const Slot = entry.profileUrl ? 'a' : 'div';
-          const medalKey = (
-            entry.rank === 1 || entry.rank === 2 || entry.rank === 3 ? entry.rank : 3
-          ) as 1 | 2 | 3;
+          const medalKey = (entry.rank === 1 || entry.rank === 2 || entry.rank === 3 ? entry.rank : 3) as 1 | 2 | 3;
           const style = MEDAL_STYLES[medalKey];
           const compactTokens = formatTokens(entry.tokens);
           const formattedCost = formatRankUsd(entry.costUsd);
@@ -95,7 +93,7 @@ export function LeaderboardPodium({ entries, metric }: { entries: PodiumEntry[];
             <Slot
               key={entry.id}
               data-podium-rank={entry.rank}
-              {...(entry.profileUrl && { href: entry.profileUrl, rel: "noreferrer", target: "_blank" })}
+              {...(entry.profileUrl && { href: entry.profileUrl, rel: 'noreferrer', target: '_blank' })}
               className={cn(
                 'group flex min-w-0 basis-0 flex-1 max-w-[168px] flex-col items-center text-center outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl py-1',
                 style.slot,
@@ -133,21 +131,14 @@ export function LeaderboardPodium({ entries, metric }: { entries: PodiumEntry[];
                   className="mt-1 inline-flex items-baseline justify-center gap-1 whitespace-nowrap"
                   title={`${entry.tokens.toLocaleString('zh-CN')} Token`}
                 >
-                  <span
-                    className="font-din text-base/6 font-bold text-primary tabular-nums sm:text-lg/6"
-                  >
+                  <span className="font-din text-base/6 font-bold text-primary tabular-nums sm:text-lg/6">
                     {compactTokens}
                   </span>
                   <span className="font-din text-sm text-muted">Token</span>
                 </div>
               ) : (
-                <div
-                  className="mt-1 whitespace-nowrap"
-                  title={formattedCost}
-                >
-                  <span
-                    className="font-din text-base/6 font-bold text-primary tabular-nums sm:text-lg/6"
-                  >
+                <div className="mt-1 whitespace-nowrap" title={formattedCost}>
+                  <span className="font-din text-base/6 font-bold text-primary tabular-nums sm:text-lg/6">
                     {formattedCost}
                   </span>
                 </div>
@@ -177,10 +168,7 @@ export function LeaderboardPodium({ entries, metric }: { entries: PodiumEntry[];
 
 export function UserLeaderboardPodiumSkeleton() {
   return (
-    <div
-      aria-hidden="true"
-      className="px-3 pt-6 pb-5 sm:px-6 sm:pt-9 sm:pb-7 motion-safe:animate-pulse"
-    >
+    <div aria-hidden="true" className="px-3 pt-6 pb-5 sm:px-6 sm:pt-9 sm:pb-7 motion-safe:animate-pulse">
       <div className="mx-auto flex max-w-2xl items-end justify-center gap-2 sm:gap-10 md:gap-14">
         {[
           { avatar: 'size-[58px] sm:size-[70px]', offset: '' },
@@ -189,10 +177,7 @@ export function UserLeaderboardPodiumSkeleton() {
         ].map((slot, index) => (
           <div
             key={index}
-            className={cn(
-              'flex min-w-0 basis-0 flex-1 max-w-[168px] flex-col items-center py-1',
-              slot.offset,
-            )}
+            className={cn('flex min-w-0 basis-0 flex-1 max-w-[168px] flex-col items-center py-1', slot.offset)}
           >
             <div className={cn('rounded-full bg-surface-secondary', slot.avatar)} />
             <div className="mt-4 h-5 sm:h-6 w-20 rounded bg-surface-secondary" />

@@ -11,6 +11,8 @@ on:
       - 'package.json'
       - 'pnpm-lock.yaml'
       - '.github/workflows/tauri.yml'
+      - 'scripts/cargo.mjs'
+      - 'rust-toolchain.toml'
   workflow_dispatch:
     inputs:
       profile:
@@ -24,6 +26,32 @@ concurrency:
   group: tauri-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Linux native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
+      - name: Install Rust
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            apps/desktop-tauri/src-tauri
+            apps/desktop-tauri/tools/read-daily
+      # tauri-build 编译期会校验 frontendDist / resources / externalBin 存在，clippy 只需占位。
+      - name: Stub Tauri bundle inputs
+        working-directory: apps/desktop-tauri
+        run: |
+          mkdir -p dist/ui src-tauri/node-app src-tauri/binaries
+          touch "src-tauri/binaries/jusage-node-$(rustc -vV | sed -n 's/^host: //p')"
+      # dead_code 随平台 cfg 变化（部分函数只在 macOS 使用），不作为门禁。
+      - name: Clippy
+        run: node scripts/cargo.mjs clippy --all-targets --locked -- -D warnings -A dead_code
   native:
     name: Native ${{ matrix.target }}
     runs-on: ${{ matrix.os }}

@@ -25,7 +25,9 @@ function TokenComposition({ summary }: { summary: DashboardUsageSummary }) {
   return (
     <>
       <p className="flex flex-wrap items-baseline gap-x-2">
-        <strong className="font-din text-3xl/9 font-bold tabular-nums" title={formatTokensExact(totalTokens)}>{formatTokens(totalTokens)}</strong>
+        <strong className="font-din text-3xl/9 font-bold tabular-nums" title={formatTokensExact(totalTokens)}>
+          {formatTokens(totalTokens)}
+        </strong>
         <span className="text-sm text-muted">总 Token</span>
       </p>
       <CompositionBar total={totalTokens} segments={parts} hasShares={hasShares} />
@@ -38,7 +40,9 @@ function TokenComposition({ summary }: { summary: DashboardUsageSummary }) {
         hasShares={hasShares}
       />
       <p className="mt-3 text-sm/5 text-muted">
-        {knownTokens > totalTokens ? '上报分项之和超过总量，暂无可用占比。' : '总 Token = 输入 + 输出 + 缓存读 + 缓存写 + 其他'}
+        {knownTokens > totalTokens
+          ? '上报分项之和超过总量，暂无可用占比。'
+          : '总 Token = 输入 + 输出 + 缓存读 + 缓存写 + 其他'}
       </p>
     </>
   );
@@ -47,11 +51,19 @@ function TokenComposition({ summary }: { summary: DashboardUsageSummary }) {
 export function TokenDetails({ summary }: { summary: DashboardUsageSummary }) {
   return (
     <Popover>
-      <PopoverTrigger type="button" aria-label="查看总 Token 计算明细" className="inline-flex min-h-6 cursor-pointer items-center gap-1 rounded-sm text-muted transition-colors hover:bg-surface-secondary hover:text-foreground aria-expanded:bg-surface-secondary aria-expanded:text-foreground focus-visible:outline-2 focus-visible:outline-accent">
+      <PopoverTrigger
+        type="button"
+        aria-label="查看总 Token 计算明细"
+        className="inline-flex min-h-6 cursor-pointer items-center gap-1 rounded-sm text-muted transition-colors hover:bg-surface-secondary hover:text-foreground aria-expanded:bg-surface-secondary aria-expanded:text-foreground focus-visible:outline-2 focus-visible:outline-accent"
+      >
         总 Token
         <IconCircleChevronRight aria-hidden="true" className="size-4" stroke={1.75} />
       </PopoverTrigger>
-      <PopoverContent align="start" aria-label="总 Token 计算明细" className="web-chart-tooltip web-detail-surface block w-[28rem] max-w-[calc(100vw-2rem)] text-sm/5 ring-0">
+      <PopoverContent
+        align="start"
+        aria-label="总 Token 计算明细"
+        className="web-chart-tooltip web-detail-surface block w-[28rem] max-w-[calc(100vw-2rem)] text-sm/5 ring-0"
+      >
         <TokenComposition summary={summary} />
       </PopoverContent>
     </Popover>

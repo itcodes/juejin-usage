@@ -24,9 +24,7 @@ export interface AntigravitySubscriptionSnapshot {
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown>
-    : null;
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }
 
 function percent(value: unknown): number | null {
@@ -64,9 +62,8 @@ function pushLimit(
   quota: Record<string, unknown> | null,
 ): void {
   const remaining = percent(quota?.remainingFraction ?? quota?.remainingPercentage ?? quota?.remaining);
-  const used = remaining !== null
-    ? 100 - remaining
-    : percent(quota?.usedFraction ?? quota?.usedPercentage ?? quota?.usedPercent);
+  const used =
+    remaining !== null ? 100 - remaining : percent(quota?.usedFraction ?? quota?.usedPercentage ?? quota?.usedPercent);
   if (!quota || used === null) return;
   const cleanLabel = stripAntigravityEffortLabel(label);
   const cleanId = id.trim() || cleanLabel;

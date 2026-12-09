@@ -1,15 +1,8 @@
 import { LeaderboardEmptyState } from './UsageEmptyState';
 import { rankBadgeClass, rankNumberTone } from './leaderboard-styles';
-import type {
-  LeaderboardBoard,
-  LeaderboardMetric,
-  LeaderboardUserProfile,
-} from '@/lib/api';
+import type { LeaderboardBoard, LeaderboardMetric, LeaderboardUserProfile } from '@/lib/api';
 import { formatTokens } from '@/lib/format';
-import {
-  pinCurrentUserRows,
-  resolveLeaderboardCurrentUser,
-} from '@/lib/leaderboard';
+import { pinCurrentUserRows, resolveLeaderboardCurrentUser } from '@/lib/leaderboard';
 import { formatRankUsd, resolveRankUser } from '@web/lib/rank-view';
 import { cn } from '@web/lib/utils';
 import { UserLeaderboardAvatar } from './UserLeaderboardAvatar';
@@ -40,9 +33,7 @@ export function UserLeaderboardTable({
   profiles: Record<string, LeaderboardUserProfile>;
 }) {
   const rows = board?.rows ?? [];
-  const currentUser = hideFromLeaderboard
-    ? null
-    : resolveLeaderboardCurrentUser(board);
+  const currentUser = hideFromLeaderboard ? null : resolveLeaderboardCurrentUser(board);
   const displayRows = pinCurrentUserRows(rows, currentUser);
 
   if (rows.length === 0 && !currentUser) {
@@ -53,10 +44,7 @@ export function UserLeaderboardTable({
     <div className="pb-5 sm:pb-6">
       <div className="overflow-clip bg-white dark:bg-surface">
         <div
-          className={cn(
-            ROW_GRID,
-            'h-11 bg-[#fafafa] text-sm font-bold text-muted select-none dark:bg-white/[0.025]',
-          )}
+          className={cn(ROW_GRID, 'h-11 bg-[#fafafa] text-sm font-bold text-muted select-none dark:bg-white/[0.025]')}
         >
           <span className="text-center">#</span>
           <span>用户</span>
@@ -106,9 +94,7 @@ export function UserLeaderboardTable({
                       'text-center font-code leading-none tabular-nums',
                       rankBadgeClass(user.rank),
                       user.rank > 99 ? 'text-xs sm:text-sm' : 'text-sm sm:text-[15px]',
-                      pinned
-                        ? 'text-primary dark:text-[#4da3ff]'
-                        : rankNumberTone(user.rank),
+                      pinned ? 'text-primary dark:text-[#4da3ff]' : rankNumberTone(user.rank),
                     )}
                   >
                     {user.rank}
@@ -119,12 +105,7 @@ export function UserLeaderboardTable({
                       lazy={!pinned && user.rank > 10}
                       name={user.displayName}
                       src={user.avatarUrl}
-                      className={cn(
-                        'size-8 sm:size-9',
-                        pinned
-                          ? 'ring-1 ring-primary/40'
-                          : rankAvatarRing(user.rank),
-                      )}
+                      className={cn('size-8 sm:size-9', pinned ? 'ring-1 ring-primary/40' : rankAvatarRing(user.rank))}
                       fallbackClassName="text-xs sm:text-sm"
                     />
                     <a
@@ -147,9 +128,7 @@ export function UserLeaderboardTable({
                     title={formattedCost}
                     className={cn(
                       'text-right font-din text-xs whitespace-nowrap tabular-nums sm:text-[15px]',
-                      metric === 'cost'
-                        ? 'text-primary dark:text-[#4da3ff]'
-                        : 'text-foreground/75',
+                      metric === 'cost' ? 'text-primary dark:text-[#4da3ff]' : 'text-foreground/75',
                     )}
                   >
                     {formattedCost}
@@ -159,9 +138,7 @@ export function UserLeaderboardTable({
                     title={`${user.tokens.toLocaleString('zh-CN')} Token`}
                     className={cn(
                       'text-right font-din text-xs whitespace-nowrap tabular-nums sm:text-[15px]',
-                      metric === 'tokens'
-                        ? 'text-primary dark:text-[#4da3ff]'
-                        : 'text-foreground/75',
+                      metric === 'tokens' ? 'text-primary dark:text-[#4da3ff]' : 'text-foreground/75',
                     )}
                   >
                     {compactTokens}
@@ -176,21 +153,12 @@ export function UserLeaderboardTable({
   );
 }
 
-export function UserLeaderboardTableSkeleton({ label = "用户排行榜加载中" }: { label?: string } = {}) {
+export function UserLeaderboardTableSkeleton({ label = '用户排行榜加载中' }: { label?: string } = {}) {
   return (
-    <div
-      aria-label={label}
-      role="status"
-      className="pb-5 sm:pb-6 motion-safe:animate-pulse"
-    >
+    <div aria-label={label} role="status" className="pb-5 sm:pb-6 motion-safe:animate-pulse">
       <span className="sr-only">{label}</span>
       <div className="overflow-clip bg-white dark:bg-surface">
-        <div
-          className={cn(
-            ROW_GRID,
-            'h-11 bg-[#fafafa] dark:bg-white/[0.025]',
-          )}
-        >
+        <div className={cn(ROW_GRID, 'h-11 bg-[#fafafa] dark:bg-white/[0.025]')}>
           <span className="mx-auto h-3 w-4 rounded bg-surface-secondary" />
           <span className="h-3 w-10 rounded bg-surface-secondary" />
           <span className="ml-auto h-3 w-12 rounded bg-surface-secondary" />

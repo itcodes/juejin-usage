@@ -30,10 +30,12 @@ export function ClaudeSubscriptionCard() {
     requestInFlight.current = true;
     setLoading(true);
     try {
-      setSnapshot(await subscriptionApi.getClaudeSubscription({
-        allowCredentialAccess: true,
-        forceRefresh,
-      }));
+      setSnapshot(
+        await subscriptionApi.getClaudeSubscription({
+          allowCredentialAccess: true,
+          forceRefresh,
+        }),
+      );
     } catch {
       setSnapshot({
         ...INITIAL_SNAPSHOT,
@@ -63,18 +65,14 @@ export function ClaudeSubscriptionCard() {
             color: '#7dcf00',
             poolKey: subscriptionPoolKey('Claude Code CLI', { label: '5h' }),
             label: '5h',
-            remainingPercent: snapshot.fiveHour
-              ? claudeRemainingPercent(snapshot.fiveHour.usedPercent)
-              : null,
+            remainingPercent: snapshot.fiveHour ? claudeRemainingPercent(snapshot.fiveHour.usedPercent) : null,
             resetsAt: snapshot.fiveHour?.resetsAt,
           },
           {
             color: '#2b7eff',
             poolKey: subscriptionPoolKey('Claude Code CLI', { label: '7d' }),
             label: '7d',
-            remainingPercent: snapshot.sevenDay
-              ? claudeRemainingPercent(snapshot.sevenDay.usedPercent)
-              : null,
+            remainingPercent: snapshot.sevenDay ? claudeRemainingPercent(snapshot.sevenDay.usedPercent) : null,
             resetsAt: snapshot.sevenDay?.resetsAt,
           },
         ],

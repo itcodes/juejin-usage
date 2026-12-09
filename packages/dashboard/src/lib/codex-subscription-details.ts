@@ -9,7 +9,8 @@ export function codexSubscriptionDetails(snapshot: CodexSubscriptionSnapshot): S
   const weeklyReset = subscriptionAbsoluteTime(snapshot.weekly?.resetsAt);
   const monthlyReset = subscriptionAbsoluteTime(snapshot.monthly?.resetsAt);
   if (snapshot.resetCredits) rows.push({ label: '重置卡', value: `${snapshot.resetCredits.availableCount} 张` });
-  if (typeof balance === 'number' && Number.isFinite(balance)) rows.push({ label: '积分余额', value: `${balance.toFixed(2)} 积分` });
+  if (typeof balance === 'number' && Number.isFinite(balance))
+    rows.push({ label: '积分余额', value: `${balance.toFixed(2)} 积分` });
   if (sessionReset) rows.push({ label: '会话重置时间', value: sessionReset });
   if (weeklyReset) rows.push({ label: '每周重置时间', value: weeklyReset });
   if (monthlyReset) rows.push({ label: '每月重置时间', value: monthlyReset });

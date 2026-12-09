@@ -6,7 +6,10 @@ export function nativeAuthHeaders(provider: RouterProvider, key: string): Record
   if (provider.protocol === 'gemini' && provider.auth.kind !== 'oauth') return { 'x-goog-api-key': key };
   if (provider.protocol !== 'messages') return { authorization: `Bearer ${key}` };
   const bearer = provider.auth.kind === 'oauth' || provider.preset?.startsWith('glm-');
-  return { 'anthropic-version': '2023-06-01', [bearer ? 'authorization' : 'x-api-key']: bearer ? `Bearer ${key}` : key };
+  return {
+    'anthropic-version': '2023-06-01',
+    [bearer ? 'authorization' : 'x-api-key']: bearer ? `Bearer ${key}` : key,
+  };
 }
 
 export function glmErrorStatus(value: unknown): number | null {
@@ -22,18 +25,44 @@ export function glmErrorStatus(value: unknown): number | null {
  * Inspect only small JSON responses; preserve large replies and SSE as streams. */
 export async function normalizeGlmReply(upstream: IncomingMessage): Promise<{ status: number; stream: Readable }> {
   const status = upstream.statusCode ?? 502;
-  if (status !== 200 || !upstream.headers['content-type']?.includes('application/json') || upstream.headers['content-encoding']) return { status, stream: upstream };
+  if (
+    status !== 200 ||
+    !upstream.headers['content-type']?.includes('application/json') ||
+    upstream.headers['content-encoding']
+  )
+    return { status, stream: upstream };
   const iterator = upstream.iterator({ destroyOnReturn: false });
-  const chunks: Buffer[] = []; let size = 0; let complete = false;
+  const chunks: Buffer[] = [];
+  let size = 0;
+  let complete = false;
   while (size <= 65536) {
-    const part = await iterator.next(); if (part.done) { complete = true; break; }
-    const chunk = Buffer.from(part.value); chunks.push(chunk); size += chunk.length;
+    const part = await iterator.next();
+    if (part.done) {
+      complete = true;
+      break;
+    }
+    const chunk = Buffer.from(part.value);
+    chunks.push(chunk);
+    size += chunk.length;
   }
   if (complete) {
     try {
       const error = glmErrorStatus(JSON.parse(Buffer.concat(chunks).toString('utf8')));
-      if (error) { upstream.destroy(); return { status: error, stream: Readable.from([]) }; }
-    } catch { /* A native non-envelope response passes unchanged. */ }
+      if (error) {
+        upstream.destroy();
+        return { status: error, stream: Readable.from([]) };
+      }
+    } catch {
+      /* A native non-envelope response passes unchanged. */
+    }
   }
-  return { status, stream: Readable.from((async function* () { yield* chunks; for await (const part of iterator) yield part; })()) };
+  return {
+    status,
+    stream: Readable.from(
+      (async function* () {
+        yield* chunks;
+        for await (const part of iterator) yield part;
+      })(),
+    ),
+  };
 }

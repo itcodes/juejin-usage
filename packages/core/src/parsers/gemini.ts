@@ -6,12 +6,7 @@ import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { geminiTmpDir } from '../paths.js';
 import { resolveProjectName } from '../project-name.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  computeTotalTokens,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, computeTotalTokens, type BucketAccumulator } from './shared.js';
 
 export const GEMINI_COLLECTOR = 'gemini-cli';
 
@@ -113,10 +108,7 @@ export function diffGeminiTotals(
       current.cache_creation_input_tokens - previous.cache_creation_input_tokens,
     ),
     output_tokens: Math.max(0, current.output_tokens - previous.output_tokens),
-    reasoning_output_tokens: Math.max(
-      0,
-      current.reasoning_output_tokens - previous.reasoning_output_tokens,
-    ),
+    reasoning_output_tokens: Math.max(0, current.reasoning_output_tokens - previous.reasoning_output_tokens),
     total_tokens: Math.max(0, current.total_tokens - previous.total_tokens),
   };
   return isAllZero(delta) ? null : delta;
@@ -254,11 +246,7 @@ export async function parseGeminiIncremental(
     if (!st?.isFile()) continue;
 
     const prev = fileCursors[filePath] as GeminiFileCursor | undefined;
-    const unchanged =
-      prev &&
-      prev.inode === st.ino &&
-      prev.size === st.size &&
-      prev.mtimeMs === st.mtimeMs;
+    const unchanged = prev && prev.inode === st.ino && prev.size === st.size && prev.mtimeMs === st.mtimeMs;
     if (unchanged) continue;
 
     const record = readRecords(filePath);
@@ -266,8 +254,7 @@ export async function parseGeminiIncremental(
 
     const project = projectFromDirectories(record.directories);
     const begin = prev && prev.inode === st.ino ? (prev.lastIndex ?? -1) + 1 : 0;
-    let totals: GeminiTotals | null =
-      prev && prev.inode === st.ino ? (prev.lastTotals ?? null) : null;
+    let totals: GeminiTotals | null = prev && prev.inode === st.ino ? (prev.lastTotals ?? null) : null;
     let lastModel = prev?.lastModel ?? 'unknown';
 
     const messages = record.messages;
@@ -306,15 +293,7 @@ export async function parseGeminiIncremental(
       if (!delta) continue;
 
       const tokenDelta: TokenTotals = { ...delta, conversation_count: 1 };
-      accumulateBucket(
-        bucketState,
-        'gemini',
-        lastModel || 'unknown',
-        project,
-        hourStart,
-        tokenDelta,
-        GEMINI_COLLECTOR,
-      );
+      accumulateBucket(bucketState, 'gemini', lastModel || 'unknown', project, hourStart, tokenDelta, GEMINI_COLLECTOR);
       eventsParsed += 1;
     }
 

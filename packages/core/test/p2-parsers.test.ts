@@ -126,10 +126,7 @@ test('parseClineIncremental reads current SDK session metrics incrementally', as
         messages_path: 'session-1.messages.json',
       }),
     );
-    await writeFile(
-      messagesPath,
-      JSON.stringify({ version: 1, updated_at: '2026-09-20T08:16:00.000Z', messages }),
-    );
+    await writeFile(messagesPath, JSON.stringify({ version: 1, updated_at: '2026-09-20T08:16:00.000Z', messages }));
 
     assert.equal(isSyncSourcePresent('cline'), true);
     const first = await parseClineIncremental({}, SINCE);
@@ -168,10 +165,7 @@ test('parseClineIncremental reads current SDK session metrics incrementally', as
       },
       content: [],
     });
-    await writeFile(
-      messagesPath,
-      JSON.stringify({ version: 1, updated_at: '2026-09-20T08:31:00.000Z', messages }),
-    );
+    await writeFile(messagesPath, JSON.stringify({ version: 1, updated_at: '2026-09-20T08:31:00.000Z', messages }));
 
     const appended = await parseClineIncremental(first.cursors, SINCE);
     assert.equal(appended.result.eventsParsed, 1);
@@ -203,13 +197,15 @@ test('parseClineIncremental skips invalid SDK artifacts and events before statsS
       join(oldDir, 'old.messages.json'),
       JSON.stringify({
         version: 1,
-        messages: [{
-          id: 'old-message',
-          role: 'assistant',
-          ts: Date.parse('2025-01-01T00:00:00.000Z'),
-          modelInfo: { id: 'deepseek-chat' },
-          metrics: { inputTokens: 10, outputTokens: 5 },
-        }],
+        messages: [
+          {
+            id: 'old-message',
+            role: 'assistant',
+            ts: Date.parse('2025-01-01T00:00:00.000Z'),
+            modelInfo: { id: 'deepseek-chat' },
+            metrics: { inputTokens: 10, outputTokens: 5 },
+          },
+        ],
       }),
     );
 
@@ -382,10 +378,7 @@ test('parseWorkbuddyIncremental derives project from entry cwd and rescans legac
     assert.equal(result.eventsParsed, 1);
     assert.equal(result.buckets[0]!.source, 'workbuddy');
     assert.equal(result.buckets[0]!.project, 'wb-demo');
-    assert.equal(
-      (cursors as { workbuddy?: { cwdProjects?: boolean } }).workbuddy?.cwdProjects,
-      true,
-    );
+    assert.equal((cursors as { workbuddy?: { cwdProjects?: boolean } }).workbuddy?.cwdProjects, true);
 
     // Marker present → incremental pass, no rescan flag.
     const second = await parseWorkbuddyIncremental(cursors, SINCE, {
@@ -452,11 +445,7 @@ test('parseWorkbuddyIncremental resolves JSONL projects via sessions.cwd', async
   try {
     const db = new DatabaseSync(join(home, 'workbuddy.db'));
     db.exec('CREATE TABLE sessions (id TEXT PRIMARY KEY, model TEXT, cwd TEXT)');
-    db.prepare('INSERT INTO sessions (id, model, cwd) VALUES (?, ?, ?)').run(
-      'sess-a',
-      'wb-model',
-      '/Users/me/wb-app',
-    );
+    db.prepare('INSERT INTO sessions (id, model, cwd) VALUES (?, ?, ?)').run('sess-a', 'wb-model', '/Users/me/wb-app');
     db.close();
 
     const projects = join(home, 'projects');
@@ -497,17 +486,11 @@ test('parseWorkbuddyIncremental sqlite fallback uses queried cwd', async () => {
   try {
     const db = new DatabaseSync(join(home, 'workbuddy.db'));
     db.exec('CREATE TABLE sessions (id TEXT PRIMARY KEY, model TEXT, cwd TEXT)');
-    db.exec(
-      'CREATE TABLE session_usage (session_id TEXT PRIMARY KEY, used INTEGER, updated_at INTEGER)',
-    );
-    const insertSession = db.prepare(
-      'INSERT INTO sessions (id, model, cwd) VALUES (?, ?, ?)',
-    );
+    db.exec('CREATE TABLE session_usage (session_id TEXT PRIMARY KEY, used INTEGER, updated_at INTEGER)');
+    const insertSession = db.prepare('INSERT INTO sessions (id, model, cwd) VALUES (?, ?, ?)');
     insertSession.run('s1', 'model-a', '/Users/me/wb-sql-app');
     insertSession.run('s2', 'model-b', '');
-    const insertUsage = db.prepare(
-      'INSERT INTO session_usage (session_id, used, updated_at) VALUES (?, ?, ?)',
-    );
+    const insertUsage = db.prepare('INSERT INTO session_usage (session_id, used, updated_at) VALUES (?, ?, ?)');
     const ts = Date.parse('2026-07-24T12:00:00.000Z');
     insertUsage.run('s1', 100, ts);
     insertUsage.run('s2', 50, ts);
@@ -577,16 +560,7 @@ test('parseCodebuddyIncremental subtracts cached tokens from prompt', async () =
 
 test('parseCodebuddyIncremental reads App / extension history messages', async () => {
   const root = await mkdtemp(join(tmpdir(), 'tud-cb-ext-'));
-  const messagesDir = join(
-    root,
-    'user-1',
-    'CodeBuddyIDE',
-    'user-1',
-    'history',
-    'ws-md5',
-    'sess-1',
-    'messages',
-  );
+  const messagesDir = join(root, 'user-1', 'CodeBuddyIDE', 'user-1', 'history', 'ws-md5', 'sess-1', 'messages');
   await mkdir(messagesDir, { recursive: true });
 
   // A real model call: usage lives in `extra` (serialized JSON string).
@@ -667,16 +641,7 @@ test('parseCodebuddyIncremental reads App / extension history messages', async (
 
 test('parseCodebuddyIncremental prefers statsSnapshot over lastStep usage', async () => {
   const root = await mkdtemp(join(tmpdir(), 'tud-cb-snapshot-'));
-  const messagesDir = join(
-    root,
-    'user-1',
-    'CodeBuddyIDE',
-    'user-1',
-    'history',
-    'ws-md5',
-    'sess-1',
-    'messages',
-  );
+  const messagesDir = join(root, 'user-1', 'CodeBuddyIDE', 'user-1', 'history', 'ws-md5', 'sess-1', 'messages');
   await mkdir(messagesDir, { recursive: true });
 
   // A reply whose agent loop ran many steps: `lastStep*` is only the final
@@ -728,16 +693,7 @@ test('parseCodebuddyIncremental prefers statsSnapshot over lastStep usage', asyn
 
 test('parseCodebuddyIncremental falls back to lastStep when snapshot is empty', async () => {
   const root = await mkdtemp(join(tmpdir(), 'tud-cb-snapshot-zero-'));
-  const messagesDir = join(
-    root,
-    'user-1',
-    'CodeBuddyIDE',
-    'user-1',
-    'history',
-    'ws-md5',
-    'sess-1',
-    'messages',
-  );
+  const messagesDir = join(root, 'user-1', 'CodeBuddyIDE', 'user-1', 'history', 'ws-md5', 'sess-1', 'messages');
   await mkdir(messagesDir, { recursive: true });
 
   await writeFile(
@@ -811,10 +767,7 @@ test('parseCodebuddyIncremental attributes plugin sessions via genie-history', a
   const genieRoot = join(root, 'genie');
   const convDir = join(genieRoot, pathB64, 'conversations', sessionId);
   await mkdir(convDir, { recursive: true });
-  await writeFile(
-    join(genieRoot, pathB64, 'current.json'),
-    JSON.stringify({ conversationId: sessionId }),
-  );
+  await writeFile(join(genieRoot, pathB64, 'current.json'), JSON.stringify({ conversationId: sessionId }));
 
   assert.equal(tryDecodeCodebuddyBase64Path(pathB64), cwd);
   const maps = loadCodebuddyEditorWorkspaceMaps({
@@ -899,10 +852,7 @@ test('loadCodebuddyEditorWorkspaceMaps reads current.json without conversations 
     CODEBUDDY_GENIE_HISTORY_ROOTS: root,
   });
   assert.equal(maps.sessionCwds.get(sessionId), cwd);
-  assert.equal(
-    maps.workspaceCwds.get(createHash('md5').update(cwd, 'utf8').digest('hex')),
-    cwd,
-  );
+  assert.equal(maps.workspaceCwds.get(createHash('md5').update(cwd, 'utf8').digest('hex')), cwd);
 });
 
 test('tryDecodeCodebuddyBase64Path accepts paths and rejects noise', () => {
@@ -911,10 +861,7 @@ test('tryDecodeCodebuddyBase64Path accepts paths and rejects noise', () => {
   assert.equal(tryDecodeCodebuddyBase64Path(Buffer.from(unix, 'utf8').toString('base64url')), unix);
   assert.equal(tryDecodeCodebuddyBase64Path(Buffer.from(unix, 'utf8').toString('base64')), unix);
   assert.equal(tryDecodeCodebuddyBase64Path(Buffer.from(win, 'utf8').toString('base64url')), win);
-  assert.equal(
-    tryDecodeCodebuddyBase64Path(Buffer.from(`${unix}/`, 'utf8').toString('base64url')),
-    unix,
-  );
+  assert.equal(tryDecodeCodebuddyBase64Path(Buffer.from(`${unix}/`, 'utf8').toString('base64url')), unix);
   assert.equal(tryDecodeCodebuddyBase64Path('3379f4bd-e71f-4e60-a935-387b53cba6a4'), null);
   assert.equal(tryDecodeCodebuddyBase64Path('short'), null);
   assert.equal(tryDecodeCodebuddyBase64Path('VSCode'), null);
@@ -1009,17 +956,7 @@ test('parseCodebuddyIncremental auto-loads genie-history maps from env', async (
   const sessionId = 'sess-autoload';
   const userId = '3379f4bd-e71f-4e60-a935-387b53cba6a4';
 
-  const messagesDir = join(
-    root,
-    'ext',
-    userId,
-    'VSCode',
-    userId,
-    'history',
-    workspaceId,
-    sessionId,
-    'messages',
-  );
+  const messagesDir = join(root, 'ext', userId, 'VSCode', userId, 'history', workspaceId, sessionId, 'messages');
   await mkdir(messagesDir, { recursive: true });
   await writeFile(
     join(messagesDir, 'auto.json'),

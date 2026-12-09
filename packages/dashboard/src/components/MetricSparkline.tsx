@@ -17,18 +17,10 @@ export function MetricSparkline({
   className?: string;
 }) {
   const gradientId = useId().replace(/:/g, '');
-  const points = useMemo(
-    () => values.filter((value) => Number.isFinite(value)),
-    [values],
-  );
+  const points = useMemo(() => values.filter((value) => Number.isFinite(value)), [values]);
 
   if (points.length < 2) {
-    return (
-      <div
-        aria-hidden="true"
-        className={className}
-      />
-    );
+    return <div aria-hidden="true" className={className} />;
   }
 
   const width = 64;

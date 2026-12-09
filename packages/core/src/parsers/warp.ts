@@ -12,12 +12,7 @@ import { join } from 'node:path';
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { resolveProjectName } from '../project-name.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  computeTotalTokens,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, computeTotalTokens, type BucketAccumulator } from './shared.js';
 import { queryDbJson, readSqliteWithSnapshot, sqliteTableExists } from './sqlite.js';
 
 export const WARP_COLLECTOR = 'warp';
@@ -52,18 +47,8 @@ export function warpDbPaths(env: NodeJS.ProcessEnv = process.env): string[] {
   const home = env.HOME?.trim() || homedir();
   const plat = platform();
   if (plat === 'darwin') {
-    const group = join(
-      home,
-      'Library',
-      'Group Containers',
-      '2BBY89MBSN.dev.warp',
-      'Library',
-      'Application Support',
-    );
-    return [
-      join(group, 'dev.warp.Warp-Stable', 'warp.sqlite'),
-      join(group, 'dev.warp.Warp-Preview', 'warp.sqlite'),
-    ];
+    const group = join(home, 'Library', 'Group Containers', '2BBY89MBSN.dev.warp', 'Library', 'Application Support');
+    return [join(group, 'dev.warp.Warp-Stable', 'warp.sqlite'), join(group, 'dev.warp.Warp-Preview', 'warp.sqlite')];
   }
   if (plat === 'win32') {
     const local = env.LOCALAPPDATA?.trim() || join(home, 'AppData', 'Local');
@@ -89,9 +74,7 @@ export function parseWarpTimestamp(raw: unknown): string | null {
   if (Number.isFinite(asNumber) && asNumber > 0) return parseWarpTimestamp(asNumber);
   const naive = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/.exec(trimmed);
   if (naive && !/[zZ]|[+-]\d{2}:?\d{2}$/.test(trimmed)) {
-    const d = new Date(
-      Date.UTC(+naive[1]!, +naive[2]! - 1, +naive[3]!, +naive[4]!, +naive[5]!, +naive[6]!),
-    );
+    const d = new Date(Date.UTC(+naive[1]!, +naive[2]! - 1, +naive[3]!, +naive[4]!, +naive[5]!, +naive[6]!));
     return d.toISOString();
   }
   const iso = new Date(trimmed);
@@ -186,9 +169,7 @@ function parseWarpRows(
     const usages = data?.conversation_usage_metadata?.token_usage;
     if (!Array.isArray(usages) || usages.length === 0) continue;
 
-    const tsIso =
-      parseWarpTimestamp(row.last_query_ts) ||
-      parseWarpTimestamp(row.last_modified_at);
+    const tsIso = parseWarpTimestamp(row.last_query_ts) || parseWarpTimestamp(row.last_modified_at);
     const hourStart = tsIso ? toUtcHalfHourStart(tsIso) : null;
     const inWindow = Boolean(hourStart && new Date(hourStart).getTime() >= sinceMs);
 

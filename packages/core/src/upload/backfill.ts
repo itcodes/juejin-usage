@@ -37,10 +37,7 @@ export function oldestSlotHour(slot: UploadSlotState): string | null {
 }
 
 /** Live lane cutoff: union of slot range and last 48h (the earlier timestamp). */
-export function liveCutoffIso(
-  slot: UploadSlotState,
-  nowMs = Date.now(),
-): string {
+export function liveCutoffIso(slot: UploadSlotState, nowMs = Date.now()): string {
   const recent = new Date(nowMs - LIVE_LOOKBACK_MS).toISOString();
   const slotOldest = oldestSlotHour(slot);
   return minIso(slotOldest, recent) ?? recent;
@@ -113,10 +110,7 @@ export function pruneBackfillItems(
 }
 
 export function backfillRetryDelayMs(attempts: number): number {
-  const idx = Math.min(
-    Math.max(attempts, 1) - 1,
-    BACKFILL_RETRY_LADDER_MS.length - 1,
-  );
+  const idx = Math.min(Math.max(attempts, 1) - 1, BACKFILL_RETRY_LADDER_MS.length - 1);
   return BACKFILL_RETRY_LADDER_MS[idx]!;
 }
 
@@ -198,18 +192,12 @@ export function selectDrainBatch(
   return { send, hold, rest };
 }
 
-export function applyIngestHold(
-  items: BackfillItem[],
-  nowMs = Date.now(),
-): BackfillItem[] {
+export function applyIngestHold(items: BackfillItem[], nowMs = Date.now()): BackfillItem[] {
   const nextRetryAt = new Date(nowMs + BACKFILL_HOLD_MS).toISOString();
   return items.map((item) => ({ ...item, nextRetryAt }));
 }
 
-export function applyBackfillFailure(
-  items: BackfillItem[],
-  nowMs = Date.now(),
-): BackfillItem[] {
+export function applyBackfillFailure(items: BackfillItem[], nowMs = Date.now()): BackfillItem[] {
   return items.map((item) => {
     const attempts = item.attempts + 1;
     return {
@@ -220,10 +208,7 @@ export function applyBackfillFailure(
   });
 }
 
-export function removeBackfillKeys(
-  items: BackfillItem[],
-  keys: Iterable<string>,
-): BackfillItem[] {
+export function removeBackfillKeys(items: BackfillItem[], keys: Iterable<string>): BackfillItem[] {
   const drop = new Set(keys);
   return items.filter((item) => !drop.has(item.key));
 }

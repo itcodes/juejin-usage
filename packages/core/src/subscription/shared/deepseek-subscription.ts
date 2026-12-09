@@ -38,9 +38,7 @@ export interface DeepSeekSubscriptionSnapshot {
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown>
-    : null;
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }
 
 function finiteNumber(value: unknown): number | null {
@@ -58,10 +56,7 @@ function formatCurrency(amount: number | null): string {
 }
 
 /** Normalize DeepSeek's `GET /user/balance` response into a single CNY balance window. */
-export function mapDeepSeekBalance(value: unknown): Pick<
-  DeepSeekSubscriptionSnapshot,
-  'planLabel' | 'limits'
-> {
+export function mapDeepSeekBalance(value: unknown): Pick<DeepSeekSubscriptionSnapshot, 'planLabel' | 'limits'> {
   const root = asRecord(value);
   if (!root) return { planLabel: null, limits: [] };
 
@@ -75,10 +70,12 @@ export function mapDeepSeekBalance(value: unknown): Pick<
         ? [root.balance]
         : [];
 
-  if (balances.length === 0
-    && finiteNumber(root.total_balance) === null
-    && finiteNumber(root.granted_balance) === null
-    && finiteNumber(root.topped_up_balance) === null) {
+  if (
+    balances.length === 0 &&
+    finiteNumber(root.total_balance) === null &&
+    finiteNumber(root.granted_balance) === null &&
+    finiteNumber(root.topped_up_balance) === null
+  ) {
     return { planLabel: null, limits: [] };
   }
 
@@ -87,28 +84,21 @@ export function mapDeepSeekBalance(value: unknown): Pick<
     .find((record) => record && String(record.currency ?? 'CNY').toUpperCase() === 'CNY');
 
   const totalBalance = finiteNumber(cnyRecord?.total_balance ?? cnyRecord?.totalBalance ?? root.total_balance);
-  const grantedBalance = finiteNumber(
-    cnyRecord?.granted_balance ?? cnyRecord?.grantedBalance ?? root.granted_balance,
-  );
+  const grantedBalance = finiteNumber(cnyRecord?.granted_balance ?? cnyRecord?.grantedBalance ?? root.granted_balance);
   const toppedUpBalance = finiteNumber(
     cnyRecord?.topped_up_balance ?? cnyRecord?.toppedUpBalance ?? root.topped_up_balance,
   );
 
-  const remaining = totalBalance ?? (grantedBalance !== null && toppedUpBalance !== null
-    ? grantedBalance + toppedUpBalance : null);
+  const remaining =
+    totalBalance ?? (grantedBalance !== null && toppedUpBalance !== null ? grantedBalance + toppedUpBalance : null);
 
   const total = totalBalance ?? remaining;
-  const description = remaining !== null
-    ? `余额 ${formatCurrency(remaining)}`
-    : null;
+  const description = remaining !== null ? `余额 ${formatCurrency(remaining)}` : null;
 
   const window: DeepSeekBalanceWindow = {
     id: 'balance-cny',
     label: 'CNY 余额',
-    usedPercent: boundedPercent(
-      total !== null && remaining !== null ? total - remaining : null,
-      total,
-    ),
+    usedPercent: boundedPercent(total !== null && remaining !== null ? total - remaining : null, total),
     description,
     remaining,
     total,

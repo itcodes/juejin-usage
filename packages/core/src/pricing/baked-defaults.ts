@@ -6,6 +6,5 @@
  * `~/.ai-usage/pricing-overlay.json`，下次启动先同步读盘再带超时拉网上。
  * 接口不可用时保留磁盘上一版；没有上一版时使用内置底表。
  */
-export const BAKED_PRICING_URL =
-  'https://api.juejin.cn/aiusage_api/functions/tud-pricing';
+export const BAKED_PRICING_URL = 'https://api.juejin.cn/aiusage_api/functions/tud-pricing';
 export const BAKED_PRICING_TTL_MS = 60_000;

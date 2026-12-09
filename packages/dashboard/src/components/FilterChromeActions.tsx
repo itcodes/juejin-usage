@@ -1,13 +1,6 @@
 import { syncFeedback } from '@/lib/sync-feedback';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import {
-  ArrowDownToLine,
-  ArrowsRotateRight,
-  CopyPicture,
-  Gear,
-  LogoGithub,
-  Printer,
-} from '@gravity-ui/icons';
+import { ArrowDownToLine, ArrowsRotateRight, CopyPicture, Gear, LogoGithub, Printer } from '@gravity-ui/icons';
 import { Button, Tooltip } from '@heroui/react';
 import { useNavigate } from '@tanstack/react-router';
 import { JuejinLoginConsentModal } from '@/components/JuejinLoginConsentModal';
@@ -135,10 +128,7 @@ export function FilterChromeActions() {
         }
         toastQueue.add(syncFeedback(result));
         // Electron IPC already pushes DATA_SYNCED; a second dispatch double-reloads charts.
-        if (
-          typeof (window as { tud?: { onDataSynced?: unknown } }).tud
-            ?.onDataSynced !== 'function'
-        ) {
+        if (typeof (window as { tud?: { onDataSynced?: unknown } }).tud?.onDataSynced !== 'function') {
           dispatchDataSynced();
         }
       } else {
@@ -158,11 +148,7 @@ export function FilterChromeActions() {
     <div className="flex items-center gap-1">
       {cliBackend ? <TauriUpdateAction className={linkJuejinBtn} /> : null}
       {cliBackend && linked === false ? (
-        <button
-          className={linkJuejinBtn}
-          onClick={() => setConsentOpen(true)}
-          type="button"
-        >
+        <button className={linkJuejinBtn} onClick={() => setConsentOpen(true)} type="button">
           <JuejinMark className="size-3.5" />
           关联掘金
         </button>
@@ -178,17 +164,9 @@ export function FilterChromeActions() {
         <>
           <DeviceFilterChromeAction />
           {hasUserData ? (
-            <ChromeAction
-              icon={<ArrowDownToLine className="size-4" />}
-              label="下载客户端"
-              onPress={openDownloadPage}
-            />
+            <ChromeAction icon={<ArrowDownToLine className="size-4" />} label="下载客户端" onPress={openDownloadPage} />
           ) : (
-            <button
-              className={linkJuejinBtn}
-              onClick={openDownloadPage}
-              type="button"
-            >
+            <button className={linkJuejinBtn} onClick={openDownloadPage} type="button">
               <ArrowDownToLine className="size-3.5" />
               下载客户端
             </button>
@@ -196,43 +174,23 @@ export function FilterChromeActions() {
         </>
       ) : null}
       {showDownloadEntry ? <WeChatSupportTrigger variant="chrome" /> : null}
-      <ChromeAction
-        icon={<LogoGithub className="size-4" />}
-        label="GitHub 仓库"
-        onPress={openGithubRepository}
-      />
-      <ChromeAction
-        icon={<Printer className="size-4" />}
-        label="打印小票"
-        onPress={() => dispatchOpenShare()}
-      />
+      <ChromeAction icon={<LogoGithub className="size-4" />} label="GitHub 仓库" onPress={openGithubRepository} />
+      <ChromeAction icon={<Printer className="size-4" />} label="打印小票" onPress={() => dispatchOpenShare()} />
       {!cliBackend && (
-        <ChromeAction
-          icon={<CopyPicture className="size-4" />}
-          label="用量卡片"
-          onPress={() => setEmbedOpen(true)}
-        />
+        <ChromeAction icon={<CopyPicture className="size-4" />} label="用量卡片" onPress={() => setEmbedOpen(true)} />
       )}
       {cliBackend ? (
         <>
           <ChromeAction
             disabled={busy}
-            icon={
-              <ArrowsRotateRight
-                className={cn('size-4', busy && 'animate-spin')}
-              />
-            }
+            icon={<ArrowsRotateRight className={cn('size-4', busy && 'animate-spin')} />}
             label={refreshLabel}
             onPress={() => {
               void refreshData();
             }}
           />
           {!hasAgentRouter() && (
-            <ChromeAction
-              icon={<Gear className="size-4" />}
-              label="设置"
-              onPress={() => dispatchOpenSettings()}
-            />
+            <ChromeAction icon={<Gear className="size-4" />} label="设置" onPress={() => dispatchOpenSettings()} />
           )}
         </>
       ) : null}

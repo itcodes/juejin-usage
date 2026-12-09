@@ -106,9 +106,10 @@ export function ModelProviderIcon({
   const src = ICONS[provider.icon];
   const isMonochrome = MONOCHROME_ICONS.has(provider.icon);
   if (!src) {
-    const initial = fallbackText?.match(/[a-z]/i)?.[0]?.toUpperCase()
-      ?? [...(fallbackText?.trim() || provider.label)][0]?.toUpperCase()
-      ?? '?';
+    const initial =
+      fallbackText?.match(/[a-z]/i)?.[0]?.toUpperCase() ??
+      [...(fallbackText?.trim() || provider.label)][0]?.toUpperCase() ??
+      '?';
     return (
       <span
         aria-hidden

@@ -14,10 +14,7 @@ import {
 } from '@heroui/react';
 import { ModelProviderIcon } from '@/components/ModelProviderIcon';
 import { StatusBanner } from '@/components/StatusBanner';
-import {
-  fetchPricingCatalog,
-  type PricingCatalogResponse,
-} from '@/lib/api';
+import { fetchPricingCatalog, type PricingCatalogResponse } from '@/lib/api';
 import { getModelProvider } from '@/lib/model-provider';
 import {
   DEFAULT_PRICING_SORT,
@@ -44,11 +41,7 @@ const TABLE_COLUMN_MIN_WIDTHS = {
   cache: 96,
 } as const;
 
-const SORTABLE_COLUMNS: ReadonlySet<PricingSortKey> = new Set([
-  'model',
-  'inputOutput',
-  'cache',
-]);
+const SORTABLE_COLUMNS: ReadonlySet<PricingSortKey> = new Set(['model', 'inputOutput', 'cache']);
 
 function formatPrice(value: number): string {
   if (!Number.isFinite(value) || value <= 0) return '$0';
@@ -66,11 +59,7 @@ function ModelSearchField({ onQueryChange }: { onQueryChange: (value: string) =>
   }, [onQueryChange, value]);
 
   return (
-    <SearchField
-      className="min-w-0 flex-1 text-xs sm:max-w-80"
-      variant="secondary"
-      onChange={setValue}
-    >
+    <SearchField className="min-w-0 flex-1 text-xs sm:max-w-80" variant="secondary" onChange={setValue}>
       <Label className="sr-only">模糊查询模型</Label>
       <SearchField.Group
         className={`${FILTER_CONTROL_HEIGHT} focus-within:!border-border focus-within:!outline-none focus-within:!ring-0 focus-within:!shadow-none`}
@@ -169,8 +158,8 @@ function ProviderSelect({
 }
 
 function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches,
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches,
   );
 
   useEffect(() => {
@@ -196,67 +185,64 @@ function MobilePricingList({ rows }: { rows: PricingCatalogResponse['models'] })
 
   return (
     <div className="w-full min-w-0 max-w-full overflow-hidden pb-2">
-      <Virtualizer
-        layout={ListLayout}
-        layoutOptions={{ gap: 4, rowHeight: 132 }}
-      >
+      <Virtualizer layout={ListLayout} layoutOptions={{ gap: 4, rowHeight: 132 }}>
         <ListBox
           aria-label="模型价格列表"
           className="box-border h-[calc(100vh-145px)] w-full min-w-0 max-w-full overflow-x-hidden overflow-y-auto !p-0"
           items={rows}
           selectionMode="none"
         >
-        {(row) => {
-          const provider = getModelProvider(row.model);
+          {(row) => {
+            const provider = getModelProvider(row.model);
 
-          return (
-            <ListBox.Item
-              className="box-border !h-[128px] !min-h-0 !w-full min-w-0 max-w-full !items-stretch rounded-xl border border-border/70 bg-surface !p-3 shadow-[rgba(0,0,0,0.08)_0px_1px_4px,rgba(0,0,0,0.04)_0px_0px_0px_1px] outline-none data-[focus-visible=true]:border-border data-[hovered=true]:bg-surface-secondary"
-              id={row.model}
-              textValue={`${getPricingModelName(row.model)} ${row.model}`}
-            >
-              <div className="flex min-w-0 flex-1 flex-col justify-between">
-                <div className="flex h-9 min-w-0 shrink-0 items-center gap-2">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-surface-secondary">
-                    <ModelProviderIcon provider={provider} size={20} />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate font-mono text-sm font-medium text-foreground">
-                      {getPricingModelName(row.model)}
+            return (
+              <ListBox.Item
+                className="box-border !h-[128px] !min-h-0 !w-full min-w-0 max-w-full !items-stretch rounded-xl border border-border/70 bg-surface !p-3 shadow-[rgba(0,0,0,0.08)_0px_1px_4px,rgba(0,0,0,0.04)_0px_0px_0px_1px] outline-none data-[focus-visible=true]:border-border data-[hovered=true]:bg-surface-secondary"
+                id={row.model}
+                textValue={`${getPricingModelName(row.model)} ${row.model}`}
+              >
+                <div className="flex min-w-0 flex-1 flex-col justify-between">
+                  <div className="flex h-9 min-w-0 shrink-0 items-center gap-2">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-surface-secondary">
+                      <ModelProviderIcon provider={provider} size={20} />
                     </span>
-                    {row.model.includes('/') ? (
-                      <span className="block truncate text-xs text-muted" title={row.model}>
-                        {row.model}
+                    <span className="min-w-0">
+                      <span className="block truncate font-mono text-sm font-medium text-foreground">
+                        {getPricingModelName(row.model)}
                       </span>
-                    ) : null}
-                  </span>
+                      {row.model.includes('/') ? (
+                        <span className="block truncate text-xs text-muted" title={row.model}>
+                          {row.model}
+                        </span>
+                      ) : null}
+                    </span>
+                  </div>
+                  <div className="grid min-w-0 grid-cols-2 gap-x-2 gap-y-1 border-t border-border/60 pt-2">
+                    <span className="inline-flex items-baseline gap-1 whitespace-nowrap text-xs tabular-nums">
+                      <span className="text-xs text-muted">输入</span>
+                      <span>{formatPrice(row.input)}</span>
+                      <span className="text-xs text-muted">/M</span>
+                    </span>
+                    <span className="inline-flex items-baseline gap-1 whitespace-nowrap text-xs tabular-nums">
+                      <span className="text-xs text-muted">输出</span>
+                      <span>{formatPrice(row.output)}</span>
+                      <span className="text-xs text-muted">/M</span>
+                    </span>
+                    <span className="inline-flex items-baseline gap-1 whitespace-nowrap text-xs tabular-nums">
+                      <span className="text-xs text-muted">缓存读</span>
+                      <span>{row.cacheRead > 0 ? formatPrice(row.cacheRead) : '-'}</span>
+                      <span className="text-xs text-muted">/M</span>
+                    </span>
+                    <span className="inline-flex items-baseline gap-1 whitespace-nowrap text-xs tabular-nums">
+                      <span className="text-xs text-muted">缓存写</span>
+                      <span>{row.cacheWrite > 0 ? formatPrice(row.cacheWrite) : '-'}</span>
+                      <span className="text-xs text-muted">/M</span>
+                    </span>
+                  </div>
                 </div>
-                <div className="grid min-w-0 grid-cols-2 gap-x-2 gap-y-1 border-t border-border/60 pt-2">
-                  <span className="inline-flex items-baseline gap-1 whitespace-nowrap text-xs tabular-nums">
-                    <span className="text-xs text-muted">输入</span>
-                    <span>{formatPrice(row.input)}</span>
-                    <span className="text-xs text-muted">/M</span>
-                  </span>
-                  <span className="inline-flex items-baseline gap-1 whitespace-nowrap text-xs tabular-nums">
-                    <span className="text-xs text-muted">输出</span>
-                    <span>{formatPrice(row.output)}</span>
-                    <span className="text-xs text-muted">/M</span>
-                  </span>
-                  <span className="inline-flex items-baseline gap-1 whitespace-nowrap text-xs tabular-nums">
-                    <span className="text-xs text-muted">缓存读</span>
-                    <span>{row.cacheRead > 0 ? formatPrice(row.cacheRead) : '-'}</span>
-                    <span className="text-xs text-muted">/M</span>
-                  </span>
-                  <span className="inline-flex items-baseline gap-1 whitespace-nowrap text-xs tabular-nums">
-                    <span className="text-xs text-muted">缓存写</span>
-                    <span>{row.cacheWrite > 0 ? formatPrice(row.cacheWrite) : '-'}</span>
-                    <span className="text-xs text-muted">/M</span>
-                  </span>
-                </div>
-              </div>
-            </ListBox.Item>
-          );
-        }}
+              </ListBox.Item>
+            );
+          }}
         </ListBox>
       </Virtualizer>
     </div>
@@ -354,10 +340,7 @@ export function PricingPage() {
     };
   }, [retryVersion]);
 
-  const directModels = useMemo(
-    () => filterDirectPricingCatalog(catalog?.models ?? []),
-    [catalog?.models],
-  );
+  const directModels = useMemo(() => filterDirectPricingCatalog(catalog?.models ?? []), [catalog?.models]);
 
   const providerOptions = useMemo(() => {
     const providers = new Map<string, ReturnType<typeof getModelProvider>>();
@@ -411,146 +394,143 @@ export function PricingPage() {
 
   return (
     <section className="space-y-3">
-      <div
-        aria-label="价格筛选条件"
-        className="flex w-full min-w-0 flex-wrap items-center gap-2"
-      >
+      <div aria-label="价格筛选条件" className="flex w-full min-w-0 flex-wrap items-center gap-2">
         <ModelSearchField onQueryChange={handleQueryChange} />
-        <ProviderSelect
-          options={providerOptions}
-          value={providerFilter}
-          onChange={handleProviderChange}
-        />
+        <ProviderSelect options={providerOptions} value={providerFilter} onChange={handleProviderChange} />
         <MobileSortSelect onChange={setSortDescriptor} value={sortDescriptor} />
       </div>
 
-      {isMobile ? <MobilePricingList rows={rows} /> : <Virtualizer
-        layout={TableLayout}
-        layoutOptions={{
-          headingHeight: TABLE_HEADER_HEIGHT,
-          rowHeight: 68,
-        }}
-      >
-        <Table className="table-size-small w-full min-w-0">
-          <Table.ScrollContainer className="min-w-0 overflow-x-hidden">
-            <Table.Content
-              aria-label="模型价格表"
-              className="h-[calc(100vh-145px)] w-full min-w-0 overflow-x-hidden overflow-y-auto"
-              sortDescriptor={sortDescriptor}
-              onSortChange={handleSortChange}
-            >
-              <Table.Header className="h-8 w-full">
-                <Table.Column
-                  allowsSorting
-                  className="align-middle px-1.5! py-2! sm:px-3!"
-                  defaultWidth="1fr"
-                  id="model"
-                  isRowHeader
-                  minWidth={TABLE_COLUMN_WIDTHS.modelMin}
-                >
-                  {({ sortDirection }) => (
-                    <Table.SortableColumnHeader className="h-full !gap-1 items-center" sortDirection={sortDirection}>
-                      模型
-                    </Table.SortableColumnHeader>
-                  )}
-                </Table.Column>
-                <Table.Column
-                  allowsSorting
-                  defaultWidth={TABLE_COLUMN_WIDTHS.inputOutput}
-                  id="inputOutput"
-                  minWidth={TABLE_COLUMN_MIN_WIDTHS.inputOutput}
-                  className="align-middle !min-w-0 !px-1.5 !py-2 sm:!px-3"
-                >
-                  {({ sortDirection }) => (
-                    <Table.SortableColumnHeader className="h-full !gap-1 items-center" sortDirection={sortDirection}>
-                      输入 / 输出
-                    </Table.SortableColumnHeader>
-                  )}
-                </Table.Column>
-                <Table.Column
-                  allowsSorting
-                  className="align-middle !min-w-0 !px-1.5 !py-2 sm:!px-3"
-                  defaultWidth={TABLE_COLUMN_WIDTHS.cache}
-                  id="cache"
-                  minWidth={TABLE_COLUMN_MIN_WIDTHS.cache}
-                >
-                  {({ sortDirection }) => (
-                    <Table.SortableColumnHeader className="h-full !gap-1 items-center" sortDirection={sortDirection}>
-                      缓存
-                    </Table.SortableColumnHeader>
-                  )}
-                </Table.Column>
-              </Table.Header>
-              <Table.Body
-                items={rows}
-                renderEmptyState={() => (
-                  <div className="flex min-h-48 flex-col items-center justify-center gap-1 text-center">
-                    <p className="text-sm font-medium">没有匹配的模型</p>
-                    <p className="text-xs text-muted">请尝试其他关键词</p>
-                  </div>
-                )}
+      {isMobile ? (
+        <MobilePricingList rows={rows} />
+      ) : (
+        <Virtualizer
+          layout={TableLayout}
+          layoutOptions={{
+            headingHeight: TABLE_HEADER_HEIGHT,
+            rowHeight: 68,
+          }}
+        >
+          <Table className="table-size-small w-full min-w-0">
+            <Table.ScrollContainer className="min-w-0 overflow-x-hidden">
+              <Table.Content
+                aria-label="模型价格表"
+                className="h-[calc(100vh-145px)] w-full min-w-0 overflow-x-hidden overflow-y-auto"
+                sortDescriptor={sortDescriptor}
+                onSortChange={handleSortChange}
               >
-                {(row) => {
-                  const provider = getModelProvider(row.model);
+                <Table.Header className="h-8 w-full">
+                  <Table.Column
+                    allowsSorting
+                    className="align-middle px-1.5! py-2! sm:px-3!"
+                    defaultWidth="1fr"
+                    id="model"
+                    isRowHeader
+                    minWidth={TABLE_COLUMN_WIDTHS.modelMin}
+                  >
+                    {({ sortDirection }) => (
+                      <Table.SortableColumnHeader className="h-full !gap-1 items-center" sortDirection={sortDirection}>
+                        模型
+                      </Table.SortableColumnHeader>
+                    )}
+                  </Table.Column>
+                  <Table.Column
+                    allowsSorting
+                    defaultWidth={TABLE_COLUMN_WIDTHS.inputOutput}
+                    id="inputOutput"
+                    minWidth={TABLE_COLUMN_MIN_WIDTHS.inputOutput}
+                    className="align-middle !min-w-0 !px-1.5 !py-2 sm:!px-3"
+                  >
+                    {({ sortDirection }) => (
+                      <Table.SortableColumnHeader className="h-full !gap-1 items-center" sortDirection={sortDirection}>
+                        输入 / 输出
+                      </Table.SortableColumnHeader>
+                    )}
+                  </Table.Column>
+                  <Table.Column
+                    allowsSorting
+                    className="align-middle !min-w-0 !px-1.5 !py-2 sm:!px-3"
+                    defaultWidth={TABLE_COLUMN_WIDTHS.cache}
+                    id="cache"
+                    minWidth={TABLE_COLUMN_MIN_WIDTHS.cache}
+                  >
+                    {({ sortDirection }) => (
+                      <Table.SortableColumnHeader className="h-full !gap-1 items-center" sortDirection={sortDirection}>
+                        缓存
+                      </Table.SortableColumnHeader>
+                    )}
+                  </Table.Column>
+                </Table.Header>
+                <Table.Body
+                  items={rows}
+                  renderEmptyState={() => (
+                    <div className="flex min-h-48 flex-col items-center justify-center gap-1 text-center">
+                      <p className="text-sm font-medium">没有匹配的模型</p>
+                      <p className="text-xs text-muted">请尝试其他关键词</p>
+                    </div>
+                  )}
+                >
+                  {(row) => {
+                    const provider = getModelProvider(row.model);
 
-                  return (
-                    <Table.Row id={row.model}>
-                      <Table.Cell>
-                        <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
-                          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-surface/70 sm:size-9">
-                            <ModelProviderIcon provider={provider} size={20} />
-                          </span>
-                          <span className="min-w-0">
-                            <span
-                              className="block truncate font-mono text-sm font-medium text-foreground"
-                              title={row.model}
-                            >
-                              {getPricingModelName(row.model)}
+                    return (
+                      <Table.Row id={row.model}>
+                        <Table.Cell>
+                          <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
+                            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-surface/70 sm:size-9">
+                              <ModelProviderIcon provider={provider} size={20} />
                             </span>
-                            {row.model.includes('/') ? (
-                              <span className="mt-0.5 block truncate text-xs text-muted" title={row.model}>
-                                {row.model}
+                            <span className="min-w-0">
+                              <span
+                                className="block truncate font-mono text-sm font-medium text-foreground"
+                                title={row.model}
+                              >
+                                {getPricingModelName(row.model)}
                               </span>
-                            ) : null}
-                          </span>
-                        </div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="flex flex-col items-start gap-1.5">
-                          <span className="inline-flex items-baseline gap-1 whitespace-nowrap text-sm tabular-nums">
-                            <span className="text-xs text-muted">输入</span>
-                            <span>{formatPrice(row.input)}</span>
-                            <span className="text-xs text-muted">/M</span>
-                          </span>
-                          <span className="inline-flex items-baseline gap-1 whitespace-nowrap text-sm tabular-nums">
-                            <span className="text-xs text-muted">输出</span>
-                            <span>{formatPrice(row.output)}</span>
-                            <span className="text-xs text-muted">/M</span>
-                          </span>
-                        </div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="flex flex-col items-start gap-1.5">
-                          <span className="inline-flex items-baseline gap-1 whitespace-nowrap text-sm tabular-nums">
-                            <span className="text-xs text-muted">缓存读</span>
-                            <span>{row.cacheRead > 0 ? formatPrice(row.cacheRead) : '-'}</span>
-                            <span className="text-xs text-muted">/M</span>
-                          </span>
-                          <span className="inline-flex items-baseline gap-1 whitespace-nowrap text-sm tabular-nums">
-                            <span className="text-xs text-muted">缓存写</span>
-                            <span>{row.cacheWrite > 0 ? formatPrice(row.cacheWrite) : '-'}</span>
-                            <span className="text-xs text-muted">/M</span>
-                          </span>
-                        </div>
-                      </Table.Cell>
-                    </Table.Row>
-                  );
-                }}
-              </Table.Body>
-            </Table.Content>
-          </Table.ScrollContainer>
-        </Table>
-      </Virtualizer>}
+                              {row.model.includes('/') ? (
+                                <span className="mt-0.5 block truncate text-xs text-muted" title={row.model}>
+                                  {row.model}
+                                </span>
+                              ) : null}
+                            </span>
+                          </div>
+                        </Table.Cell>
+                        <Table.Cell>
+                          <div className="flex flex-col items-start gap-1.5">
+                            <span className="inline-flex items-baseline gap-1 whitespace-nowrap text-sm tabular-nums">
+                              <span className="text-xs text-muted">输入</span>
+                              <span>{formatPrice(row.input)}</span>
+                              <span className="text-xs text-muted">/M</span>
+                            </span>
+                            <span className="inline-flex items-baseline gap-1 whitespace-nowrap text-sm tabular-nums">
+                              <span className="text-xs text-muted">输出</span>
+                              <span>{formatPrice(row.output)}</span>
+                              <span className="text-xs text-muted">/M</span>
+                            </span>
+                          </div>
+                        </Table.Cell>
+                        <Table.Cell>
+                          <div className="flex flex-col items-start gap-1.5">
+                            <span className="inline-flex items-baseline gap-1 whitespace-nowrap text-sm tabular-nums">
+                              <span className="text-xs text-muted">缓存读</span>
+                              <span>{row.cacheRead > 0 ? formatPrice(row.cacheRead) : '-'}</span>
+                              <span className="text-xs text-muted">/M</span>
+                            </span>
+                            <span className="inline-flex items-baseline gap-1 whitespace-nowrap text-sm tabular-nums">
+                              <span className="text-xs text-muted">缓存写</span>
+                              <span>{row.cacheWrite > 0 ? formatPrice(row.cacheWrite) : '-'}</span>
+                              <span className="text-xs text-muted">/M</span>
+                            </span>
+                          </div>
+                        </Table.Cell>
+                      </Table.Row>
+                    );
+                  }}
+                </Table.Body>
+              </Table.Content>
+            </Table.ScrollContainer>
+          </Table>
+        </Virtualizer>
+      )}
     </section>
   );
 }

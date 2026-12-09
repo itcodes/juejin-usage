@@ -7,8 +7,12 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@/components/DeviceFilterChromeAction": ["src/components/DeviceFilterChromeAction.tsx"],
-      "@/components/UsageCard": ["src/components/UsageCard.tsx"],
+      "@/components/DeviceFilterChromeAction": [
+        "src/components/DeviceFilterChromeAction.tsx"
+      ],
+      "@/components/UsageCard": [
+        "src/components/UsageCard.tsx"
+      ],
       "@/*": [
         "../../packages/dashboard/src/*"
       ],

@@ -1,14 +1,30 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { CodexSubscriptionSnapshot } from '@juejin-opensource/jusage-core/subscription/shared/codex-subscription';
-import { INITIAL_CODEX_SUBSCRIPTION_STATE, shouldRefreshCodexOnFocus, updateCodexSubscriptionState } from './codex-subscription-state.ts';
+import {
+  INITIAL_CODEX_SUBSCRIPTION_STATE,
+  shouldRefreshCodexOnFocus,
+  updateCodexSubscriptionState,
+} from './codex-subscription-state.ts';
 const ready: CodexSubscriptionSnapshot = {
-  status: 'ready', hasAccount: true, fetchedAt: 100, stale: false, planLabel: 'Plus',
-  fiveHour: { usedPercent: 20, resetsAt: 1800000000 }, weekly: null, message: null,
+  status: 'ready',
+  hasAccount: true,
+  fetchedAt: 100,
+  stale: false,
+  planLabel: 'Plus',
+  fiveHour: { usedPercent: 20, resetsAt: 1800000000 },
+  weekly: null,
+  message: null,
 };
 const unavailable: CodexSubscriptionSnapshot = {
-  status: 'unavailable', hasAccount: true, fetchedAt: null, stale: false, planLabel: 'Plus',
-  fiveHour: null, weekly: null, message: '暂时无法读取额度',
+  status: 'unavailable',
+  hasAccount: true,
+  fetchedAt: null,
+  stale: false,
+  planLabel: 'Plus',
+  fiveHour: null,
+  weekly: null,
+  message: '暂时无法读取额度',
 };
 test('focus retries transient failures and stale success, but waits on authentication failures', () => {
   assert.equal(shouldRefreshCodexOnFocus(unavailable), true);
@@ -38,6 +54,9 @@ test('renderer trusts account-aware main-process cache and its actual fetch time
 test('no-account responses hide card and cannot retain previous account allowances', () => {
   const loaded = updateCodexSubscriptionState(INITIAL_CODEX_SUBSCRIPTION_STATE, ready, 100);
   for (const status of ['not-signed-in', 'unsupported-account', 'not-installed'] as const) {
-    assert.deepEqual(updateCodexSubscriptionState(loaded, { ...unavailable, hasAccount: false, status }, 200), INITIAL_CODEX_SUBSCRIPTION_STATE);
+    assert.deepEqual(
+      updateCodexSubscriptionState(loaded, { ...unavailable, hasAccount: false, status }, 200),
+      INITIAL_CODEX_SUBSCRIPTION_STATE,
+    );
   }
 });

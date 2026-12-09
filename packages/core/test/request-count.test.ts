@@ -23,9 +23,7 @@ async function requestHome(t: TestContext) {
     CLAUDE_CONFIG_DIR: join(dir, '.claude'),
     OPENCODE_HOME: join(dir, 'opencode'),
   };
-  const previous = Object.fromEntries(
-    Object.keys(overrides).map((key) => [key, process.env[key]]),
-  );
+  const previous = Object.fromEntries(Object.keys(overrides).map((key) => [key, process.env[key]]));
   Object.assign(process.env, overrides);
   resetJsonlWalkCache();
   t.after(async () => {
@@ -65,12 +63,7 @@ test('Claude streaming, restart and truncation preserve one request per identity
   const folder = join(dir, '.claude/projects/sample-project');
   await mkdir(folder, { recursive: true });
   const file = join(folder, 'sample-session.jsonl');
-  await writeFile(
-    file,
-    claudeLine('msg-one') +
-      claudeLine('msg-one', 40) +
-      claudeLine('msg-two', 40),
-  );
+  await writeFile(file, claudeLine('msg-one') + claudeLine('msg-one', 40) + claudeLine('msg-two', 40));
   let cursors: CursorsFile = {};
   const first = await parseClaudeIncremental(cursors, since);
   assert.equal(aggregateLocalMetrics(first.result.buckets).requestCount, 2);
@@ -81,22 +74,11 @@ test('Claude streaming, restart and truncation preserve one request per identity
   assert.equal(aggregateLocalMetrics(stream.result.buckets).requestCount, 0);
   assert.equal(aggregateLocalMetrics(stream.result.buckets).outputTokens, 20);
   await writeFile(file, claudeLine('msg-one', 40));
-  assert.equal(
-    (await parseClaudeIncremental(cursors, since)).result.eventsParsed,
-    0,
-  );
+  assert.equal((await parseClaudeIncremental(cursors, since)).result.eventsParsed, 0);
   await appendFile(file, claudeLine('msg-one', 60));
-  assert.equal(
-    (await parseClaudeIncremental(cursors, since)).result.eventsParsed,
-    0,
-  );
+  assert.equal((await parseClaudeIncremental(cursors, since)).result.eventsParsed, 0);
   await appendFile(file, claudeLine(undefined));
-  assert.equal(
-    aggregateLocalMetrics(
-      (await parseClaudeIncremental(cursors, since)).result.buckets,
-    ).requestCount,
-    null,
-  );
+  assert.equal(aggregateLocalMetrics((await parseClaudeIncremental(cursors, since)).result.buckets).requestCount, null);
 });
 
 test('Codex duplicate cumulative notifications differ from equal-size real calls', async (t) => {
@@ -129,38 +111,19 @@ test('Codex duplicate cumulative notifications differ from equal-size real calls
         },
       },
     }) + '\n';
-  const meta =
-    JSON.stringify({ type: 'session_meta', payload: { id: 'sample-session' } }) +
-    '\n';
-  await writeFile(
-    file,
-    meta + codexEvent(100) + codexEvent(100) + codexEvent(200),
-  );
+  const meta = JSON.stringify({ type: 'session_meta', payload: { id: 'sample-session' } }) + '\n';
+  await writeFile(file, meta + codexEvent(100) + codexEvent(100) + codexEvent(200));
   let cursors: CursorsFile = {};
   const first = await parseCodexIncremental(cursors, since);
   assert.equal(aggregateLocalMetrics(first.result.buckets).requestCount, 2);
-  assert.equal(
-    aggregateLocalMetrics(first.result.buckets).uncachedInputTokens,
-    200,
-  );
+  assert.equal(aggregateLocalMetrics(first.result.buckets).uncachedInputTokens, 200);
   cursors = JSON.parse(JSON.stringify(cursors)) as CursorsFile;
   await appendFile(file, codexEvent(200));
-  assert.equal(
-    (await parseCodexIncremental(cursors, since)).result.eventsParsed,
-    0,
-  );
+  assert.equal((await parseCodexIncremental(cursors, since)).result.eventsParsed, 0);
   await appendFile(file, codexEvent(300, false));
-  assert.equal(
-    aggregateLocalMetrics(
-      (await parseCodexIncremental(cursors, since)).result.buckets,
-    ).requestCount,
-    null,
-  );
+  assert.equal(aggregateLocalMetrics((await parseCodexIncremental(cursors, since)).result.buckets).requestCount, null);
   await writeFile(file, meta + codexEvent(100));
-  assert.equal(
-    (await parseCodexIncremental(cursors, since)).result.eventsParsed,
-    0,
-  );
+  assert.equal((await parseCodexIncremental(cursors, since)).result.eventsParsed, 0);
 });
 
 test('OpenCode message edits count once and independent identical CSV rows count twice', async (t) => {
@@ -187,33 +150,19 @@ test('OpenCode message edits count once and independent identical CSV rows count
     );
   const cursors: CursorsFile = {};
   await writeMessage(2);
-  assert.equal(
-    aggregateLocalMetrics(
-      (await parseOpencodeIncremental(cursors, since)).result.buckets,
-    ).requestCount,
-    1,
-  );
+  assert.equal(aggregateLocalMetrics((await parseOpencodeIncremental(cursors, since)).result.buckets).requestCount, 1);
   await writeMessage(4);
-  const update = aggregateLocalMetrics(
-    (await parseOpencodeIncremental(cursors, since)).result.buckets,
-  );
+  const update = aggregateLocalMetrics((await parseOpencodeIncremental(cursors, since)).result.buckets);
   assert.equal(update.requestCount, 0);
   assert.equal(update.outputTokens, 2);
-  assert.equal(
-    (await parseOpencodeIncremental(cursors, since)).result.eventsParsed,
-    0,
-  );
-  const csv =
-    'Date,Model,Input (w/ Cache Write),Input (w/o Cache Write),Cache Read,Output Tokens,Total Tokens,Cost\n';
+  assert.equal((await parseOpencodeIncremental(cursors, since)).result.eventsParsed, 0);
+  const csv = 'Date,Model,Input (w/ Cache Write),Input (w/o Cache Write),Cache Read,Output Tokens,Total Tokens,Cost\n';
   const row = `${stamp},sample-model,40,10,60,2,102,0\n`;
   const buckets = recordsToBuckets(parseCursorCsv(csv + row + row), since);
   const metrics = aggregateLocalMetrics(buckets);
   assert.equal(metrics.requestCount, 2);
   assert.equal(metrics.cacheHitRate, 0.6);
-  assert.deepEqual(
-    recordsToBuckets(parseCursorCsv(csv + row + row), since),
-    buckets,
-  );
+  assert.deepEqual(recordsToBuckets(parseCursorCsv(csv + row + row), since), buckets);
 });
 
 test('range rescans replace request totals and subsequent incremental sync adds once', async (t) => {
@@ -227,8 +176,7 @@ test('range rescans replace request totals and subsequent incremental sync adds 
   config.statsSince = since;
   config.localCollectSince = since;
   await syncAll(dataDir, config, 'claude');
-  const readMetrics = async () =>
-    aggregateLocalMetrics(await loadRecentBuckets(dataDir, since));
+  const readMetrics = async () => aggregateLocalMetrics(await loadRecentBuckets(dataDir, since));
   assert.equal((await readMetrics()).requestCount, 1);
   await clearCursors(dataDir);
   await syncAll(dataDir, config, 'claude');

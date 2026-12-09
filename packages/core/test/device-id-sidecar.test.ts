@@ -4,12 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import {
-  loadConfig,
-  readStableDeviceId,
-  resolveOrCreateDeviceId,
-  writeStableDeviceId,
-} from '../src/config.js';
+import { loadConfig, readStableDeviceId, resolveOrCreateDeviceId, writeStableDeviceId } from '../src/config.js';
 import { configPath, stableDeviceIdPath } from '../src/paths.js';
 
 async function withIsolatedConfigHome<T>(fn: (home: string) => Promise<T>): Promise<T> {

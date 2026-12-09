@@ -1,11 +1,7 @@
 import { subscriptionAmounts, type SubscriptionAmounts } from './subscription-amounts.js';
 import { canonicalSubscriptionPlanLabel } from './subscription-plan.js';
 
-export type CopilotSubscriptionStatus =
-  | 'ready'
-  | 'not-installed'
-  | 'not-signed-in'
-  | 'temporarily-unavailable';
+export type CopilotSubscriptionStatus = 'ready' | 'not-installed' | 'not-signed-in' | 'temporarily-unavailable';
 
 export interface CopilotRateLimitWindow {
   amounts?: SubscriptionAmounts;
@@ -31,7 +27,7 @@ export interface CopilotSubscriptionSnapshot {
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown>
+    ? (value as Record<string, unknown>)
     : null;
 }
 
@@ -82,11 +78,11 @@ function readSnapshot(
   // Zero entitlement means this category is not allocated, not that it ran out.
   if (!unlimited && entitlement === 0) return null;
   const remaining = finiteNumber(snapshot.quota_remaining) ?? finiteNumber(snapshot.remaining);
-  const remainingPercent = boundedPercent(snapshot.percent_remaining) ?? (
-    entitlement !== null && entitlement > 0 && remaining !== null && remaining >= 0
-      ? boundedPercent(remaining / entitlement * 100)
-      : null
-  );
+  const remainingPercent =
+    boundedPercent(snapshot.percent_remaining) ??
+    (entitlement !== null && entitlement > 0 && remaining !== null && remaining >= 0
+      ? boundedPercent((remaining / entitlement) * 100)
+      : null);
   if (!unlimited && remainingPercent === null && !(entitlement !== null && entitlement > 0)) return null;
   const amounts = unlimited ? undefined : subscriptionAmounts(entitlement, undefined, remaining);
   return {
@@ -101,10 +97,7 @@ function readSnapshot(
 }
 
 /** Normalize the same internal entitlement response used by VS Code's Copilot dashboard. */
-export function mapCopilotSubscription(value: unknown): Pick<
-  CopilotSubscriptionSnapshot,
-  'planLabel' | 'limits'
-> {
+export function mapCopilotSubscription(value: unknown): Pick<CopilotSubscriptionSnapshot, 'planLabel' | 'limits'> {
   const root = asRecord(value);
   if (!root) return { planLabel: null, limits: [] };
   const planLabel = readPlanLabel(root);
@@ -112,17 +105,23 @@ export function mapCopilotSubscription(value: unknown): Pick<
   const snapshots = asRecord(root.quota_snapshots);
   const monthly = asRecord(root.monthly_quotas);
   const remaining = asRecord(root.limited_user_quotas);
-  const accountReset = parseTimestamp(root.quota_reset_date_utc)
-    ?? parseTimestamp(root.quota_reset_date)
-    ?? parseTimestamp(root.limited_user_reset_date);
+  const accountReset =
+    parseTimestamp(root.quota_reset_date_utc) ??
+    parseTimestamp(root.quota_reset_date) ??
+    parseTimestamp(root.limited_user_reset_date);
   const limits: CopilotRateLimitWindow[] = [];
 
   // Paid usage-based plans use premium_interactions; Free keeps chat and completions.
   for (const id of ['chat', 'premium_interactions', 'completions'] as const) {
     if (id !== 'premium_interactions' && usageBasedBilling && planLabel !== 'Free') continue;
-    const label = id === 'completions' ? 'Inline Suggestions'
-      : usageBasedBilling ? 'Credits'
-        : id === 'chat' ? 'Chat messages' : 'Premium requests';
+    const label =
+      id === 'completions'
+        ? 'Inline Suggestions'
+        : usageBasedBilling
+          ? 'Credits'
+          : id === 'chat'
+            ? 'Chat messages'
+            : 'Premium requests';
     const snapshot = asRecord(snapshots?.[id]);
     let limit = snapshot ? readSnapshot(snapshot, id, label, accountReset) : null;
     if (!snapshot && id !== 'premium_interactions') {
@@ -132,7 +131,7 @@ export function mapCopilotSubscription(value: unknown): Pick<
         limit = {
           id,
           label,
-          remainingPercent: boundedPercent(left / total * 100),
+          remainingPercent: boundedPercent((left / total) * 100),
           unlimited: false,
           amounts: subscriptionAmounts(total, undefined, left),
           resetsAt: accountReset,

@@ -15,11 +15,7 @@ export function TauriUpdateSettings() {
   if (!bridge) return null;
 
   const phase = status?.status ?? 'idle';
-  const busy =
-    phase === 'checking'
-    || phase === 'downloading'
-    || phase === 'downloaded'
-    || phase === 'installing';
+  const busy = phase === 'checking' || phase === 'downloading' || phase === 'downloaded' || phase === 'installing';
   // Check failures can be retried with the persistent check button.
   const updateAction = phase === 'error' ? null : getTauriUpdateToolbarAction(status);
   const latestVersion = getTauriLatestUpdateVersion(status);
@@ -83,9 +79,7 @@ export function TauriUpdateSettings() {
       </div>
       <div className="flex flex-col gap-2.5">
         <SettingsInfoRow label="当前版本" value={`v${status?.currentVersion ?? '—'}`} />
-        {latestVersion ? (
-          <SettingsInfoRow label="最新版本" value={`v${latestVersion}`} />
-        ) : null}
+        {latestVersion ? <SettingsInfoRow label="最新版本" value={`v${latestVersion}`} /> : null}
 
         {errorMessage ? (
           <Alert status="danger">
@@ -97,9 +91,7 @@ export function TauriUpdateSettings() {
           </Alert>
         ) : null}
 
-        {statusMessage ? (
-          <p className="text-xs text-muted">{statusMessage}</p>
-        ) : null}
+        {statusMessage ? <p className="text-xs text-muted">{statusMessage}</p> : null}
       </div>
     </Surface>
   );

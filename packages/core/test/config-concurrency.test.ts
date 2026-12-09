@@ -21,17 +21,20 @@ async function fixture(t: TestContext) {
     bucketStore: new BucketStore(),
   });
   return {
-    dir, config,
+    dir,
+    config,
     readSaved: async () => JSON.parse(await readFile(configPath(dir), 'utf8')) as TudConfig,
     disable: async () => {
       const response = await app.request('/functions/tud-config', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ juejin: {
-          enabled: false,
-          apiUrl: 'https://example.invalid/changed',
-          userName: 'saved by user',
-        } }),
+        body: JSON.stringify({
+          juejin: {
+            enabled: false,
+            apiUrl: 'https://example.invalid/changed',
+            userName: 'saved by user',
+          },
+        }),
       });
       assert.equal(response.status, 200);
     },
@@ -39,10 +42,13 @@ async function fixture(t: TestContext) {
 }
 
 async function writer(t: TestContext, dir: string, operation: string, rounds = 1) {
-  const child = fork(new URL('./fixtures/config-writer.js', import.meta.url),
-    [dir, operation, String(rounds)], { stdio: ['ignore', 'ignore', 'pipe', 'ipc'] });
+  const child = fork(new URL('./fixtures/config-writer.js', import.meta.url), [dir, operation, String(rounds)], {
+    stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
+  });
   let stderr = '';
-  child.stderr?.on('data', (chunk) => { stderr += String(chunk); });
+  child.stderr?.on('data', (chunk) => {
+    stderr += String(chunk);
+  });
   const exited = new Promise<void>((resolve) => child.once('exit', () => resolve()));
   t.after(async () => {
     if (child.exitCode === null && child.signalCode === null) child.kill();
@@ -52,24 +58,35 @@ async function writer(t: TestContext, dir: string, operation: string, rounds = 1
   let readyReject!: (error: Error) => void;
   let doneResolve!: () => void;
   let doneReject!: (error: Error) => void;
-  const ready = new Promise<void>((resolve, reject) => { readyResolve = resolve; readyReject = reject; });
-  const done = new Promise<void>((resolve, reject) => { doneResolve = resolve; doneReject = reject; });
+  const ready = new Promise<void>((resolve, reject) => {
+    readyResolve = resolve;
+    readyReject = reject;
+  });
+  const done = new Promise<void>((resolve, reject) => {
+    doneResolve = resolve;
+    doneReject = reject;
+  });
   // Child startup can fail before the caller begins awaiting completion.
   void done.catch(() => {});
-  child.on('error', (error) => { readyReject(error); doneReject(error); });
+  child.on('error', (error) => {
+    readyReject(error);
+    doneReject(error);
+  });
   child.on('message', (raw) => {
     const message = raw as { type: string; error?: string };
     if (message.type === 'ready') readyResolve();
     if (message.type === 'error') {
       const error = new Error(message.error);
-      readyReject(error); doneReject(error);
+      readyReject(error);
+      doneReject(error);
     }
   });
   child.on('exit', (code) => {
     if (code === 0) doneResolve();
     else {
       const error = new Error(`writer exited ${code}: ${stderr}`);
-      readyReject(error); doneReject(error);
+      readyReject(error);
+      doneReject(error);
     }
   });
   await ready;
@@ -77,7 +94,9 @@ async function writer(t: TestContext, dir: string, operation: string, rounds = 1
 }
 
 for (const operation of ['sync', 'upload']) {
-  test(`${operation} completion in another process preserves settings saved through the API`, { timeout: 15_000 }, async (t) => {
+  test(`${operation} completion in another process preserves settings saved through the API`, {
+    timeout: 15_000,
+  }, async (t) => {
     const f = await fixture(t);
     const child = await writer(t, f.dir, operation);
     await f.disable();
@@ -112,17 +131,15 @@ test('settings saved from an older snapshot preserve completed sync and upload t
 // Tracked in #140.
 test('concurrent settings, sync and upload writers retain settings and both timestamps', {
   timeout: 20_000,
-  skip: process.platform === 'win32'
-    ? 'rename over an open destination is not permitted on Windows'
-    : false,
+  skip: process.platform === 'win32' ? 'rename over an open destination is not permitted on Windows' : false,
 }, async (t) => {
   const f = await fixture(t);
-  const writers = await Promise.all(['settings', 'sync', 'upload'].map((operation) =>
-    writer(t, f.dir, operation, 12)));
+  const writers = await Promise.all(['settings', 'sync', 'upload'].map((operation) => writer(t, f.dir, operation, 12)));
   for (const child of writers) child.start();
   let finished = false;
-  const completed = Promise.all(writers.map((child) => child.done))
-    .finally(() => { finished = true; });
+  const completed = Promise.all(writers.map((child) => child.done)).finally(() => {
+    finished = true;
+  });
   try {
     // These reads deliberately do not take the lock. Atomic replacement must
     // keep config.json parseable even for non-cooperating readers.

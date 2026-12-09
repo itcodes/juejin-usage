@@ -5,13 +5,19 @@
 @source "../../../packages/dashboard/src";
 
 @layer base {
-  :where(button, a[href], [role="button"], [role="tab"], [role="option"], [role^="menuitem"]):not(:disabled, [aria-disabled="true"], [data-disabled]) {
+  :where(button, a[href], [role="button"], [role="tab"], [role="option"], [role^="menuitem"]):not(
+    :disabled,
+    [aria-disabled="true"],
+    [data-disabled]
+  ) {
     cursor: pointer;
   }
 }
 
 :root {
-  --font-dashboard-sans: "Geist Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-dashboard-sans:
+    "Geist Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei",
+    sans-serif;
   --primary: #1f80ff;
   --color-accent-400: color-mix(in srgb, var(--primary) 82%, white);
   --color-accent-500: var(--primary);
@@ -46,14 +52,16 @@
 }
 
 @theme {
-  --shadow-web-card: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-web-card:
+    0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-web-popover: 0 12px 32px -8px rgba(0, 0, 0, 0.14), 0 4px 10px -3px rgba(0, 0, 0, 0.06);
   --font-din: "DIN Alternate", "Arial Narrow", Arial, sans-serif;
   --font-code: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
 }
 
 .web-card-header {
-  background-image: radial-gradient(ellipse at top right, rgb(31 128 255 / 13%), transparent 62%),
+  background-image:
+    radial-gradient(ellipse at top right, rgb(31 128 255 / 13%), transparent 62%),
     linear-gradient(to bottom, rgb(31 128 255 / 3%), transparent);
 }
 
@@ -83,9 +91,13 @@
 }
 
 .web-primary-action:enabled:hover::before,
-a.web-primary-action:hover::before { opacity: 1; }
+a.web-primary-action:hover::before {
+  opacity: 1;
+}
 
-.web-primary-action:active::before { opacity: 0; }
+.web-primary-action:active::before {
+  opacity: 0;
+}
 
 .web-chart-tooltip {
   @apply rounded-2xl border border-border bg-surface text-foreground shadow-web-popover;
@@ -102,7 +114,7 @@ a.web-primary-action:hover::before { opacity: 1; }
 }
 
 [data-slot="tooltip-content"].web-overlay-motion {
-  --overlay-enter-scale: .9;
+  --overlay-enter-scale: 0.9;
   --overlay-enter-blur: 4px;
   transition-duration: 200ms;
 }
@@ -113,17 +125,21 @@ a.web-primary-action:hover::before { opacity: 1; }
 
 @media (prefers-reduced-motion: no-preference) {
   .web-overlay-motion:is([data-starting-style], [data-ending-style]) {
-    scale: var(--overlay-enter-scale, .95);
+    scale: var(--overlay-enter-scale, 0.95);
     filter: blur(var(--overlay-enter-blur, 2px));
   }
 
   .button-press-motion {
-    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease,
-      box-shadow 150ms ease, transform 420ms cubic-bezier(.4, 0, .2, 1);
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      transform 420ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .button-press-motion:active:not(:disabled, [aria-disabled="true"]) {
-    transform: scale(.98);
+    transform: scale(0.98);
     transition-duration: 150ms, 150ms, 150ms, 150ms, 220ms;
   }
 }
@@ -156,19 +172,56 @@ a.web-primary-action:hover::before { opacity: 1; }
 .download-name::before {
   @apply absolute top-1/2 left-1/2 -z-2 aspect-square w-[110%] content-[''];
   transform: translate(-50%, -50%);
-  background: conic-gradient(var(--surface-secondary) 0deg 155deg, #ffad7e 185deg, #ff80ab 235deg, #ad80ff 290deg, #639fff 335deg, var(--surface-secondary) 360deg);
+  background: conic-gradient(
+    var(--surface-secondary) 0deg 155deg,
+    #ffad7e 185deg,
+    #ff80ab 235deg,
+    #ad80ff 290deg,
+    #639fff 335deg,
+    var(--surface-secondary) 360deg
+  );
 }
 @media (prefers-reduced-motion: no-preference) {
-  .download-name::before { animation: download-ring-orbit 5s linear infinite; }
+  .download-name::before {
+    animation: download-ring-orbit 5s linear infinite;
+  }
 }
 .download-name::after {
   @apply absolute inset-0.5 -z-1 rounded-[inherit] bg-surface-secondary content-[''];
 }
 
-@keyframes download-ring-orbit { to { transform: translate(-50%, -50%) rotate(1turn); } }
-@keyframes download-name-zh { 0%, 47%, 100% { opacity: 1; } 50%, 97% { opacity: 0; } }
-@keyframes download-name-en { 0%, 47%, 100% { opacity: 0; } 50%, 97% { opacity: 1; } }
-@keyframes contributors-marquee { to { transform: translateX(-50%); } }
+@keyframes download-ring-orbit {
+  to {
+    transform: translate(-50%, -50%) rotate(1turn);
+  }
+}
+@keyframes download-name-zh {
+  0%,
+  47%,
+  100% {
+    opacity: 1;
+  }
+  50%,
+  97% {
+    opacity: 0;
+  }
+}
+@keyframes download-name-en {
+  0%,
+  47%,
+  100% {
+    opacity: 0;
+  }
+  50%,
+  97% {
+    opacity: 1;
+  }
+}
+@keyframes contributors-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
 
 .download-preview {
   background:
@@ -183,8 +236,7 @@ a.web-primary-action:hover::before { opacity: 1; }
 .dark .download-preview {
   background:
     radial-gradient(ellipse at 58% 0%, #b2b783, transparent 45%),
-    radial-gradient(ellipse at 0% 98%, #a2a76b, transparent 52%),
-    linear-gradient(125deg, #49755d, #456958 50%, #737957);
+    radial-gradient(ellipse at 0% 98%, #a2a76b, transparent 52%), linear-gradient(125deg, #49755d, #456958 50%, #737957);
 }
 
 .ui-codec {
@@ -233,7 +285,7 @@ a.web-primary-action:hover::before { opacity: 1; }
 
 @media (prefers-reduced-motion: no-preference) {
   .user-rank [data-podium-rank],
-  .user-rank-rows > li:nth-child(-n+6) {
+  .user-rank-rows > li:nth-child(-n + 6) {
     animation: user-rank-enter 220ms ease-out backwards;
   }
 
@@ -251,18 +303,32 @@ a.web-primary-action:hover::before { opacity: 1; }
 }
 
 @keyframes user-rank-enter {
-  from { opacity: 0; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes composition-bar-enter {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 @keyframes metric-bars-enter {
-  from { transform: scaleY(0); }
-  to { transform: scaleY(1); }
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
 }
 
 .usage-heatmap-placeholder {
@@ -271,13 +337,23 @@ a.web-primary-action:hover::before { opacity: 1; }
   width: min(calc(52 * var(--tile) - 4px), calc(round(down, calc(100% + 4px), var(--tile)) - 4px));
   height: calc(7 * var(--tile) - 4px);
   background: var(--surface-secondary);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect rx='4' style='width:calc(100%25 - 4px);height:calc(100%25 - 4px)'/%3E%3C/svg%3E") 0 0 / var(--tile) var(--tile) repeat;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect rx='4' style='width:calc(100%25 - 4px);height:calc(100%25 - 4px)'/%3E%3C/svg%3E")
+    0 0 / var(--tile) var(--tile) repeat;
 }
 
 @keyframes usage-heatmap-enter {
-  from { opacity: 0; transform: scale(.45); }
-  70% { transform: scale(1.07); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  70% {
+    transform: scale(1.07);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .usage-heatmap-motion [data-day] {
@@ -285,7 +361,9 @@ a.web-primary-action:hover::before { opacity: 1; }
   @variant motion-safe {
     animation: usage-heatmap-enter 210ms ease-out backwards;
     animation-delay: calc((var(--week) + var(--weekday)) * 6ms);
-    transition: scale 180ms ease-out, background-color 100ms;
+    transition:
+      scale 180ms ease-out,
+      background-color 100ms;
   }
 }
 
@@ -293,19 +371,31 @@ a.web-primary-action:hover::before { opacity: 1; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .usage-heatmap-motion:has([data-day]:hover) [data-day] {
     --distance: hypot(calc(var(--week) - var(--hover-week)), calc(var(--weekday) - var(--hover-day)));
-    scale: calc(1 + .16 * max(0, 1 - var(--distance) / 2.5));
+    scale: calc(1 + 0.16 * max(0, 1 - var(--distance) / 2.5));
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .usage-heatmap-tooltip {
-    transition: left 140ms cubic-bezier(0.22, 1, 0.36, 1), top 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      left 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      top 140ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .usage-heatmap-tooltip > div {
     transform-origin: bottom center;
-    transition: opacity 140ms ease-out, scale 140ms cubic-bezier(0.22, 1, 0.36, 1);
-    @starting-style { opacity: 0; scale: .96; }
+    transition:
+      opacity 140ms ease-out,
+      scale 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    @starting-style {
+      opacity: 0;
+      scale: 0.96;
+    }
   }
-  .usage-heatmap-tooltip[data-side="bottom"] > div { transform-origin: top center; }
-  .usage-heatmap-tooltip[data-closing] > div { opacity: 0; scale: .96; }
+  .usage-heatmap-tooltip[data-side="bottom"] > div {
+    transform-origin: top center;
+  }
+  .usage-heatmap-tooltip[data-closing] > div {
+    opacity: 0;
+    scale: 0.96;
+  }
 }

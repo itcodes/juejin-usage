@@ -6,22 +6,12 @@ import { existsSync } from 'node:fs';
 import { lock } from 'proper-lockfile';
 
 import type { TudConfig } from './types.js';
-import {
-  configPath,
-  petsDir,
-  resolveDataDir,
-  stableDeviceIdPath,
-  syncLogPath,
-} from './paths.js';
+import { configPath, petsDir, resolveDataDir, stableDeviceIdPath, syncLogPath } from './paths.js';
 import { appendJsonLog } from './debug-log.js';
 import { clearCursors } from './queue/index.js';
-import {
-  BAKED_PRICING_TTL_MS,
-  BAKED_PRICING_URL,
-} from './pricing/baked-defaults.js';
+import { BAKED_PRICING_TTL_MS, BAKED_PRICING_URL } from './pricing/baked-defaults.js';
 
-const DEVICE_ID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DEVICE_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function isDeviceId(value: string | null | undefined): boolean {
   return Boolean(value?.trim() && DEVICE_ID_RE.test(value.trim()));
@@ -122,10 +112,7 @@ export function alignLookbackFloors(
   config: TudConfig,
   opts?: { daysAgo?: number; nowMs?: number },
 ): { changed: boolean; collectExpanded: boolean } {
-  const daysAgo =
-    opts?.daysAgo != null && opts.daysAgo > 0
-      ? opts.daysAgo
-      : DEFAULT_STATS_SINCE_DAYS;
+  const daysAgo = opts?.daysAgo != null && opts.daysAgo > 0 ? opts.daysAgo : DEFAULT_STATS_SINCE_DAYS;
   const desired = daysAgoIso(daysAgo, opts?.nowMs);
   const desiredMs = Date.parse(desired);
   let changed = false;
@@ -161,15 +148,8 @@ export function bakedPricingConfig(): NonNullable<TudConfig['pricing']> {
 export function ensurePricingAligned(config: TudConfig): boolean {
   const desired = bakedPricingConfig();
   const cur = config.pricing;
-  const curTtl =
-    cur?.ttlMs != null && Number.isFinite(cur.ttlMs) && cur.ttlMs > 0
-      ? cur.ttlMs
-      : BAKED_PRICING_TTL_MS;
-  if (
-    cur == null ||
-    (cur.url ?? '') !== desired.url ||
-    curTtl !== desired.ttlMs
-  ) {
+  const curTtl = cur?.ttlMs != null && Number.isFinite(cur.ttlMs) && cur.ttlMs > 0 ? cur.ttlMs : BAKED_PRICING_TTL_MS;
+  if (cur == null || (cur.url ?? '') !== desired.url || curTtl !== desired.ttlMs) {
     config.pricing = desired;
     return true;
   }
@@ -211,10 +191,7 @@ function defaultConfig(dir: string, deviceId: string = randomUUID()): TudConfig 
  * Linked upload identity (`jau.` token). `token === deviceId` is the
  * unlinked placeholder and must not be used for cloud ingest / UI as linked.
  */
-export function resolveLinkedUserId(
-  deviceId: string,
-  token: string | null | undefined,
-): string | null {
+export function resolveLinkedUserId(deviceId: string, token: string | null | undefined): string | null {
   const trimmed = token?.trim() || null;
   if (!trimmed) return null;
   if (trimmed === deviceId.trim()) return null;
@@ -272,9 +249,7 @@ export function salvageIdentityFromCorruptConfig(raw: string): {
   deviceId?: string;
   token?: string;
 } {
-  const deviceId = /"deviceId"\s*:\s*"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"/i.exec(
-    raw,
-  )?.[1];
+  const deviceId = /"deviceId"\s*:\s*"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"/i.exec(raw)?.[1];
   const token = /"token"\s*:\s*"(jau\.[^"]+)"/.exec(raw)?.[1];
   return {
     ...(deviceId ? { deviceId } : {}),
@@ -294,11 +269,7 @@ export interface LoadConfigResult {
   recoveredFromCorrupt?: CorruptConfigRecovery;
 }
 
-async function recoverCorruptConfig(
-  dir: string,
-  path: string,
-  raw: string,
-): Promise<LoadConfigResult> {
+async function recoverCorruptConfig(dir: string, path: string, raw: string): Promise<LoadConfigResult> {
   const backupPath = `${path}.bak.${Date.now()}`;
   try {
     await rename(path, backupPath);
@@ -422,9 +393,7 @@ async function readPersistedConfig(dir: string): Promise<TudConfig | null> {
 
 const RENAME_RETRY_CODES = new Set(['EPERM', 'EACCES', 'EBUSY']);
 /** Backs off to ~5.7s total; a slow scanner outlasted a 0.8s ladder on CI. */
-const RENAME_RETRY_DELAYS_MS = [
-  5, 10, 20, 40, 80, 120, 160, 200, 250, 300, 400, 500, 600, 800, 1000, 1200,
-];
+const RENAME_RETRY_DELAYS_MS = [5, 10, 20, 40, 80, 120, 160, 200, 250, 300, 400, 500, 600, 800, 1000, 1200];
 
 /**
  * `rename` over an existing path is an atomic replace on POSIX, but on Windows
@@ -457,13 +426,17 @@ async function renameReplacing(from: string, to: string): Promise<void> {
 async function writeConfigUnlocked(dir: string, config: TudConfig): Promise<void> {
   const path = configPath(dir);
   const temporary = `${path}.${process.pid}.${randomUUID()}.tmp`;
-  const mode = await stat(path).then((info) => info.mode & 0o777).catch((error: NodeJS.ErrnoException) => {
-    if (error.code === 'ENOENT') return 0o600;
-    throw error;
-  });
+  const mode = await stat(path)
+    .then((info) => info.mode & 0o777)
+    .catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') return 0o600;
+      throw error;
+    });
   try {
     await writeFile(temporary, `${JSON.stringify(config, null, 2)}\n`, {
-      encoding: 'utf8', flag: 'wx', mode,
+      encoding: 'utf8',
+      flag: 'wx',
+      mode,
     });
     await renameReplacing(temporary, path);
   } finally {
@@ -479,23 +452,16 @@ function latestTimestamp(
 ): string | null | undefined {
   const persistedMs = Date.parse(persisted ?? '');
   const proposedMs = Date.parse(proposed ?? '');
-  return Number.isFinite(persistedMs) &&
-    (!Number.isFinite(proposedMs) || persistedMs > proposedMs)
-    ? persisted : proposed;
+  return Number.isFinite(persistedMs) && (!Number.isFinite(proposedMs) || persistedMs > proposedMs)
+    ? persisted
+    : proposed;
 }
 
-export async function touchStatsSince(
-  dir: string,
-  config: TudConfig,
-  opts?: { daysAgo?: number },
-): Promise<TudConfig> {
+export async function touchStatsSince(dir: string, config: TudConfig, opts?: { daysAgo?: number }): Promise<TudConfig> {
   let changed = false;
   let collectExpanded = false;
   if (!config.statsSince?.trim()) {
-    const daysAgo =
-      opts?.daysAgo != null && opts.daysAgo > 0
-        ? opts.daysAgo
-        : DEFAULT_STATS_SINCE_DAYS;
+    const daysAgo = opts?.daysAgo != null && opts.daysAgo > 0 ? opts.daysAgo : DEFAULT_STATS_SINCE_DAYS;
     config.statsSince = daysAgoIso(daysAgo);
     changed = true;
   }
@@ -537,7 +503,7 @@ async function setRuntimeTimestamp(
   await withConfigLock(dir, async () => {
     // Parsers/uploaders hold old snapshots across awaits. Never write their
     // settings back just to record completion of background work.
-    const persisted = await readPersistedConfig(dir) ?? { ...config };
+    const persisted = (await readPersistedConfig(dir)) ?? { ...config };
     persisted[field] = latestTimestamp(persisted[field], completedAt);
     await writeConfigUnlocked(dir, persisted);
     config[field] = persisted[field];

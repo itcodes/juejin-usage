@@ -1,20 +1,11 @@
 import type { QueueBucket, SyncStatus, TudConfig } from '../types.js';
 import { AggregateCache } from '../aggregate-cache.js';
 import { aggregateUsageSummary } from '../aggregate.js';
-import {
-  daysAgoIso,
-  isLocalRangeDays,
-  resolveLocalCollectSince,
-  saveConfig,
-} from '../config.js';
+import { daysAgoIso, isLocalRangeDays, resolveLocalCollectSince, saveConfig } from '../config.js';
 import { isClaudeHookConfigured } from '../hooks/claude.js';
 import { isCodexHookConfigured } from '../hooks/codex.js';
 import { notifyScriptPath, pollIntervalLabel, pollIntervalSeconds } from '../paths.js';
-import {
-  clearCursors,
-  loadRecentBuckets,
-  loadCursors,
-} from '../queue/index.js';
+import { clearCursors, loadRecentBuckets, loadCursors } from '../queue/index.js';
 import { bucketKey } from '../queue/keys.js';
 import {
   countClaudeRows,
@@ -98,10 +89,7 @@ export interface LocalApiDeps {
    * Shared sync runner (poll + notify + manual). When set, `runSync` uses it
    * so overlapping syncs coalesce instead of double-scanning.
    */
-  runSyncViaRunner?: (
-    reason: string,
-    source?: string,
-  ) => Promise<SyncResult[] & { cloudUpload?: CloudUploadOutcome }>;
+  runSyncViaRunner?: (reason: string, source?: string) => Promise<SyncResult[] & { cloudUpload?: CloudUploadOutcome }>;
   onSync?: (source?: string) => Promise<void>;
   onConfigChange?: (config: TudConfig) => void;
   /**
@@ -143,18 +131,14 @@ export function buildSyncStatus(
         rows: countClaudeRows(rows),
         hook: hooks.claude ? 'active' : 'failed',
         syncMode: hooks.claude ? 'hook' : 'poll',
-        ...(!hooks.claude
-          ? { message: `Hook 未注册成功，将使用定时轮询（${pollIntervalLabel()}）同步` }
-          : {}),
+        ...(!hooks.claude ? { message: `Hook 未注册成功，将使用定时轮询（${pollIntervalLabel()}）同步` } : {}),
       },
       codex: {
         status: 'ok',
         rows: countCodexRows(rows),
         hook: hooks.codex ? 'active' : 'failed',
         syncMode: hooks.codex ? 'hook' : 'poll',
-        ...(!hooks.codex
-          ? { message: `Hook 未注册成功，将使用定时轮询（${pollIntervalLabel()}）同步` }
-          : {}),
+        ...(!hooks.codex ? { message: `Hook 未注册成功，将使用定时轮询（${pollIntervalLabel()}）同步` } : {}),
       },
       cursor: {
         status: cursorError ? 'skipped' : 'ok',
@@ -187,11 +171,7 @@ export function buildSyncStatus(
         'Antigravity 读取 ~/.gemini/{antigravity,antigravity-ide,antigravity-cli}/brain transcript（估算 token），定时轮询同步',
         countAntigravityRows(rows),
       ),
-      openclaw: poll(
-        'openclaw',
-        'OpenClaw 读取 ~/.openclaw*/agents/*/sessions，定时轮询同步',
-        countOpenclawRows(rows),
-      ),
+      openclaw: poll('openclaw', 'OpenClaw 读取 ~/.openclaw*/agents/*/sessions，定时轮询同步', countOpenclawRows(rows)),
       autoclaw: poll(
         'autoclaw',
         'AutoClaw 读取 ~/.openclaw-autoclaw*/agents/*/sessions，定时轮询同步',
@@ -200,7 +180,11 @@ export function buildSyncStatus(
       hermes: poll('hermes', 'Hermes 读取 ~/.hermes/**/state.db，定时轮询同步', countHermesRows(rows)),
       zcode: poll('zcode', 'ZCode 读取 ~/.zcode/cli/db/db.sqlite，定时轮询同步', countZcodeRows(rows)),
       dsh: poll('dsh', 'DeepSeek Harness 读取 ~/.dsh/sessions/**/session.jsonl.zstd，定时轮询同步', countDshRows(rows)),
-      kinetaios: poll('kinetaios', 'KinetAios 读取其数据目录 history.db 的 cost_log（真实 USD），定时轮询同步', countKinetaiosRows(rows)),
+      kinetaios: poll(
+        'kinetaios',
+        'KinetAios 读取其数据目录 history.db 的 cost_log（真实 USD），定时轮询同步',
+        countKinetaiosRows(rows),
+      ),
       pi: poll('pi', 'pi 读取 ~/.pi/agent/sessions，定时轮询同步', countPiRows(rows)),
       'pi-desktop': poll(
         'pi-desktop',
@@ -221,11 +205,7 @@ export function buildSyncStatus(
         countClineRows(rows),
       ),
       amp: poll('amp', 'Amp 读取 ~/.local/share/amp/threads T-*.json，定时轮询同步', countAmpRows(rows)),
-      qwen: poll(
-        'qwen',
-        'Qwen Code 读取 ~/.qwen/tmp 会话 JSONL，定时轮询同步',
-        countQwenRows(rows),
-      ),
+      qwen: poll('qwen', 'Qwen Code 读取 ~/.qwen/tmp 会话 JSONL，定时轮询同步', countQwenRows(rows)),
       codebuddy: poll(
         'codebuddy',
         'CodeBuddy 读取 ~/.codebuddy/projects JSONL，定时轮询同步',
@@ -241,41 +221,21 @@ export function buildSyncStatus(
         'Grok Build 读取 ~/.grok/sessions updates.jsonl 高水位差分，定时轮询同步',
         countGrokRows(rows),
       ),
-      mimo: poll(
-        'mimo',
-        'Mimo 读取 mimocode.db（仅 mimo/xiaomi provider），定时轮询同步',
-        countMimoRows(rows),
-      ),
+      mimo: poll('mimo', 'Mimo 读取 mimocode.db（仅 mimo/xiaomi provider），定时轮询同步', countMimoRows(rows)),
       'every-code': poll(
         'every-code',
         'Every Code 读取 ~/.code/sessions rollout token_count 差分，定时轮询同步',
         countEveryCodeRows(rows),
       ),
-      omp: poll(
-        'omp',
-        'OMP 读取 ~/.omp/agent/sessions JSONL（与 pi 同目录时跳过），定时轮询同步',
-        countOmpRows(rows),
-      ),
-      'kilo-cli': poll(
-        'kilo-cli',
-        'Kilo CLI 读取 kilo.db SQLite message 表，定时轮询同步',
-        countKiloCliRows(rows),
-      ),
+      omp: poll('omp', 'OMP 读取 ~/.omp/agent/sessions JSONL（与 pi 同目录时跳过），定时轮询同步', countOmpRows(rows)),
+      'kilo-cli': poll('kilo-cli', 'Kilo CLI 读取 kilo.db SQLite message 表，定时轮询同步', countKiloCliRows(rows)),
       kilocode: poll(
         'kilocode',
         'Kilo Code 读取 VS Code globalStorage tasks/ui_messages.json，定时轮询同步',
         countKilocodeRows(rows),
       ),
-      goose: poll(
-        'goose',
-        'Goose 读取 sessions.db accumulated_* 累计差分，定时轮询同步',
-        countGooseRows(rows),
-      ),
-      zed: poll(
-        'zed',
-        'Zed 读取 threads.db BLOB 累计 token 差分，定时轮询同步',
-        countZedRows(rows),
-      ),
+      goose: poll('goose', 'Goose 读取 sessions.db accumulated_* 累计差分，定时轮询同步', countGooseRows(rows)),
+      zed: poll('zed', 'Zed 读取 threads.db BLOB 累计 token 差分，定时轮询同步', countZedRows(rows)),
       warp: poll(
         'warp',
         'Warp 读取 warp.sqlite agent_conversations 累计 token 差分，定时轮询同步',
@@ -299,10 +259,7 @@ export function buildSyncStatus(
 export async function getHookStatus(dataDir: string): Promise<HookStatus> {
   const notifyPath = notifyScriptPath(dataDir);
   try {
-    const [claude, codex] = await Promise.all([
-      isClaudeHookConfigured(notifyPath),
-      isCodexHookConfigured(notifyPath),
-    ]);
+    const [claude, codex] = await Promise.all([isClaudeHookConfigured(notifyPath), isCodexHookConfigured(notifyPath)]);
     return { claude, codex };
   } catch {
     return { claude: false, codex: false };
@@ -320,10 +277,7 @@ export function getUsageSummary(config: TudConfig, rows: QueueBucket[]) {
 }
 
 /** Apply sync deltas into BucketStore + AggregateCache without full queue reload. */
-export async function applySyncResults(
-  deps: LocalApiDeps,
-  results: SyncResult[],
-): Promise<QueueBucket[]> {
+export async function applySyncResults(deps: LocalApiDeps, results: SyncResult[]): Promise<QueueBucket[]> {
   const written = collectWrittenBuckets(results);
   if (written.length > 0) {
     deps.bucketStore.apply(written);
@@ -380,8 +334,7 @@ export async function ensureLocalCollectRange(
   const neededSince = daysAgoIso(days);
   const neededMs = new Date(neededSince).getTime();
   const current = resolveLocalCollectSince(config);
-  const collectCovered =
-    current && new Date(current).getTime() <= neededMs;
+  const collectCovered = current && new Date(current).getTime() <= neededMs;
   const statsMs = Date.parse(config.statsSince ?? '');
   const statsNeedsExpand = !Number.isFinite(statsMs) || statsMs > neededMs;
 
@@ -426,10 +379,7 @@ export async function getSyncStatusPayload(
 /**
  * Helper for CLI/Desktop: create AggregateCache, load sealed days, rebuild if empty.
  */
-export async function createAggregateCache(
-  dataDir: string,
-  rows: QueueBucket[],
-): Promise<AggregateCache> {
+export async function createAggregateCache(dataDir: string, rows: QueueBucket[]): Promise<AggregateCache> {
   const cache = new AggregateCache(dataDir);
   await cache.ensureLoaded();
   if (cache.sealedDayCount() === 0 && rows.length > 0) {
@@ -445,10 +395,7 @@ export function createApplyAfterSync(deps: {
   getBucketStore: () => BucketStore;
   getAggregateCache: () => AggregateCache | undefined;
   onApplied?: () => void;
-}): (
-  results: SyncResult[],
-  opts?: { quiet?: boolean; forceNotify?: boolean },
-) => Promise<void> {
+}): (results: SyncResult[], opts?: { quiet?: boolean; forceNotify?: boolean }) => Promise<void> {
   return async (results, opts) => {
     const written = collectWrittenBuckets(results);
     const store = deps.getBucketStore();

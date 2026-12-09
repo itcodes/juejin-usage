@@ -31,7 +31,6 @@ import type { MiniMaxSubscriptionSnapshot } from './shared/minimax-subscription.
 import type { OpenCodeSubscriptionSnapshot } from './shared/opencode-subscription.js';
 import type { DeepSeekSubscriptionSnapshot } from './shared/deepseek-subscription.js';
 
-
 export interface SubscriptionSnapshotByChannel {
   'trae-global': TraeGlobalSubscriptionSnapshot;
   'trae-cn': TraeCnSubscriptionSnapshot;

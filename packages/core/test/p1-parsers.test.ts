@@ -128,9 +128,7 @@ test('parseAutoclawIncremental attributes projects from tool-call paths', async 
         role: 'assistant',
         model: 'glm-5.3-flash',
         usage: { input: 100, output: 10 },
-        content: [
-          { type: 'toolCall', name: 'read', arguments: { path: join(repo, 'src', 'A.java') } },
-        ],
+        content: [{ type: 'toolCall', name: 'read', arguments: { path: join(repo, 'src', 'A.java') } }],
       },
     };
     // No tool call → carry forward the session's last project.
@@ -139,19 +137,13 @@ test('parseAutoclawIncremental attributes projects from tool-call paths', async 
       timestamp: '2026-09-08T03:53:43.574Z',
       message: { role: 'assistant', model: 'glm-5.3-flash', usage: { input: 5, output: 1 } },
     };
-    await writeFile(
-      join(sessions, 's1.jsonl'),
-      [withTool, noTool].map((e) => JSON.stringify(e)).join('\n') + '\n',
-    );
+    await writeFile(join(sessions, 's1.jsonl'), [withTool, noTool].map((e) => JSON.stringify(e)).join('\n') + '\n');
 
     // Fresh agent without tool paths falls back to the identity display name.
     const idleDir = join(home, 'agents', 'agent-y2');
     await mkdir(join(idleDir, 'sessions'), { recursive: true });
     await mkdir(join(idleDir, 'workspace'), { recursive: true });
-    await writeFile(
-      join(idleDir, 'workspace', 'IDENTITY.md'),
-      '---\nagent.name: "运维助手"\n---\n',
-    );
+    await writeFile(join(idleDir, 'workspace', 'IDENTITY.md'), '---\nagent.name: "运维助手"\n---\n');
     await writeFile(
       join(idleDir, 'sessions', 's2.jsonl'),
       JSON.stringify({
@@ -171,10 +163,7 @@ test('parseAutoclawIncremental attributes projects from tool-call paths', async 
     assert.equal(byProject.size, 2);
     assert.equal(byProject.get(basename(repo)), 116);
     assert.equal(byProject.get('运维助手'), 9);
-    assert.equal(
-      (cursors as { autoclaw?: { repoProjects?: boolean } }).autoclaw?.repoProjects,
-      true,
-    );
+    assert.equal((cursors as { autoclaw?: { repoProjects?: boolean } }).autoclaw?.repoProjects, true);
 
     const second = await parseAutoclawIncremental(cursors, SINCE);
     assert.notEqual(second.result.fullRescan, true);
@@ -252,9 +241,18 @@ test('parseHermesIncremental emits session snapshot deltas', async () => {
       reasoning_tokens INTEGER,
       message_count INTEGER
     )`);
-    db.prepare(
-      `INSERT INTO sessions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).run('s1', 'hermes-agent', 1720000000, 1720000100, 100, 50, 10, 5, 2, 3);
+    db.prepare(`INSERT INTO sessions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+      's1',
+      'hermes-agent',
+      1720000000,
+      1720000100,
+      100,
+      50,
+      10,
+      5,
+      2,
+      3,
+    );
     db.close();
 
     const first = await parseHermesIncremental({}, SINCE);
@@ -266,9 +264,7 @@ test('parseHermesIncremental emits session snapshot deltas', async () => {
     assert.equal(first.result.buckets[0]!.hour_start, '2024-07-03T09:30:00.000Z');
 
     const db2 = new DatabaseSync(join(home, 'state.db'));
-    db2.prepare(
-      `UPDATE sessions SET input_tokens = 150, output_tokens = 70, message_count = 4 WHERE id = ?`,
-    ).run('s1');
+    db2.prepare(`UPDATE sessions SET input_tokens = 150, output_tokens = 70, message_count = 4 WHERE id = ?`).run('s1');
     db2.close();
 
     const second = await parseHermesIncremental(first.cursors, SINCE);
@@ -306,9 +302,7 @@ test('parseHermesIncremental dates deltas by session activity, not session start
     )`);
     // Hermes keeps messaging sessions open, so this one stays `ended_at` NULL
     // from 8-24 while the usage below happened on 9-16.
-    db.prepare(
-      `INSERT INTO sessions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).run(
+    db.prepare(`INSERT INTO sessions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
       's1',
       'deepseek-v4-flash',
       Date.parse('2026-08-24T06:37:39Z') / 1000,
@@ -320,10 +314,7 @@ test('parseHermesIncremental dates deltas by session activity, not session start
       2,
       3,
     );
-    db.prepare(`INSERT INTO messages VALUES (?, ?)`).run(
-      's1',
-      Date.parse('2026-09-16T09:07:00Z') / 1000,
-    );
+    db.prepare(`INSERT INTO messages VALUES (?, ?)`).run('s1', Date.parse('2026-09-16T09:07:00Z') / 1000);
     db.close();
 
     const first = await parseHermesIncremental({}, SINCE);
@@ -332,13 +323,8 @@ test('parseHermesIncremental dates deltas by session activity, not session start
 
     // Same open session, next day: the new delta must land on the new day.
     const db2 = new DatabaseSync(join(home, 'state.db'));
-    db2.prepare(
-      `UPDATE sessions SET input_tokens = 180, message_count = 5 WHERE id = ?`,
-    ).run('s1');
-    db2.prepare(`INSERT INTO messages VALUES (?, ?)`).run(
-      's1',
-      Date.parse('2026-09-17T02:10:00Z') / 1000,
-    );
+    db2.prepare(`UPDATE sessions SET input_tokens = 180, message_count = 5 WHERE id = ?`).run('s1');
+    db2.prepare(`INSERT INTO messages VALUES (?, ?)`).run('s1', Date.parse('2026-09-17T02:10:00Z') / 1000);
     db2.close();
 
     const second = await parseHermesIncremental(first.cursors, SINCE);
@@ -513,10 +499,7 @@ test('parseZcodeIncremental caps retained message snapshots', async () => {
       total_tokens: 1,
     };
     const messages = Object.fromEntries(
-      Array.from({ length: 50_001 }, (_, index) => [
-        `session|message-${index}`,
-        { lastTotals },
-      ]),
+      Array.from({ length: 50_001 }, (_, index) => [`session|message-${index}`, { lastTotals }]),
     );
     const cursors = { zcode: { messages } };
 
@@ -697,14 +680,7 @@ test('parseRoocodeIncremental reads ui_messages and skips zero placeholders', as
   const prev = process.env.AI_USAGE_VSCODE_ROOTS;
   process.env.AI_USAGE_VSCODE_ROOTS = root;
   try {
-    const taskDir = join(
-      root,
-      'User',
-      'globalStorage',
-      'rooveterinaryinc.roo-cline',
-      'tasks',
-      'task-1',
-    );
+    const taskDir = join(root, 'User', 'globalStorage', 'rooveterinaryinc.roo-cline', 'tasks', 'task-1');
     await mkdir(taskDir, { recursive: true });
     const messages = [
       {
@@ -775,17 +751,7 @@ test('parseKiroIncremental estimates tokens from cli session jsonl', async () =>
 
 test('bucketToIngestEvent maps all P1 sources', () => {
   const deviceId = '550e8400-e29b-41d4-a716-446655440000';
-  for (const source of [
-    'openclaw',
-    'autoclaw',
-    'hermes',
-    'zcode',
-    'pi',
-    'kimi',
-    'roocode',
-    'droid',
-    'kiro',
-  ]) {
+  for (const source of ['openclaw', 'autoclaw', 'hermes', 'zcode', 'pi', 'kimi', 'roocode', 'droid', 'kiro']) {
     const event = bucketToIngestEvent(
       {
         hour_start: '2026-07-24T10:00:00.000Z',

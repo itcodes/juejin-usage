@@ -1,22 +1,9 @@
 import { startTransition, useCallback, useEffect, useRef, useState } from 'react';
 import { useJuejinAuth } from '@/hooks/JuejinAuthContext';
-import {
-  ensureLocalRange,
-  fetchUsageDataset,
-  fetchUsageDatasetThin,
-  isCliBackend,
-  type UsageDataset,
-} from '@/lib/api';
-import {
-  buildDashboardDataFromDataset,
-  withClippedTodayHourly,
-} from '@/lib/dashboard-data';
+import { ensureLocalRange, fetchUsageDataset, fetchUsageDatasetThin, isCliBackend, type UsageDataset } from '@/lib/api';
+import { buildDashboardDataFromDataset, withClippedTodayHourly } from '@/lib/dashboard-data';
 import { resolveDashboardFetchDays } from '@/lib/dashboard-fetch-days';
-import {
-  dashboardMockData,
-  emptyDashboardData,
-  type DashboardMockData,
-} from '@/lib/dashboard-mock-data';
+import { dashboardMockData, emptyDashboardData, type DashboardMockData } from '@/lib/dashboard-mock-data';
 import { isMockDataEnabled } from '@/lib/env';
 import { getTauriDesktopBridge } from '@/lib/tauri-desktop';
 import { fingerprintUsageDataset } from '@/lib/usage-dataset-fingerprint';
@@ -46,11 +33,7 @@ const DESKTOP_FALLBACK_POLL_MS = 120_000;
  * Reload/poll with an unchanged fingerprint keeps the previous `data`
  * reference so Recharts / heatmap do not rebuild.
  */
-export function useDashboardData(
-  rangeDays: number,
-  selectedDate?: string | null,
-  active = true,
-) {
+export function useDashboardData(rangeDays: number, selectedDate?: string | null, active = true) {
   const mockEnabled = isMockDataEnabled();
   const cliBackend = isCliBackend();
   const { authStatus } = useJuejinAuth();
@@ -71,9 +54,7 @@ export function useDashboardData(
     mockEnabled ? withClippedTodayHourly(dashboardMockData) : emptyDashboardData,
   );
   const [state, setState] = useState<DashboardDataState>(() => ({
-    data: mockEnabled
-      ? withClippedTodayHourly(dashboardMockData)
-      : emptyDashboardData,
+    data: mockEnabled ? withClippedTodayHourly(dashboardMockData) : emptyDashboardData,
     source: mockEnabled ? 'sample' : 'api',
     loading: true,
     refreshing: false,
@@ -123,21 +104,17 @@ export function useDashboardData(
     const needsEnsure = cliBackend && rangeDays > ensuredMaxDaysRef.current;
     const isEmpty = (data: DashboardMockData) => data === emptyDashboardData;
     const isRangeDrivenRefresh =
-      lastFetchedRangeDaysRef.current != null &&
-      lastFetchedRangeDaysRef.current !== rangeDays;
+      lastFetchedRangeDaysRef.current != null && lastFetchedRangeDaysRef.current !== rangeDays;
     const revisionChanged = lastRevisionRef.current !== revision;
     lastRevisionRef.current = revision;
     if (revisionChanged) {
       rangeViewCacheRef.current.clear();
     }
-    const cachedRangeView =
-      !revisionChanged && !needsEnsure
-        ? rangeViewCacheRef.current.get(rangeDays)
-        : undefined;
+    const cachedRangeView = !revisionChanged && !needsEnsure ? rangeViewCacheRef.current.get(rangeDays) : undefined;
     const hasWarmRangeCache = Boolean(
       cachedRangeView &&
-      cachedRangeView.hourlyDays >= fetchDays.hourlyDays &&
-      cachedRangeView.state.data !== emptyDashboardData,
+        cachedRangeView.hourlyDays >= fetchDays.hourlyDays &&
+        cachedRangeView.state.data !== emptyDashboardData,
     );
     const hourlyAlreadyCovered =
       datasetCacheRef.current != null &&
@@ -216,10 +193,7 @@ export function useDashboardData(
         if (needsEnsure) {
           await ensureLocalRange(rangeDays);
           if (cancelled) return;
-          ensuredMaxDaysRef.current = Math.max(
-            ensuredMaxDaysRef.current,
-            rangeDays,
-          );
+          ensuredMaxDaysRef.current = Math.max(ensuredMaxDaysRef.current, rangeDays);
           datasetCacheRef.current = null;
           cachedDailyDaysRef.current = 0;
           cachedHourlyDaysRef.current = 0;
@@ -233,11 +207,7 @@ export function useDashboardData(
           (isRangeDrivenRefresh || isHourlyExpansion);
 
         const dataset = canReuseDaily
-          ? await fetchUsageDatasetThin(
-              datasetCacheRef.current!,
-              fetchDays.breakdownDays,
-              fetchDays.hourlyDays,
-            )
+          ? await fetchUsageDatasetThin(datasetCacheRef.current!, fetchDays.breakdownDays, fetchDays.hourlyDays)
           : await fetchUsageDataset(fetchDays);
         if (cancelled) return;
         if (!dataset) throw new Error('数据加载失败');
@@ -252,10 +222,7 @@ export function useDashboardData(
         if (hasUsageRows) {
           const fingerprint = fingerprintUsageDataset(dataset, rangeDays);
           const prior = dataRef.current;
-          if (
-            fingerprint === lastFingerprintRef.current &&
-            prior !== emptyDashboardData
-          ) {
+          if (fingerprint === lastFingerprintRef.current && prior !== emptyDashboardData) {
             startTransition(() => {
               if (cancelled) return;
               lastFetchedRangeDaysRef.current = rangeDays;
@@ -322,8 +289,7 @@ export function useDashboardData(
         if (cancelled) return;
         rangeFetchInFlightRef.current = false;
         lastFingerprintRef.current = null;
-        const message =
-          error instanceof Error ? error.message : '数据加载失败';
+        const message = error instanceof Error ? error.message : '数据加载失败';
         if (mockEnabled) {
           applyResult({
             data: withClippedTodayHourly(dashboardMockData),
@@ -365,10 +331,7 @@ export function useDashboardData(
       if (rangeFetchInFlightRef.current) return;
       reload();
     };
-    const timer = window.setInterval(
-      poll,
-      getTauriDesktopBridge() ? DESKTOP_FALLBACK_POLL_MS : POLL_MS,
-    );
+    const timer = window.setInterval(poll, getTauriDesktopBridge() ? DESKTOP_FALLBACK_POLL_MS : POLL_MS);
 
     const onFocus = () => {
       if (document.visibilityState === 'hidden') return;

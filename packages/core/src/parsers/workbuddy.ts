@@ -18,12 +18,7 @@ import { stat } from 'node:fs/promises';
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { resolveProjectName } from '../project-name.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  computeTotalTokens,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, computeTotalTokens, type BucketAccumulator } from './shared.js';
 import { queryDbJson, readSqliteWithSnapshot, sqliteTableExists } from './sqlite.js';
 
 export const WORKBUDDY_COLLECTOR = 'workbuddy';
@@ -32,10 +27,7 @@ type WorkbuddyExtCursors = CursorsFile & {
   workbuddy?: {
     seenIds?: string[];
     fileOffsets?: Record<string, { size: number; mtimeMs: number; ino: number }>;
-    sqliteSessions?: Record<
-      string,
-      { used: number; updatedAt?: number; model?: string }
-    >;
+    sqliteSessions?: Record<string, { used: number; updatedAt?: number; model?: string }>;
     detailedSessions?: Record<string, boolean>;
     /** Marker for cursor state written after cwd-based project attribution landed. */
     cwdProjects?: boolean;
@@ -112,9 +104,7 @@ function toNonNeg(n: unknown): number {
 }
 
 /** WorkBuddy-specific token split (NOT the same as CodeBuddy). */
-function normalizeWorkbuddyUsage(
-  rawUsage: Record<string, unknown>,
-): Omit<TokenTotals, 'conversation_count'> | null {
+function normalizeWorkbuddyUsage(rawUsage: Record<string, unknown>): Omit<TokenTotals, 'conversation_count'> | null {
   const promptTokens = toNonNeg(rawUsage.prompt_tokens);
   const completionTokens = toNonNeg(rawUsage.completion_tokens);
   const promptDetails =
@@ -133,19 +123,10 @@ function normalizeWorkbuddyUsage(
   );
   const cacheCreation = toNonNeg(rawUsage.cache_creation_input_tokens);
   const inputTokens = Math.max(0, promptTokens - cacheRead - cacheCreation);
-  const reasoningTokens = Math.min(
-    completionTokens,
-    toNonNeg(completionDetails.reasoning_tokens),
-  );
+  const reasoningTokens = Math.min(completionTokens, toNonNeg(completionDetails.reasoning_tokens));
   const outputTokens = Math.max(0, completionTokens - reasoningTokens);
 
-  if (
-    inputTokens === 0 &&
-    outputTokens === 0 &&
-    cacheRead === 0 &&
-    cacheCreation === 0 &&
-    reasoningTokens === 0
-  ) {
+  if (inputTokens === 0 && outputTokens === 0 && cacheRead === 0 && cacheCreation === 0 && reasoningTokens === 0) {
     return null;
   }
 
@@ -285,15 +266,11 @@ export async function parseWorkbuddyIncremental(
       if (!provider || !rawUsage) continue;
 
       const sessionId =
-        typeof entry.sessionId === 'string' && entry.sessionId
-          ? entry.sessionId
-          : basename(filePath, '.jsonl');
-      if (Object.prototype.hasOwnProperty.call(sqliteSessions, sessionId)) continue;
+        typeof entry.sessionId === 'string' && entry.sessionId ? entry.sessionId : basename(filePath, '.jsonl');
+      if (Object.hasOwn(sqliteSessions, sessionId)) continue;
 
       const tsMs =
-        Number.isFinite(Number(entry.timestamp)) && Number(entry.timestamp) > 0
-          ? Number(entry.timestamp)
-          : null;
+        Number.isFinite(Number(entry.timestamp)) && Number(entry.timestamp) > 0 ? Number(entry.timestamp) : null;
       const messageId =
         typeof entry.id === 'string' && entry.id
           ? entry.id
@@ -422,15 +399,7 @@ export async function parseWorkbuddyIncremental(
           conversation_count: prevUsed === 0 || isReset ? 1 : 0,
         };
 
-        accumulateBucket(
-          bucketState,
-          'workbuddy',
-          model,
-          project,
-          hourStart,
-          delta,
-          WORKBUDDY_COLLECTOR,
-        );
+        accumulateBucket(bucketState, 'workbuddy', model, project, hourStart, delta, WORKBUDDY_COLLECTOR);
         sqliteSessions[sessionId] = {
           used: usedNow,
           updatedAt: updatedAtRaw,
@@ -448,16 +417,12 @@ export async function parseWorkbuddyIncremental(
   const sqliteEntries = Object.entries(sqliteSessions);
   if (sqliteEntries.length > 10_000) {
     ext.workbuddy.sqliteSessions = Object.fromEntries(
-      sqliteEntries
-        .sort((a, b) => toNonNeg(b[1]?.used) - toNonNeg(a[1]?.used))
-        .slice(0, 10_000),
+      sqliteEntries.sort((a, b) => toNonNeg(b[1]?.used) - toNonNeg(a[1]?.used)).slice(0, 10_000),
     );
   }
   const detailedEntries = Object.entries(detailedSessions);
   if (detailedEntries.length > 10_000) {
-    ext.workbuddy.detailedSessions = Object.fromEntries(
-      detailedEntries.slice(detailedEntries.length - 10_000),
-    );
+    ext.workbuddy.detailedSessions = Object.fromEntries(detailedEntries.slice(detailedEntries.length - 10_000));
   }
 
   return {

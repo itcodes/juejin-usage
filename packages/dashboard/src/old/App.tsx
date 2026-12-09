@@ -2,11 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Card, Chip } from '@heroui/react';
 import { ActionRail } from '../components/ActionRail';
 import { AgentShareCard } from '../components/AgentShareCard';
-import {
-  AppSidebar,
-  readSidebarCollapsed,
-  writeSidebarCollapsed,
-} from '../components/AppSidebar';
+import { AppSidebar, readSidebarCollapsed, writeSidebarCollapsed } from '../components/AppSidebar';
 import { ModelUsageCard } from '../components/ModelUsageCard';
 import { OverviewCard } from '../components/OverviewCard';
 import { SettingsPanel } from '../components/SettingsPanel';
@@ -24,12 +20,7 @@ import {
   type SyncStatus,
   type UsageSummary,
 } from '../lib/api';
-import {
-  buildSummaryFromRange,
-  daysForRange,
-  formatRangeLabel,
-  type TimeRangeKey,
-} from '../lib/time-range';
+import { buildSummaryFromRange, daysForRange, formatRangeLabel, type TimeRangeKey } from '../lib/time-range';
 import { cn } from '../lib/utils';
 
 type NavPage = 'usage' | 'ranking';
@@ -37,11 +28,7 @@ type AppView = NavPage | 'settings';
 
 function ModeBadge({ local }: { local: boolean }) {
   return (
-    <Chip
-      color={local ? 'accent' : 'default'}
-      size="sm"
-      variant={local ? 'primary' : 'soft'}
-    >
+    <Chip color={local ? 'accent' : 'default'} size="sm" variant={local ? 'primary' : 'soft'}>
       {local ? '本机' : '云端'}
     </Chip>
   );
@@ -68,12 +55,7 @@ export function App() {
 
   const load = useCallback(async () => {
     try {
-      const {
-        summary: s,
-        syncStatus: st,
-        dailyRows: days,
-        modelRows: modelList,
-      } = await fetchUsageDataset(rangeDays);
+      const { summary: s, syncStatus: st, dailyRows: days, modelRows: modelList } = await fetchUsageDataset(rangeDays);
       const statsSince = st?.statsSince ?? s?.statsSince ?? '';
 
       const rangeSummary = buildSummaryFromRange(days, modelList, statsSince, {
@@ -146,10 +128,7 @@ export function App() {
 
   const errorHint = error ? apiErrorHint(error) : null;
   const claudeSource = syncStatus?.sources?.claude;
-  const showPollBanner =
-    cliBackend &&
-    claudeSource?.syncMode === 'poll' &&
-    claudeSource?.message;
+  const showPollBanner = cliBackend && claudeSource?.syncMode === 'poll' && claudeSource?.message;
 
   const navPage: NavPage = view === 'settings' ? returnView : view;
 
@@ -175,8 +154,7 @@ export function App() {
     });
   };
 
-  const pageTitle =
-    view === 'settings' ? '设置' : view === 'ranking' ? '排行榜' : '用量';
+  const pageTitle = view === 'settings' ? '设置' : view === 'ranking' ? '排行榜' : '用量';
 
   const busy = syncing || refreshing;
 
@@ -187,19 +165,14 @@ export function App() {
         {showSidebar && (
           <div className="sticky top-8 z-30 hidden w-44 shrink-0 self-start sm:block">
             <div className={cn(sidebarCollapsed ? 'ml-auto w-12' : 'w-44')}>
-              <AppSidebar
-                collapsed={sidebarCollapsed}
-                onToggleCollapsed={toggleSidebar}
-              />
+              <AppSidebar collapsed={sidebarCollapsed} onToggleCollapsed={toggleSidebar} />
             </div>
           </div>
         )}
 
         <main className="min-w-0 flex-1">
           <div className="mb-5 flex flex-wrap items-center gap-x-2.5 gap-y-3">
-            <h1 className="text-xl font-medium leading-7 tracking-normal sm:text-2xl sm:leading-[34px]">
-              {pageTitle}
-            </h1>
+            <h1 className="text-xl font-medium leading-7 tracking-normal sm:text-2xl sm:leading-[34px]">{pageTitle}</h1>
             <ModeBadge local={cliBackend} />
             {view === 'usage' && (
               <TimeRangeControl
@@ -215,20 +188,8 @@ export function App() {
             <SettingsPanel />
           ) : (
             <div className="flex flex-col gap-4">
-              {showPollBanner && (
-                <StatusBanner
-                  tone="warn"
-                  title="本机同步提示"
-                  description={claudeSource.message}
-                />
-              )}
-              {error && (
-                <StatusBanner
-                  tone="error"
-                  title={error}
-                  description={errorHint ?? undefined}
-                />
-              )}
+              {showPollBanner && <StatusBanner tone="warn" title="本机同步提示" description={claudeSource.message} />}
+              {error && <StatusBanner tone="error" title={error} description={errorHint ?? undefined} />}
 
               {view === 'usage' && summary && (
                 <UsagePage
@@ -242,15 +203,11 @@ export function App() {
                 />
               )}
 
-              {view === 'ranking' && showSidebar && (
-                <RankingPage />
-              )}
+              {view === 'ranking' && showSidebar && <RankingPage />}
 
               {view === 'usage' && !summary && !error && (
                 <Card>
-                  <Card.Content className="py-12 text-center text-sm text-muted">
-                    加载中…
-                  </Card.Content>
+                  <Card.Content className="py-12 text-center text-sm text-muted">加载中…</Card.Content>
                 </Card>
               )}
             </div>
@@ -263,15 +220,7 @@ export function App() {
             onToggleSettings={openSettings}
             onRefresh={onSyncOrRefresh}
             refreshing={busy}
-            refreshLabel={
-              cliBackend
-                ? syncing
-                  ? '同步中…'
-                  : '立即同步'
-                : refreshing
-                  ? '刷新中…'
-                  : '刷新'
-            }
+            refreshLabel={cliBackend ? (syncing ? '同步中…' : '立即同步') : refreshing ? '刷新中…' : '刷新'}
           />
         </div>
       </div>
@@ -326,11 +275,7 @@ function UsagePage({
 }) {
   return (
     <>
-      <OverviewCard
-        summary={summary}
-        dailyRows={dailyRows}
-        modelRows={modelRows}
-      />
+      <OverviewCard summary={summary} dailyRows={dailyRows} modelRows={modelRows} />
 
       <section>
         <TokenTrendChart data={dailyRows} />
@@ -353,9 +298,7 @@ function UsagePage({
 
       <footer className="pt-2 text-xs font-medium text-muted">
         统计自 {syncStatus?.statsSince?.slice(0, 10) ?? '—'}
-        {syncStatus?.lastSyncAt && (
-          <> · 上次同步 {new Date(syncStatus.lastSyncAt).toLocaleString()}</>
-        )}
+        {syncStatus?.lastSyncAt && <> · 上次同步 {new Date(syncStatus.lastSyncAt).toLocaleString()}</>}
       </footer>
     </>
   );
@@ -367,9 +310,7 @@ function RankingPage() {
     <Card>
       <Card.Content className="py-16 text-center">
         <p className="text-sm font-medium text-foreground">排行榜即将上线</p>
-        <p className="mt-1.5 text-sm text-muted">
-          各类排行榜会放在这里，用量相关图表请前往「用量」查看。
-        </p>
+        <p className="mt-1.5 text-sm text-muted">各类排行榜会放在这里，用量相关图表请前往「用量」查看。</p>
       </Card.Content>
     </Card>
   );

@@ -5,12 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { aggregateForIngest } from '../src/aggregate.js';
 import { AggregateCache } from '../src/aggregate-cache.js';
-import {
-  aggregateLocalMetrics,
-  localEvidence,
-  mergeLocalEvidence,
-  metricsFromBucket,
-} from '../src/local-metrics.js';
+import { aggregateLocalMetrics, localEvidence, mergeLocalEvidence, metricsFromBucket } from '../src/local-metrics.js';
 import { alignUnknownIntoDominant } from '../src/queue/align-unknown.js';
 import { bucketHash } from '../src/upload/state.js';
 import { createLocalApiApp } from '../src/server/local-api.js';
@@ -66,12 +61,7 @@ test('missing, invalid, legacy and zero usage remain distinct', () => {
   const mixed = aggregateLocalMetrics([legacy, sampleBucket()]);
   assert.equal(mixed.requestCount, null);
   assert.equal(mixed.knownRequestCount, 2);
-  assert.equal(
-    metricsFromBucket(
-      sampleBucket({ source: 'unknown', local_metrics: undefined }),
-    ).cacheHitRate,
-    null,
-  );
+  assert.equal(metricsFromBucket(sampleBucket({ source: 'unknown', local_metrics: undefined })).cacheHitRate, null);
   assert.equal(
     metricsFromBucket(
       sampleBucket({
@@ -92,15 +82,8 @@ test('missing, invalid, legacy and zero usage remain distinct', () => {
     ).requestCount,
     null,
   );
-  assert.equal(
-    metricsFromBucket(sampleBucket({ input_tokens: -1 })).cacheReadTokens,
-    null,
-  );
-  assert.equal(
-    metricsFromBucket(sampleBucket({ input_tokens: Infinity }))
-      .uncachedInputTokens,
-    0,
-  );
+  assert.equal(metricsFromBucket(sampleBucket({ input_tokens: -1 })).cacheReadTokens, null);
+  assert.equal(metricsFromBucket(sampleBucket({ input_tokens: Infinity })).uncachedInputTokens, 0);
   const zero = sampleBucket({
     input_tokens: 0,
     cached_input_tokens: 0,
@@ -113,14 +96,8 @@ test('missing, invalid, legacy and zero usage remain distinct', () => {
   });
   assert.equal(metricsFromBucket(zero).requestCount, 0);
   assert.equal(metricsFromBucket(zero).cacheHitRate, null);
-  assert.equal(
-    metricsFromBucket(sampleBucket({ cached_input_tokens: 0 })).cacheHitRate,
-    0,
-  );
-  assert.equal(
-    mergeLocalEvidence(undefined, localEvidence(1)).requestCountComplete,
-    false,
-  );
+  assert.equal(metricsFromBucket(sampleBucket({ cached_input_tokens: 0 })).cacheHitRate, 0);
+  assert.equal(mergeLocalEvidence(undefined, localEvidence(1)).requestCountComplete, false);
 });
 
 test('unknown model alignment conserves request evidence and upload hashes ignore it', () => {
@@ -128,9 +105,7 @@ test('unknown model alignment conserves request evidence and upload hashes ignor
   const aligned = alignUnknownIntoDominant(rows);
   assert.equal(aggregateLocalMetrics(aligned).requestCount, 2);
   const before = aggregateForIngest(rows);
-  const after = aggregateForIngest(
-    rows.map((row) => ({ ...row, local_metrics: localEvidence(99) })),
-  );
+  const after = aggregateForIngest(rows.map((row) => ({ ...row, local_metrics: localEvidence(99) })));
   assert.deepEqual(before, after);
   assert.deepEqual(before.map(bucketHash), after.map(bucketHash));
   assert.ok(before.every((row) => !('local_metrics' in row)));
@@ -194,8 +169,7 @@ test('cached and uncached local API contracts agree after reload and metrics-onl
     reloaded
       .getDaily(rows, 30, config.statsSince)
       .days.find((row) => row.date === yesterday)
-      ?.sources?.find((row) => row.source === 'claude')?.localMetrics
-      ?.requestCount,
+      ?.sources?.find((row) => row.source === 'claude')?.localMetrics?.requestCount,
     7,
   );
 });

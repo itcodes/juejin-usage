@@ -35,10 +35,13 @@ test('memory profiling records before/after/delta even when the phase throws', a
   const previous = process.env.TUD_PROFILE_MEMORY;
   process.env.TUD_PROFILE_MEMORY = '1';
   try {
-    await assert.rejects(measureCpuPhase(logPath, 'failure', {}, async () => {
-      await new Promise(resolve => setTimeout(resolve, 10));
-      throw new Error('phase failed');
-    }), /phase failed/);
+    await assert.rejects(
+      measureCpuPhase(logPath, 'failure', {}, async () => {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        throw new Error('phase failed');
+      }),
+      /phase failed/,
+    );
     const entry = JSON.parse((await readFile(logPath, 'utf8')).trim());
     for (const key of ['rss', 'heapUsed', 'heapTotal', 'external', 'arrayBuffers']) {
       assert.equal(typeof entry.memoryBefore[key], 'number');

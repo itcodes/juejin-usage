@@ -5,11 +5,7 @@ import { tmpdir } from 'node:os';
 import test from 'node:test';
 
 import { rotateLogIfNeeded, appendJsonLog } from '../src/debug-log.js';
-import {
-  buildCodexNotifyCmd,
-  isLegacyCodexNotifyCmd,
-  isOwnCodexNotifyCmd,
-} from '../src/hooks/codex.js';
+import { buildCodexNotifyCmd, isLegacyCodexNotifyCmd, isOwnCodexNotifyCmd } from '../src/hooks/codex.js';
 import { buildNotifySh } from '../src/hooks/claude.js';
 import { LOG_MAX_BYTES } from '../src/paths.js';
 
@@ -22,11 +18,7 @@ test('buildCodexNotifyCmd uses bash argv (no node)', () => {
       '--source=codex',
     ]);
   } else {
-    assert.deepEqual(buildCodexNotifyCmd(NOTIFY_PATH), [
-      '/bin/bash',
-      NOTIFY_PATH,
-      '--source=codex',
-    ]);
+    assert.deepEqual(buildCodexNotifyCmd(NOTIFY_PATH), ['/bin/bash', NOTIFY_PATH, '--source=codex']);
   }
   assert.ok(!buildCodexNotifyCmd(NOTIFY_PATH).includes('node'));
 });
@@ -38,10 +30,7 @@ test('isLegacyCodexNotifyCmd detects old single-string notify', () => {
 });
 
 test('isOwnCodexNotifyCmd detects tud notify across generations', () => {
-  assert.equal(
-    isOwnCodexNotifyCmd(['/usr/bin/env', 'node', '/x/bin/notify.mjs', '--source=codex']),
-    true,
-  );
+  assert.equal(isOwnCodexNotifyCmd(['/usr/bin/env', 'node', '/x/bin/notify.mjs', '--source=codex']), true);
   assert.equal(isOwnCodexNotifyCmd(['/bin/bash', '/x/bin/notify.sh', '--source=codex']), true);
   assert.equal(isOwnCodexNotifyCmd(['/usr/local/bin/other-notify', '--flag']), false);
 });

@@ -11,12 +11,7 @@ import { stat } from 'node:fs/promises';
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { resolveProjectName } from '../project-name.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  computeTotalTokens,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, computeTotalTokens, type BucketAccumulator } from './shared.js';
 
 export const QWEN_COLLECTOR = 'qwen-code';
 
@@ -140,12 +135,7 @@ export async function parseQwenIncremental(
     if (!st?.isFile()) continue;
 
     const prev = fileCursors[filePath];
-    if (
-      prev &&
-      prev.inode === st.ino &&
-      prev.size === st.size &&
-      prev.mtimeMs === st.mtimeMs
-    ) {
+    if (prev && prev.inode === st.ino && prev.size === st.size && prev.mtimeMs === st.mtimeMs) {
       continue;
     }
 

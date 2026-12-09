@@ -42,11 +42,7 @@ export function MiniMaxSubscriptionCard() {
     return () => window.removeEventListener('focus', onFocus);
   }, [reload]);
 
-  const title = snapshot.region === 'mainland'
-    ? 'Minimax CN'
-    : snapshot.region === 'global'
-      ? 'Minimax'
-      : 'Minimax';
+  const title = snapshot.region === 'mainland' ? 'Minimax CN' : snapshot.region === 'global' ? 'Minimax' : 'Minimax';
 
   return (
     <SubscriptionUsageCard

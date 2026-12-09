@@ -10,12 +10,7 @@ import { stat } from 'node:fs/promises';
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { resolveProjectName } from '../project-name.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  computeTotalTokens,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, computeTotalTokens, type BucketAccumulator } from './shared.js';
 import { piSessionsDir } from './pi.js';
 
 export const OMP_COLLECTOR = 'omp';
@@ -36,9 +31,7 @@ function toNonNeg(n: unknown): number {
   return Math.floor(v);
 }
 
-function normalizeOmpUsage(
-  usage: Record<string, unknown>,
-): Omit<TokenTotals, 'conversation_count'> | null {
+function normalizeOmpUsage(usage: Record<string, unknown>): Omit<TokenTotals, 'conversation_count'> | null {
   const input = toNonNeg(usage.input);
   const output = toNonNeg(usage.output);
   const cacheRead = toNonNeg(usage.cacheRead);
@@ -225,9 +218,7 @@ export async function parseOmpIncremental(
         continue;
       }
 
-      const tsMs =
-        coerceTimestampMs(msg.timestamp) ??
-        coerceTimestampMs(entry.timestamp);
+      const tsMs = coerceTimestampMs(msg.timestamp) ?? coerceTimestampMs(entry.timestamp);
       if (tsMs == null) {
         seenIds.add(entryId);
         continue;

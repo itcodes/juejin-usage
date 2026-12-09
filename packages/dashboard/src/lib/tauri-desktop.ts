@@ -1,19 +1,62 @@
 export type TauriTrayUsageStyle = 'stacked' | 'compact';
-export interface TauriPetPreferences {showTrayUsage:boolean;trayUsageMode:'both'|'tokens'|'cost';trayUsageStyle?:TauriTrayUsageStyle;trayUsageChineseUnits?:boolean;enabled:boolean;selectedPetId:string;scale:number;frameIntervalMs:number;autoMoveEnabled:boolean;autoMoveIntervalMinutes:number;syncFeedbackEnabled:boolean;syncFeedbackDurationSec:number;}
+export interface TauriPetPreferences {
+  showTrayUsage: boolean;
+  trayUsageMode: 'both' | 'tokens' | 'cost';
+  trayUsageStyle?: TauriTrayUsageStyle;
+  trayUsageChineseUnits?: boolean;
+  enabled: boolean;
+  selectedPetId: string;
+  scale: number;
+  frameIntervalMs: number;
+  autoMoveEnabled: boolean;
+  autoMoveIntervalMinutes: number;
+  syncFeedbackEnabled: boolean;
+  syncFeedbackDurationSec: number;
+}
 export type TauriDockMode = 'hide' | 'window' | 'show';
-export interface TauriStartupSettings { supported: boolean; openAtLogin: boolean; launchHidden: boolean; dockMode?: TauriDockMode; }
-export interface TauriUpdateSnapshot {status:'disabled'|'idle'|'checking'|'available'|'downloaded'|'notAvailable'|'downloading'|'installing'|'error';currentVersion:string;downloadedBytes?:number;totalBytes?:number|null;completedVersion?:string|null;availableVersion:string|null;message:string|null;}
-export interface TauriRuntimeSnapshot { phase: 'starting' | 'ready' | 'recovering' | 'failed' | 'stopped'; attempt: number; reason: string | null; }
+export interface TauriStartupSettings {
+  supported: boolean;
+  openAtLogin: boolean;
+  launchHidden: boolean;
+  dockMode?: TauriDockMode;
+}
+export interface TauriUpdateSnapshot {
+  status:
+    | 'disabled'
+    | 'idle'
+    | 'checking'
+    | 'available'
+    | 'downloaded'
+    | 'notAvailable'
+    | 'downloading'
+    | 'installing'
+    | 'error';
+  currentVersion: string;
+  downloadedBytes?: number;
+  totalBytes?: number | null;
+  completedVersion?: string | null;
+  availableVersion: string | null;
+  message: string | null;
+}
+export interface TauriRuntimeSnapshot {
+  phase: 'starting' | 'ready' | 'recovering' | 'failed' | 'stopped';
+  attempt: number;
+  reason: string | null;
+}
 /** Optional native surface. Browser/CLI and Electron retain their own behavior. */
 export interface TauriDesktopBridge {
   runtime: 'tauri';
   takePendingSettings: () => Promise<string | null>;
   getPetPreferences: () => Promise<TauriPetPreferences>;
   setPetPreferences: (changes: Partial<TauriPetPreferences>) => Promise<TauriPetPreferences>;
-  onPetPreferences: (callback: (value:TauriPetPreferences) => void) => () => void;
+  onPetPreferences: (callback: (value: TauriPetPreferences) => void) => () => void;
   openPetDirectory: () => Promise<void>;
   getStartupSettings: () => Promise<TauriStartupSettings>;
-  setStartupSettings: (changes: {openAtLogin?: boolean; launchHidden?: boolean; dockMode?: TauriDockMode}) => Promise<TauriStartupSettings>;
+  setStartupSettings: (changes: {
+    openAtLogin?: boolean;
+    launchHidden?: boolean;
+    dockMode?: TauriDockMode;
+  }) => Promise<TauriStartupSettings>;
   onStartupSettings: (callback: (value: TauriStartupSettings) => void) => () => void;
   copyImageToClipboard: (dataUrl: string) => Promise<boolean>;
   platform: 'darwin' | 'win32' | 'linux';
@@ -23,7 +66,9 @@ export interface TauriDesktopBridge {
   closeNotchReceipt?: () => Promise<void>;
   getNotchReceiptState?: () => Promise<{ range?: string; tools?: string[]; notchInset?: number; openSeq?: number }>;
   resizeNotchReceipt?: (height: number) => Promise<void>;
-  onNotchReceiptOpen?: (callback: (payload: { range?: string; tools?: string[]; notchInset?: number; openSeq?: number }) => void) => () => void;
+  onNotchReceiptOpen?: (
+    callback: (payload: { range?: string; tools?: string[]; notchInset?: number; openSeq?: number }) => void,
+  ) => () => void;
   startDragging: () => Promise<void>;
   minimize: () => Promise<void>;
   toggleMaximize: () => Promise<void>;
@@ -34,11 +79,11 @@ export interface TauriDesktopBridge {
   getUpdateStatus: () => Promise<TauriUpdateSnapshot>;
   checkForUpdates: () => Promise<TauriUpdateSnapshot>;
   installUpdate: () => Promise<void>;
-  onUpdateStatus: (callback:(status:TauriUpdateSnapshot)=>void) => () => void;
+  onUpdateStatus: (callback: (status: TauriUpdateSnapshot) => void) => () => void;
   getRuntimeStatus: () => Promise<TauriRuntimeSnapshot>;
   retryRuntime: () => Promise<void>;
-  getRuntimeNotice: () => Promise<{id:number;tokenSalvaged:boolean} | null>;
-  acknowledgeRuntimeNotice: (id:number) => Promise<void>;
+  getRuntimeNotice: () => Promise<{ id: number; tokenSalvaged: boolean } | null>;
+  acknowledgeRuntimeNotice: (id: number) => Promise<void>;
   onRuntimeStatus: (callback: (status: TauriRuntimeSnapshot) => void) => () => void;
   onRuntimeNotice: (callback: () => void) => () => void;
   onShellError: (callback: (message: string) => void) => () => void;
@@ -52,15 +97,19 @@ export function getTauriDesktopBridge(): TauriDesktopBridge | null {
   return bridge?.runtime === 'tauri' ? bridge : null;
 }
 
-export function localJuejinIdentity(config: { juejin: {
-  userId: string | null; originUserId: string | null;
-  userName: string | null; avatarLarge: string | null;
-} }) {
+export function localJuejinIdentity(config: {
+  juejin: {
+    userId: string | null;
+    originUserId: string | null;
+    userName: string | null;
+    avatarLarge: string | null;
+  };
+}) {
   const linked = Boolean(config.juejin.userId);
   return {
-    authStatus: linked ? 'authenticated' as const : 'unauthenticated' as const,
+    authStatus: linked ? ('authenticated' as const) : ('unauthenticated' as const),
     userId: linked ? config.juejin.originUserId || config.juejin.userId : null,
-    userName: linked ? config.juejin.userName ?? '' : '',
-    avatarLarge: linked ? config.juejin.avatarLarge ?? '' : '',
+    userName: linked ? (config.juejin.userName ?? '') : '',
+    avatarLarge: linked ? (config.juejin.avatarLarge ?? '') : '',
   };
 }

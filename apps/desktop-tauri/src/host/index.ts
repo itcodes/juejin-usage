@@ -7,7 +7,12 @@ async function stop(code = 0): Promise<void> {
   stopping = true;
   const deadline = setTimeout(() => process.exit(1), 5_000);
   deadline.unref();
-  try { await startup.catch(() => {}); await shutdown(); } finally { process.exit(code); }
+  try {
+    await startup.catch(() => {});
+    await shutdown();
+  } finally {
+    process.exit(code);
+  }
 }
 process.on('SIGINT', () => void stop());
 process.on('SIGTERM', () => void stop());
@@ -20,7 +25,11 @@ process.stdin.on('data', (data: Buffer) => {
 });
 const startup = (async () => {
   const secrets = await readHostBootstrap(process.stdin, process.env.TUD_VAULT_PIPE === '1');
-  try { await boot(secrets); } finally { secrets.vaultKey?.fill(0); }
+  try {
+    await boot(secrets);
+  } finally {
+    secrets.vaultKey?.fill(0);
+  }
 })();
 startup.catch((err) => {
   console.error('[desktop-tauri] boot failed:', err instanceof Error ? err.message : err);

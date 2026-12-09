@@ -41,9 +41,7 @@ export function ContributorsWall({
               🎉
             </span>
           </p>
-          <p className="mt-0.5 text-sm leading-6 text-muted">
-            提交 PR 即可上榜
-          </p>
+          <p className="mt-0.5 text-sm leading-6 text-muted">提交 PR 即可上榜</p>
         </div>
         <span
           aria-hidden="true"

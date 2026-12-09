@@ -1,14 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  DASHBOARD_RANGE_DAYS,
-  type DashboardRange,
-} from './DashboardFilter';
+import { DASHBOARD_RANGE_DAYS, type DashboardRange } from './DashboardFilter';
 import { UsageReceipt } from './UsageReceipt';
 import { JuejinAuthProvider } from '@/hooks/JuejinAuthContext';
-import {
-  ShareSnapshotProvider,
-  useShareSnapshot,
-} from '@/hooks/ShareSnapshotContext';
+import { ShareSnapshotProvider, useShareSnapshot } from '@/hooks/ShareSnapshotContext';
 import { useDashboardData } from '@/hooks/useDashboardData';
 import { fetchConfig } from '@/lib/api';
 import { localDateNow } from '@/lib/stats-timezone';
@@ -89,7 +83,10 @@ function NotchReceiptContent() {
         setReplayToken((n) => n + 1);
       }
     };
-    void bridge.getNotchReceiptState?.().then(applyPayload).catch(() => {});
+    void bridge
+      .getNotchReceiptState?.()
+      .then(applyPayload)
+      .catch(() => {});
     const stop = bridge.onNotchReceiptOpen?.(applyPayload);
     return () => {
       alive = false;
@@ -147,10 +144,7 @@ function NotchReceiptContent() {
     publishSnapshot({
       rangeLabel: RANGE_LABELS[range],
       summary: visibleSummary,
-      toolLabel:
-        selectedTools.length > 0
-          ? selectedTools.map(sourceLabel).join('、')
-          : '全部工具',
+      toolLabel: selectedTools.length > 0 ? selectedTools.map(sourceLabel).join('、') : '全部工具',
       tools: visibleToolRows
         .filter((row) => row.tokens > 0 || row.costUsd > 0)
         .map((row) => ({
@@ -171,11 +165,7 @@ function NotchReceiptContent() {
         const receiptSvg = el.querySelector<SVGSVGElement>('svg[role="img"]');
         const intrinsicHeight = Number(receiptSvg?.getAttribute('height') ?? 0);
         const svgHeight =
-          intrinsicHeight > 0
-            ? intrinsicHeight
-            : receiptSvg
-              ? Math.ceil(receiptSvg.getBoundingClientRect().height)
-              : 0;
+          intrinsicHeight > 0 ? intrinsicHeight : receiptSvg ? Math.ceil(receiptSvg.getBoundingClientRect().height) : 0;
         if (svgHeight <= 0) return;
         // Printer housing (~75px) + receipt SVG + floating action pill (~56px) + shadow margin
         const desired = Math.max(360, svgHeight + 148);
@@ -202,11 +192,7 @@ function NotchReceiptContent() {
         if (event.target === event.currentTarget) handleClose();
       }}
     >
-      <UsageReceipt
-        mode="notch"
-        onClose={handleClose}
-        replayToken={replayToken}
-      />
+      <UsageReceipt mode="notch" onClose={handleClose} replayToken={replayToken} />
     </div>
   );
 }

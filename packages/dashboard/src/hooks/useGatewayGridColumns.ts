@@ -3,7 +3,8 @@ import { gatewayProviderColumns, gatewayRuntimeColumns } from '@/lib/gateway-gri
 
 export function useGatewayProviderColumns(): number {
   const [columns, setColumns] = useState(() =>
-    typeof window === 'undefined' ? 3 : gatewayProviderColumns(window.innerWidth));
+    typeof window === 'undefined' ? 3 : gatewayProviderColumns(window.innerWidth),
+  );
   useEffect(() => {
     const update = () => setColumns(gatewayProviderColumns(window.innerWidth));
     update();

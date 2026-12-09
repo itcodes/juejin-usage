@@ -172,5 +172,4 @@ export const HEATMAP_STOPS_LIGHT: readonly string[] = [
 
 export const HEATMAP_STOPS_DARK: readonly string[] = HEATMAP_STOPS_LIGHT;
 
-export const TOOLTIP_SHADOW =
-  '0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.06)';
+export const TOOLTIP_SHADOW = '0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.06)';

@@ -23,9 +23,7 @@ export function modelFamilyKey(model: string): string {
  * Pick the spelling shown in the UI: the prefix-free name that carries the
  * most usage. Ties resolve lexicographically.
  */
-export function pickModelDisplayName(
-  variants: ReadonlyMap<string, number>,
-): string {
+export function pickModelDisplayName(variants: ReadonlyMap<string, number>): string {
   const totals = new Map<string, number>();
   for (const [raw, tokens] of variants) {
     const name = modelDisplayName(raw);
@@ -35,10 +33,7 @@ export function pickModelDisplayName(
   let best = '';
   let bestTokens = -1;
   for (const [name, tokens] of totals) {
-    if (
-      tokens > bestTokens ||
-      (tokens === bestTokens && name.localeCompare(best) < 0)
-    ) {
+    if (tokens > bestTokens || (tokens === bestTokens && name.localeCompare(best) < 0)) {
       best = name;
       bestTokens = tokens;
     }
@@ -56,9 +51,6 @@ export function modelFamilySet(models: readonly string[]): Set<string> {
   return set;
 }
 
-export function modelInFamilySet(
-  model: string,
-  families: ReadonlySet<string>,
-): boolean {
+export function modelInFamilySet(model: string, families: ReadonlySet<string>): boolean {
   return families.has(modelFamilyKey(model));
 }

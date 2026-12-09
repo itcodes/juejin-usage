@@ -1,11 +1,6 @@
 import { CircleInfo } from '@gravity-ui/icons';
 import { Button, Modal } from '@heroui/react';
-import {
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useState,
-} from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { AboutContent } from '@/components/AboutContent';
 import { OPEN_ABOUT_EVENT } from '@/lib/shell-events';
 
@@ -48,22 +43,14 @@ export function AboutModal({
     <>
       {!hideTrigger &&
         (trigger ?? (
-          <Button
-            aria-label="关于"
-            onPress={() => setOpen(true)}
-            variant="tertiary"
-          >
+          <Button aria-label="关于" onPress={() => setOpen(true)} variant="tertiary">
             <CircleInfo />
             关于
           </Button>
         ))}
 
       <Modal.Backdrop isOpen={isOpen} onOpenChange={setOpen} variant="blur">
-        <Modal.Container
-          className="w-[840px] max-w-[min(840px,92vw)]"
-          scroll="outside"
-          size="lg"
-        >
+        <Modal.Container className="w-[840px] max-w-[min(840px,92vw)]" scroll="outside" size="lg">
           <Modal.Dialog>
             <Modal.CloseTrigger aria-label="关闭关于" />
             <Modal.Header>

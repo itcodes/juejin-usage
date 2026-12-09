@@ -75,13 +75,7 @@ function NavItemLink({
 }) {
   if (item.kind === 'external') {
     return (
-      <a
-        className={className(false)}
-        href={item.href}
-        rel="noreferrer"
-        target="_blank"
-        onClick={onNavigate}
-      >
+      <a className={className(false)} href={item.href} rel="noreferrer" target="_blank" onClick={onNavigate}>
         {item.label}
       </a>
     );
@@ -90,12 +84,7 @@ function NavItemLink({
   const active = isNavItemActive(item, pathname);
 
   return (
-    <Link
-      aria-current={active ? 'page' : undefined}
-      className={className(active)}
-      to={item.to}
-      onClick={onNavigate}
-    >
+    <Link aria-current={active ? 'page' : undefined} className={className(active)} to={item.to} onClick={onNavigate}>
       {item.label}
     </Link>
   );
@@ -165,12 +154,7 @@ function AvatarFallback({ userName }: { userName: string }) {
 }
 
 /** Public server header. Kept separate from the CLI's floating navigation. */
-export function ServerTopNav({
-  pathname,
-  authStatus,
-  userName = '',
-  avatarLarge = '',
-}: ServerTopNavProps) {
+export function ServerTopNav({ pathname, authStatus, userName = '', avatarLarge = '' }: ServerTopNavProps) {
   const { theme } = useTheme();
   const logoUrl = theme === 'dark' ? JUEJIN_LIGHT_LOGO_URL : JUEJIN_DARK_LOGO_URL;
   const showLogin = authStatus === 'unauthenticated';
@@ -193,37 +177,19 @@ export function ServerTopNav({
           <MobileNavDropdown pathname={pathname} />
         </div>
 
-        <nav
-          aria-label="主导航"
-          className="hidden h-full items-center gap-7 md:flex"
-        >
+        <nav aria-label="主导航" className="hidden h-full items-center gap-7 md:flex">
           {NAV_ITEMS.map((item) => (
-            <NavItemLink
-              className={navLinkClass}
-              item={item}
-              key={navItemKey(item)}
-              pathname={pathname}
-            />
+            <NavItemLink className={navLinkClass} item={item} key={navItemKey(item)} pathname={pathname} />
           ))}
         </nav>
 
         {showLogin ? (
-          <Button
-            className="ml-auto shrink-0 font-normal"
-            onPress={openJuejinAccountLogin}
-            size="sm"
-            variant="outline"
-          >
+          <Button className="ml-auto shrink-0 font-normal" onPress={openJuejinAccountLogin} size="sm" variant="outline">
             登录
           </Button>
         ) : null}
 
-        {showAvatarSkeleton ? (
-          <Skeleton
-            aria-hidden="true"
-            className="ml-auto size-8 shrink-0 rounded-full"
-          />
-        ) : null}
+        {showAvatarSkeleton ? <Skeleton aria-hidden="true" className="ml-auto size-8 shrink-0 rounded-full" /> : null}
 
         {showAvatar ? (
           <span

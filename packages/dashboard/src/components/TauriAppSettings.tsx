@@ -23,39 +23,73 @@ export function TauriAppSettings() {
     let alive = true;
     let receivedStartup = false;
     let receivedPrefs = false;
-    const stopStartup = bridge.onStartupSettings(value => {
+    const stopStartup = bridge.onStartupSettings((value) => {
       receivedStartup = true;
-      if (alive) { setSettings(value); setStartupError(null); }
+      if (alive) {
+        setSettings(value);
+        setStartupError(null);
+      }
     });
-    const stopPrefs = bridge.onPetPreferences(value => {
+    const stopPrefs = bridge.onPetPreferences((value) => {
       receivedPrefs = true;
-      if (alive) { setPrefs(value); setTrayError(null); }
+      if (alive) {
+        setPrefs(value);
+        setTrayError(null);
+      }
     });
-    void bridge.getStartupSettings()
-      .then(value => { if (alive && !receivedStartup) setSettings(value); })
-      .catch(() => { if (alive && !receivedStartup) setStartupError('加载开机自启设置失败'); });
+    void bridge
+      .getStartupSettings()
+      .then((value) => {
+        if (alive && !receivedStartup) setSettings(value);
+      })
+      .catch(() => {
+        if (alive && !receivedStartup) setStartupError('加载开机自启设置失败');
+      });
     if (bridge.platform === 'darwin') {
-      void bridge.getPetPreferences()
-        .then(value => { if (alive && !receivedPrefs) setPrefs(value); })
-        .catch(() => { if (alive && !receivedPrefs) setTrayError('加载托盘用量设置失败'); });
+      void bridge
+        .getPetPreferences()
+        .then((value) => {
+          if (alive && !receivedPrefs) setPrefs(value);
+        })
+        .catch(() => {
+          if (alive && !receivedPrefs) setTrayError('加载托盘用量设置失败');
+        });
     }
-    return () => { alive = false; stopStartup(); stopPrefs(); };
+    return () => {
+      alive = false;
+      stopStartup();
+      stopPrefs();
+    };
   }, [bridge]);
 
   if (!bridge) return null;
-  const updateStartup = async (changes: { openAtLogin?: boolean; launchHidden?: boolean; dockMode?: TauriDockMode }) => {
+  const updateStartup = async (changes: {
+    openAtLogin?: boolean;
+    launchHidden?: boolean;
+    dockMode?: TauriDockMode;
+  }) => {
     if (startupBusy) return;
-    setStartupBusy(true); setStartupError(null);
-    try { setSettings(await bridge.setStartupSettings(changes)); }
-    catch (reason) { setStartupError(reason instanceof Error ? reason.message : '更新启动设置失败，请重试'); }
-    finally { setStartupBusy(false); }
+    setStartupBusy(true);
+    setStartupError(null);
+    try {
+      setSettings(await bridge.setStartupSettings(changes));
+    } catch (reason) {
+      setStartupError(reason instanceof Error ? reason.message : '更新启动设置失败，请重试');
+    } finally {
+      setStartupBusy(false);
+    }
   };
   const updateTray = async (changes: Partial<TauriPetPreferences>) => {
     if (trayBusy) return;
-    setTrayBusy(true); setTrayError(null);
-    try { setPrefs(await bridge.setPetPreferences(changes)); }
-    catch (reason) { setTrayError(reason instanceof Error ? reason.message : '更新托盘用量设置失败，请重试'); }
-    finally { setTrayBusy(false); }
+    setTrayBusy(true);
+    setTrayError(null);
+    try {
+      setPrefs(await bridge.setPetPreferences(changes));
+    } catch (reason) {
+      setTrayError(reason instanceof Error ? reason.message : '更新托盘用量设置失败，请重试');
+    } finally {
+      setTrayBusy(false);
+    }
   };
   const openAtLogin = settings?.openAtLogin ?? true;
   const launchHidden = settings?.launchHidden ?? true;
@@ -74,9 +108,7 @@ export function TauriAppSettings() {
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
             <span className="text-sm text-foreground">开机时自动启动</span>
-            {settings && !settings.supported && (
-              <p className="mt-0.5 text-xs text-muted">需在 release 应用中配置</p>
-            )}
+            {settings && !settings.supported && <p className="mt-0.5 text-xs text-muted">需在 release 应用中配置</p>}
           </div>
           <Switch
             aria-label="开机时自动启动"
@@ -138,10 +170,7 @@ export function TauriAppSettings() {
                 }}
               >
                 <Tabs.ListContainer className="panel-tabs-fixed w-fit">
-                  <Tabs.List
-                    aria-label="显示程序坞"
-                    className="!h-8 !min-h-8 !w-auto !gap-0.5 !p-1"
-                  >
+                  <Tabs.List aria-label="显示程序坞" className="!h-8 !min-h-8 !w-auto !gap-0.5 !p-1">
                     <Tabs.Tab
                       id="hide"
                       className="!h-6 !min-h-6 !w-auto shrink-0 whitespace-nowrap px-3 text-xs font-normal"
@@ -210,9 +239,18 @@ export function TauriAppSettings() {
                     </Select.Trigger>
                     <Select.Popover>
                       <ListBox aria-label="菜单栏用量显示方式列表">
-                        <ListBox.Item id="both" textValue="Token 和金额">Token 和金额<ListBox.ItemIndicator /></ListBox.Item>
-                        <ListBox.Item id="tokens" textValue="仅 Token">仅 Token<ListBox.ItemIndicator /></ListBox.Item>
-                        <ListBox.Item id="cost" textValue="仅金额">仅金额<ListBox.ItemIndicator /></ListBox.Item>
+                        <ListBox.Item id="both" textValue="Token 和金额">
+                          Token 和金额
+                          <ListBox.ItemIndicator />
+                        </ListBox.Item>
+                        <ListBox.Item id="tokens" textValue="仅 Token">
+                          仅 Token
+                          <ListBox.ItemIndicator />
+                        </ListBox.Item>
+                        <ListBox.Item id="cost" textValue="仅金额">
+                          仅金额
+                          <ListBox.ItemIndicator />
+                        </ListBox.Item>
                       </ListBox>
                     </Select.Popover>
                   </Select>
@@ -237,8 +275,14 @@ export function TauriAppSettings() {
                     </Select.Trigger>
                     <Select.Popover>
                       <ListBox aria-label="菜单栏上下顺序列表">
-                        <ListBox.Item id="stacked" textValue="费用在上">费用在上<ListBox.ItemIndicator /></ListBox.Item>
-                        <ListBox.Item id="compact" textValue="Token 在上">Token 在上<ListBox.ItemIndicator /></ListBox.Item>
+                        <ListBox.Item id="stacked" textValue="费用在上">
+                          费用在上
+                          <ListBox.ItemIndicator />
+                        </ListBox.Item>
+                        <ListBox.Item id="compact" textValue="Token 在上">
+                          Token 在上
+                          <ListBox.ItemIndicator />
+                        </ListBox.Item>
                       </ListBox>
                     </Select.Popover>
                   </Select>

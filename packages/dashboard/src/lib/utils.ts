@@ -29,9 +29,7 @@ export function formatCompactTokenCount(value: number): string {
   if (!Number.isFinite(value)) return '0';
 
   const absoluteValue = Math.abs(value);
-  const unitIndex = TOKEN_COUNT_UNITS.findIndex(
-    (unit) => absoluteValue >= unit.value,
-  );
+  const unitIndex = TOKEN_COUNT_UNITS.findIndex((unit) => absoluteValue >= unit.value);
 
   if (unitIndex === -1) {
     return Math.round(value).toLocaleString('en-US');
@@ -41,10 +39,7 @@ export function formatCompactTokenCount(value: number): string {
   let unit = TOKEN_COUNT_UNITS[selectedIndex];
   let scaledValue = roundCompactValue(value / unit.value);
 
-  if (
-    Math.abs(scaledValue) >= 1_000 &&
-    selectedIndex > 0
-  ) {
+  if (Math.abs(scaledValue) >= 1_000 && selectedIndex > 0) {
     selectedIndex -= 1;
     unit = TOKEN_COUNT_UNITS[selectedIndex];
     scaledValue = roundCompactValue(value / unit.value);

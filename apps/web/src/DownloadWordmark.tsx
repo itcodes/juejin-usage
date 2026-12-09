@@ -3,12 +3,7 @@ import { useEffect, useRef } from 'react';
 const label = 'Juejin Usage';
 
 // Ordered dithering keeps the transition from solid ink to paper on a square grid.
-const bayer = [
-  0, 8, 2, 10,
-  12, 4, 14, 6,
-  3, 11, 1, 9,
-  15, 7, 13, 5,
-];
+const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
 export function DownloadWordmark() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -66,7 +61,7 @@ export function DownloadWordmark() {
       if (!visible || !canvas || !mask) return;
       const width = Math.min(960, Math.round(canvas.clientWidth));
       if (width < 1) return;
-      const height = Math.max(1, Math.round(width * canvas.clientHeight / canvas.clientWidth));
+      const height = Math.max(1, Math.round((width * canvas.clientHeight) / canvas.clientWidth));
       if (width === ink.width && height === ink.height && canvas.width === width) {
         schedule();
         return;
@@ -74,7 +69,7 @@ export function DownloadWordmark() {
       canvas.width = ink.width = width;
       canvas.height = ink.height = height;
       mask.font = '900 100px system-ui';
-      const fontSize = width * 98 / mask.measureText(label).width;
+      const fontSize = (width * 98) / mask.measureText(label).width;
       mask.font = `900 ${fontSize}px system-ui`;
       mask.textAlign = 'center';
       const metrics = mask.measureText(label);
@@ -89,7 +84,7 @@ export function DownloadWordmark() {
         const coverage = Math.max(0, Math.min(1, (1.04 - depth) / 0.55));
         for (let col = 0; col < width; col++) {
           const i = (row * width + col) * 4;
-          const threshold = (bayer[(row % 4) * 4 + col % 4] + 0.5) / 16;
+          const threshold = (bayer[(row % 4) * 4 + (col % 4)] + 0.5) / 16;
           image.data[i + 3] = image.data[i + 3] >= 128 && coverage >= threshold ? 255 : 0;
           if (image.data[i + 3]) lastInkRow = row;
           image.data[i] = image.data[i + 1] = image.data[i + 2] = 218;
@@ -106,11 +101,11 @@ export function DownloadWordmark() {
       const rect = canvas.getBoundingClientRect();
       const localX = event.clientX - rect.left;
       const localY = event.clientY - rect.top;
-      const nextX = localX * canvas.width / rect.width;
-      const nextY = localY * canvas.height / rect.height;
+      const nextX = (localX * canvas.width) / rect.width;
+      const nextY = (localY * canvas.height) / rect.height;
       if (hovering && Math.hypot(nextX - targetX, nextY - targetY) > 1) {
-        const heading = Math.atan2(nextY - targetY, nextX - targetX) * 180 / Math.PI;
-        angle += (((heading - angle) % 360 + 540) % 360 - 180) * 0.32;
+        const heading = (Math.atan2(nextY - targetY, nextX - targetX) * 180) / Math.PI;
+        angle += (((((heading - angle) % 360) + 540) % 360) - 180) * 0.32;
       }
       dropper.style.transform = `translate(${localX - 48}px, ${localY - 14}px) rotate(${angle}deg)`;
       dropper.style.opacity = '1';
@@ -132,7 +127,7 @@ export function DownloadWordmark() {
       const py = Math.max(0, Math.min(canvas.height - 1, Math.floor(targetY)));
       const [r, g, b, alpha] = ctx.getImageData(px, py, 1, 1).data;
       const dark = document.documentElement.classList.contains('dark');
-      const rgb = [r, g, b].map(value => dark ? 255 - value : value);
+      const rgb = [r, g, b].map((value) => (dark ? 255 - value : value));
       dropper.style.setProperty('--sample', alpha ? `rgb(${rgb.join(' ')})` : 'var(--background)');
       dropper.dataset.pressed = 'true';
     }
@@ -186,9 +181,22 @@ export function DownloadWordmark() {
   return (
     <footer className="mt-14 overflow-hidden pt-6">
       <div className="relative">
-        <canvas ref={ref} role="img" aria-label={label} className="block aspect-[6/1] w-full [image-rendering:pixelated] dark:invert">{label}</canvas>
-        <svg ref={dropperRef} aria-hidden="true" width="50" height="28" viewBox="-48 -14 50 28"
-          className="group origin-[48px_14px] opacity-0 transition-opacity duration-[120ms] pointer-events-none absolute left-0 top-0 text-foreground">
+        <canvas
+          ref={ref}
+          role="img"
+          aria-label={label}
+          className="block aspect-[6/1] w-full [image-rendering:pixelated] dark:invert"
+        >
+          {label}
+        </canvas>
+        <svg
+          ref={dropperRef}
+          aria-hidden="true"
+          width="50"
+          height="28"
+          viewBox="-48 -14 50 28"
+          className="group origin-[48px_14px] opacity-0 transition-opacity duration-[120ms] pointer-events-none absolute left-0 top-0 text-foreground"
+        >
           <path fill="currentColor" d="M0 0 L-18 -3 L-18 3 Z M-21 -5 H-16 V5 H-21 Z" />
           <g className="origin-[-18px_0] transition-transform duration-[140ms] ease-out group-data-pressed:scale-x-[.92] group-data-pressed:scale-y-[.76]">
             <ellipse cx="-31" cy="0" rx="13" ry="11" fill="currentColor" />

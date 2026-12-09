@@ -18,12 +18,7 @@ import { createJsonlLineReader } from './jsonl-tail.js';
 import type { CursorsFile, QueueBucket, TokenTotals } from '../types.js';
 import { resolveProjectName } from '../project-name.js';
 import { toUtcHalfHourStart } from '../queue/keys.js';
-import {
-  accumulateBucket,
-  bucketsFromState,
-  computeTotalTokens,
-  type BucketAccumulator,
-} from './shared.js';
+import { accumulateBucket, bucketsFromState, computeTotalTokens, type BucketAccumulator } from './shared.js';
 
 export const WPS_COMATE_COLLECTOR = 'wps-comate';
 
@@ -65,9 +60,7 @@ export function wpsComateSessionsDir(env: NodeJS.ProcessEnv = process.env): stri
 }
 
 /** Flat `*.jsonl` listing under the sessions dir (no nesting observed). */
-export function findWpsComateSessionFiles(
-  env: NodeJS.ProcessEnv = process.env,
-): string[] {
+export function findWpsComateSessionFiles(env: NodeJS.ProcessEnv = process.env): string[] {
   const dir = wpsComateSessionsDir(env);
   if (!existsSync(dir)) return [];
   let entries: string[];
@@ -91,10 +84,7 @@ export function findWpsComateSessionFiles(
  * the qualified form would fall through to a fuzzy guess. Falls back to the
  * third `/`-separated segment of the qualified id, then to the raw value.
  */
-export function wpsComateModelName(
-  responseModel: unknown,
-  qualifiedModel: unknown,
-): string {
+export function wpsComateModelName(responseModel: unknown, qualifiedModel: unknown): string {
   if (typeof responseModel === 'string' && responseModel.trim()) {
     return responseModel.trim();
   }
@@ -108,9 +98,7 @@ export function wpsComateModelName(
   return 'wps-comate-unknown';
 }
 
-function normalizeWpsComateUsage(
-  usage: Record<string, unknown>,
-): Omit<TokenTotals, 'conversation_count'> | null {
+function normalizeWpsComateUsage(usage: Record<string, unknown>): Omit<TokenTotals, 'conversation_count'> | null {
   const input = toNonNeg(usage.input);
   const output = toNonNeg(usage.output);
   const cacheRead = toNonNeg(usage.cacheRead);
@@ -144,9 +132,7 @@ function coerceTimestampMs(value: unknown): number | null {
  * first line, but incremental scans may resume mid-file, so a bounded peek
  * from the top is the reliable way to attribute project names.
  */
-export async function peekWpsComateCwd(
-  filePath: string,
-): Promise<string | null> {
+export async function peekWpsComateCwd(filePath: string): Promise<string | null> {
   if (!existsSync(filePath)) return null;
   const reader = createJsonlLineReader(filePath, 0);
   let lines = 0;
@@ -253,8 +239,7 @@ export async function parseWpsComateIncremental(
         continue;
       }
 
-      const tsMs =
-        coerceTimestampMs(msg.timestamp) ?? coerceTimestampMs(entry.timestamp);
+      const tsMs = coerceTimestampMs(msg.timestamp) ?? coerceTimestampMs(entry.timestamp);
       if (tsMs == null) {
         seenIds.add(dedupKey);
         continue;

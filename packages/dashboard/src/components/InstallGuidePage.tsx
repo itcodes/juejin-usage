@@ -3,10 +3,7 @@ import { Check, ChevronDown, CircleQuestion, Copy } from '@gravity-ui/icons';
 import { Button, Popover } from '@heroui/react';
 import { GithubStarCard } from '@/components/GithubStarCard';
 import { ContributorsWall } from '@/components/ContributorsWall';
-import {
-  DownloadPreviewCarousel,
-  PREVIEW_SLIDES,
-} from '@/components/DownloadPreviewCarousel';
+import { DownloadPreviewCarousel, PREVIEW_SLIDES } from '@/components/DownloadPreviewCarousel';
 import { ProviderIcon } from '@/components/ProviderIcon';
 import { SupportedToolsGrid } from '@/components/SupportedToolsGrid';
 import { WeChatSupportTrigger } from '@/components/WeChatSupportTrigger';
@@ -39,16 +36,14 @@ const badgeByReason: Record<InstallGuideReason, string> = {
 export function InstallGuidePage({ reason }: InstallGuidePageProps) {
   const badge = badgeByReason[reason];
   const [previewIndex, setPreviewIndex] = useState(0);
-  const preview =
-    PREVIEW_SLIDES[previewIndex] ?? PREVIEW_SLIDES[0]!;
+  const preview = PREVIEW_SLIDES[previewIndex] ?? PREVIEW_SLIDES[0]!;
   const { target, assetUrls, releasesFallback, selectTarget } = useDesktopDownload();
   const targetId = target.id;
   const [menuOpen, setMenuOpen] = useState(false);
   const [cliMenuOpen, setCliMenuOpen] = useState(false);
   const [cliVariant, setCliVariant] = useState<CliVariantId>('npx');
   const [copied, setCopied] = useState(false);
-  const activeCliVariant =
-    CLI_VARIANTS.find((item) => item.id === cliVariant) ?? CLI_VARIANTS[0];
+  const activeCliVariant = CLI_VARIANTS.find((item) => item.id === cliVariant) ?? CLI_VARIANTS[0];
 
   useEffect(() => {
     if (!copied) return;
@@ -81,37 +76,37 @@ export function InstallGuidePage({ reason }: InstallGuidePageProps) {
     <section className="flex min-h-[calc(100svh-9rem)] min-w-0 items-start overflow-x-clip pt-4 pb-10 sm:pt-6 sm:pb-14 lg:pt-8">
       <div className="flex w-full min-w-0 flex-col gap-14 sm:gap-16 lg:gap-20">
         <div className="grid w-full min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-x-16 lg:gap-y-6 xl:gap-x-20 xl:gap-y-6">
-        <div className="order-1 w-full min-w-0 max-w-2xl motion-safe:animate-[fade-up_420ms_ease-out] lg:col-start-1 lg:row-start-1 lg:max-w-none">
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-muted">
-            <span>{badge}</span>
-            <span aria-hidden="true" className="text-foreground/25">
-              ·
-            </span>
-            {target.os === 'windows' ? (
-              <WindowsMark className="size-4 text-foreground/70" />
-            ) : (
-              <AppleMark className="size-4 text-foreground/70" />
-            )}
-            <span>适用于 {target.badgePlatform}</span>
-          </p>
-
-          <h1 className="mt-6 text-[1.5rem] leading-[1.28] font-semibold tracking-tight text-foreground min-[420px]:text-[1.85rem] sm:text-5xl sm:leading-[1.12] lg:text-[2.35rem] lg:leading-[1.15] xl:text-[2.85rem] xl:leading-[1.12] min-[1440px]:text-[3.15rem] min-[1440px]:leading-[1.1]">
-            {preview.headline.map((line, index) => (
-              <span
-                className="block min-h-[1.28em] sm:min-h-[1.12em] lg:min-h-[1.15em] xl:min-h-[1.12em] min-[1440px]:min-h-[1.1em]"
-                key={index}
-              >
-                {line}
+          <div className="order-1 w-full min-w-0 max-w-2xl motion-safe:animate-[fade-up_420ms_ease-out] lg:col-start-1 lg:row-start-1 lg:max-w-none">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-muted">
+              <span>{badge}</span>
+              <span aria-hidden="true" className="text-foreground/25">
+                ·
               </span>
-            ))}
-          </h1>
+              {target.os === 'windows' ? (
+                <WindowsMark className="size-4 text-foreground/70" />
+              ) : (
+                <AppleMark className="size-4 text-foreground/70" />
+              )}
+              <span>适用于 {target.badgePlatform}</span>
+            </p>
 
-          <p className="mt-5 min-h-14 max-w-xl text-base leading-7 text-muted sm:min-h-16 sm:text-lg sm:leading-8">
-            {preview.description}
-          </p>
-        </div>
+            <h1 className="mt-6 text-[1.5rem] leading-[1.28] font-semibold tracking-tight text-foreground min-[420px]:text-[1.85rem] sm:text-5xl sm:leading-[1.12] lg:text-[2.35rem] lg:leading-[1.15] xl:text-[2.85rem] xl:leading-[1.12] min-[1440px]:text-[3.15rem] min-[1440px]:leading-[1.1]">
+              {preview.headline.map((line, index) => (
+                <span
+                  className="block min-h-[1.28em] sm:min-h-[1.12em] lg:min-h-[1.15em] xl:min-h-[1.12em] min-[1440px]:min-h-[1.1em]"
+                  key={index}
+                >
+                  {line}
+                </span>
+              ))}
+            </h1>
 
-        <div className="order-3 flex w-full min-w-0 max-w-2xl flex-col gap-4 lg:col-start-1 lg:row-start-2 lg:max-w-none">
+            <p className="mt-5 min-h-14 max-w-xl text-base leading-7 text-muted sm:min-h-16 sm:text-lg sm:leading-8">
+              {preview.description}
+            </p>
+          </div>
+
+          <div className="order-3 flex w-full min-w-0 max-w-2xl flex-col gap-4 lg:col-start-1 lg:row-start-2 lg:max-w-none">
             <div
               aria-label="下载客户端"
               className="inline-flex w-full max-w-full overflow-hidden rounded-full shadow-[0_1px_2px_rgb(0_0_0/0.06)] sm:w-auto"
@@ -122,11 +117,7 @@ export function InstallGuidePage({ reason }: InstallGuidePageProps) {
                 type="button"
                 onClick={() => startDownload(targetId)}
               >
-                {target.os === 'windows' ? (
-                  <WindowsMark className="size-4.5" />
-                ) : (
-                  <AppleMark className="size-4.5" />
-                )}
+                {target.os === 'windows' ? <WindowsMark className="size-4.5" /> : <AppleMark className="size-4.5" />}
                 {target.label}
               </button>
               <Popover isOpen={menuOpen} onOpenChange={setMenuOpen}>
@@ -157,9 +148,7 @@ export function InstallGuidePage({ reason }: InstallGuidePageProps) {
                   placement="bottom start"
                 >
                   <Popover.Dialog className="p-0 outline-none">
-                    <Popover.Heading className="sr-only">
-                      选择下载平台
-                    </Popover.Heading>
+                    <Popover.Heading className="sr-only">选择下载平台</Popover.Heading>
                     <div className="flex flex-col py-1" role="menu">
                       {DOWNLOAD_TARGETS.map((item) => {
                         const selected = item.id === targetId;
@@ -171,9 +160,7 @@ export function InstallGuidePage({ reason }: InstallGuidePageProps) {
                               'transition-colors duration-150',
                               'hover:bg-surface-secondary',
                               'focus-visible:bg-surface-secondary focus-visible:outline-none',
-                              selected
-                                ? 'text-foreground'
-                                : 'text-foreground/80',
+                              selected ? 'text-foreground' : 'text-foreground/80',
                             )}
                             key={item.id}
                             role="menuitem"
@@ -190,10 +177,7 @@ export function InstallGuidePage({ reason }: InstallGuidePageProps) {
                             )}
                             <span className="min-w-0 flex-1">{item.menuLabel}</span>
                             {selected ? (
-                              <Check
-                                aria-hidden="true"
-                                className="size-4 text-[#1e80ff] dark:text-[#4b9cff]"
-                              />
+                              <Check aria-hidden="true" className="size-4 text-[#1e80ff] dark:text-[#4b9cff]" />
                             ) : null}
                           </button>
                         );
@@ -227,9 +211,7 @@ export function InstallGuidePage({ reason }: InstallGuidePageProps) {
                   placement="bottom start"
                 >
                   <Popover.Dialog className="p-0 outline-none">
-                    <Popover.Heading className="sr-only">
-                      选择 CLI 启动方式
-                    </Popover.Heading>
+                    <Popover.Heading className="sr-only">选择 CLI 启动方式</Popover.Heading>
                     <div className="flex flex-col py-1" role="menu">
                       {CLI_VARIANTS.map((item) => {
                         const selected = item.id === cliVariant;
@@ -252,10 +234,7 @@ export function InstallGuidePage({ reason }: InstallGuidePageProps) {
                           >
                             <span className="min-w-0 flex-1">{item.label}</span>
                             {selected ? (
-                              <Check
-                                aria-hidden="true"
-                                className="size-4 text-[#1e80ff] dark:text-[#4b9cff]"
-                              />
+                              <Check aria-hidden="true" className="size-4 text-[#1e80ff] dark:text-[#4b9cff]" />
                             ) : null}
                           </button>
                         );
@@ -284,46 +263,43 @@ export function InstallGuidePage({ reason }: InstallGuidePageProps) {
                 }}
               >
                 {copied ? (
-                  <Check
-                    aria-hidden="true"
-                    className="size-4 text-[#1e80ff] dark:text-[#4b9cff]"
-                  />
+                  <Check aria-hidden="true" className="size-4 text-[#1e80ff] dark:text-[#4b9cff]" />
                 ) : (
                   <Copy aria-hidden="true" className="size-4" />
                 )}
               </button>
             </div>
-          <p aria-live="polite" className="sr-only">
-            {copied ? '安装命令已复制' : ''}
-          </p>
+            <p aria-live="polite" className="sr-only">
+              {copied ? '安装命令已复制' : ''}
+            </p>
 
-          <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
-            <span>{target.requirement}</span>
-            <span aria-hidden="true">·</span>
-            <span>CLI 需 Node.js 20+</span>
-            <span aria-hidden="true">·</span>
-            <a
-              className="inline-flex items-center gap-1 text-foreground/70 transition-colors hover:text-foreground"
-              href={GITEE_REPO_URL}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              <GiteeMark className="size-3.5" />
-              Gitee
-            </a>
-            <span aria-hidden="true">·</span>
-            <WeChatSupportTrigger variant="link" />
-          </p>
-        </div>
+            <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+              <span>{target.requirement}</span>
+              <span aria-hidden="true">·</span>
+              <span>CLI 需 Node.js 20+</span>
+              <span aria-hidden="true">·</span>
+              <a
+                className="inline-flex items-center gap-1 text-foreground/70 transition-colors hover:text-foreground"
+                href={GITEE_REPO_URL}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <GiteeMark className="size-3.5" />
+                Gitee
+              </a>
+              <span aria-hidden="true">·</span>
+              <WeChatSupportTrigger variant="link" />
+            </p>
+          </div>
 
-        <div className="order-4 flex w-full min-w-0 max-w-xl flex-col gap-3 lg:col-start-1 lg:row-start-3 lg:max-w-none">
+          <div className="order-4 flex w-full min-w-0 max-w-xl flex-col gap-3 lg:col-start-1 lg:row-start-3 lg:max-w-none">
             <GithubStarCard />
             <ContributorsWall />
-        </div>
+          </div>
 
-        <div className="order-2 min-w-0 motion-safe:animate-[fade-up_520ms_ease-out] lg:col-start-2 lg:row-span-3 lg:row-start-1">
-          <DownloadPreviewCarousel index={previewIndex} onIndexChange={setPreviewIndex} />
-        </div>
+          <div className="order-2 min-w-0 motion-safe:animate-[fade-up_520ms_ease-out] lg:col-start-2 lg:row-span-3 lg:row-start-1">
+            <DownloadPreviewCarousel index={previewIndex} onIndexChange={setPreviewIndex} />
+          </div>
         </div>
 
         <section aria-labelledby="supported-tools-heading" className="w-full">
@@ -332,11 +308,7 @@ export function InstallGuidePage({ reason }: InstallGuidePageProps) {
             id="supported-tools-heading"
           >
             支持的工具
-            <HelpPopover
-              className="size-5"
-              label="查看 Token 采集与订阅卡片说明"
-              title="支持采集 Token 用量"
-            >
+            <HelpPopover className="size-5" label="查看 Token 采集与订阅卡片说明" title="支持采集 Token 用量">
               <p>下面这些工具都可以采集 Token 用量。</p>
               <p className="mt-3 text-xs font-medium text-foreground">这些还支持展示订阅卡片</p>
               <ul className="mt-2 grid grid-cols-2 gap-1.5">
@@ -410,9 +382,7 @@ function HelpPopover({
         placement="bottom start"
       >
         <Popover.Dialog className="p-3 outline-none">
-          <Popover.Heading className="text-sm font-medium text-foreground">
-            {title}
-          </Popover.Heading>
+          <Popover.Heading className="text-sm font-medium text-foreground">{title}</Popover.Heading>
           <div className="mt-1.5 text-sm leading-6 text-muted">{children}</div>
         </Popover.Dialog>
       </Popover.Content>
@@ -433,12 +403,7 @@ const downloadBtnClass = cn(
 /** Official Apple () mark — bitten apple with leaf, not a fruit icon. */
 function AppleMark({ className }: { className?: string }) {
   return (
-    <svg
-      aria-hidden="true"
-      className={className}
-      fill="currentColor"
-      viewBox="0 0 24 24"
-    >
+    <svg aria-hidden="true" className={className} fill="currentColor" viewBox="0 0 24 24">
       <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" />
     </svg>
   );
@@ -446,12 +411,7 @@ function AppleMark({ className }: { className?: string }) {
 
 function GiteeMark({ className }: { className?: string }) {
   return (
-    <svg
-      aria-hidden="true"
-      className={className}
-      fill="currentColor"
-      viewBox="0 0 24 24"
-    >
+    <svg aria-hidden="true" className={className} fill="currentColor" viewBox="0 0 24 24">
       <path d="M11.984 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.016 0zm6.09 5.333c.328 0 .593.266.592.593v1.482a.594.594 0 0 1-.593.592H9.777c-.982 0-1.778.796-1.778 1.778v5.63c0 .327.266.592.593.592h5.63c.982 0 1.778-.796 1.778-1.778v-.296a.593.593 0 0 0-.592-.593h-4.15a.592.592 0 0 1-.592-.592v-1.482a.593.593 0 0 1 .593-.592h6.815c.327 0 .593.265.593.592v3.408a4 4 0 0 1-4 4H5.926a.593.593 0 0 1-.593-.593V9.778a4.444 4.444 0 0 1 4.445-4.444h8.296z" />
     </svg>
   );
@@ -459,12 +419,7 @@ function GiteeMark({ className }: { className?: string }) {
 
 function WindowsMark({ className }: { className?: string }) {
   return (
-    <svg
-      aria-hidden="true"
-      className={className}
-      fill="currentColor"
-      viewBox="0 0 24 24"
-    >
+    <svg aria-hidden="true" className={className} fill="currentColor" viewBox="0 0 24 24">
       <path d="M3 5.2 11.2 4v7.4H3V5.2Zm8.9-1.4L21 2.6v8.8h-9.1V3.8ZM3 13.4h8.2V21L3 19.7v-6.3Zm8.9 0H21V21.4l-9.1-1.3v-6.7Z" />
     </svg>
   );

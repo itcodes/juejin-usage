@@ -56,65 +56,32 @@ const MOCK_AUTHORS: readonly MockAuthor[] = (() => {
   return Array.from(authors.values());
 })();
 
-const MOCK_USERS: readonly MockUser[] = Array.from(
-  { length: MOCK_LEADERBOARD_LIMIT },
-  (_, index) => {
-    const author =
-      MOCK_AUTHORS.length > 0
-        ? MOCK_AUTHORS[index % MOCK_AUTHORS.length]
-        : undefined;
-    const isCurrentUser = index === 0;
-    const userHash = isCurrentUser
-      ? 'c0dec001'
-      : (Math.imul(0x45d9f3b, index + 17) >>> 0)
-          .toString(16)
-          .padStart(8, '0');
-    // Unique uid so cycling author avatars still produce distinct list rows.
-    const uid = author
-      ? index < MOCK_AUTHORS.length
-        ? author.userId
-        : `${author.userId}-${index}`
-      : userHash;
+const MOCK_USERS: readonly MockUser[] = Array.from({ length: MOCK_LEADERBOARD_LIMIT }, (_, index) => {
+  const author = MOCK_AUTHORS.length > 0 ? MOCK_AUTHORS[index % MOCK_AUTHORS.length] : undefined;
+  const isCurrentUser = index === 0;
+  const userHash = isCurrentUser ? 'c0dec001' : (Math.imul(0x45d9f3b, index + 17) >>> 0).toString(16).padStart(8, '0');
+  // Unique uid so cycling author avatars still produce distinct list rows.
+  const uid = author ? (index < MOCK_AUTHORS.length ? author.userId : `${author.userId}-${index}`) : userHash;
 
-    return {
-      displayName: author?.name ?? `用户 ${userHash}`,
-      userHash,
-      uid,
-      avatarUrl: author?.avatar,
-      tokens: isCurrentUser
-        ? 15_000_000_000
-        : Math.max(
-            120_000_000,
-            9_500_000_000 -
-              index * 175_000_000 +
-              ((index * 7) % 5) * 45_000_000,
-          ),
-      costUsd: isCurrentUser
-        ? 14_000
-        : Math.max(
-            80,
-            Number(
-              (
-                8_200 -
-                index * 145 +
-                ((index * 11) % 7) * 38
-              ).toFixed(2),
-            ),
-          ),
-      isCurrentUser,
-    };
-  },
-);
+  return {
+    displayName: author?.name ?? `用户 ${userHash}`,
+    userHash,
+    uid,
+    avatarUrl: author?.avatar,
+    tokens: isCurrentUser
+      ? 15_000_000_000
+      : Math.max(120_000_000, 9_500_000_000 - index * 175_000_000 + ((index * 7) % 5) * 45_000_000),
+    costUsd: isCurrentUser ? 14_000 : Math.max(80, Number((8_200 - index * 145 + ((index * 11) % 7) * 38).toFixed(2))),
+    isCurrentUser,
+  };
+});
 
 /** Profiles for rank page avatar/name when mock data is enabled. */
 export function createMockUserProfiles(): Record<
   string,
   { uid: string; userName: string; avatarUrl: string; profileUrl: string }
 > {
-  const profiles: Record<
-    string,
-    { uid: string; userName: string; avatarUrl: string; profileUrl: string }
-  > = {};
+  const profiles: Record<string, { uid: string; userName: string; avatarUrl: string; profileUrl: string }> = {};
   for (const user of MOCK_USERS) {
     if (!user.uid) continue;
     profiles[user.uid] = {
@@ -245,9 +212,7 @@ export function createMockLeaderboardOverview(
   range: LeaderboardRange,
   filters: { tool?: string; model?: string } = {},
 ): LeaderboardOverviewResponse {
-  const toolProfile = filters.tool
-    ? MOCK_TOOL_PROFILES.find((profile) => profile.key === filters.tool)
-    : undefined;
+  const toolProfile = filters.tool ? MOCK_TOOL_PROFILES.find((profile) => profile.key === filters.tool) : undefined;
   const modelOffset = filters.model ? hashOffset(filters.model) : 0;
 
   return {
@@ -261,16 +226,18 @@ export function createMockLeaderboardOverview(
       cost: createMockBoard(range, 'cost', toolProfile, modelOffset),
       tokens: createMockBoard(range, 'tokens', toolProfile, modelOffset),
     },
-    tools: MOCK_TOOL_PROFILES.map((profile): ToolLeaderboard => ({
-      tool: profile.key,
-      displayName: profile.name,
-      sortOrder: profile.sortOrder,
-      costSupported: true,
-      boards: {
-        cost: createMockBoard(range, 'cost', profile, modelOffset),
-        tokens: createMockBoard(range, 'tokens', profile, modelOffset),
-      },
-    })),
+    tools: MOCK_TOOL_PROFILES.map(
+      (profile): ToolLeaderboard => ({
+        tool: profile.key,
+        displayName: profile.name,
+        sortOrder: profile.sortOrder,
+        costSupported: true,
+        boards: {
+          cost: createMockBoard(range, 'cost', profile, modelOffset),
+          tokens: createMockBoard(range, 'tokens', profile, modelOffset),
+        },
+      }),
+    ),
     filterOptions: {
       tools: MOCK_TOOL_PROFILES.map((profile) => ({
         key: profile.key,
@@ -292,29 +259,15 @@ function createMockBoard(
   const ranked = MOCK_USERS.map((user, index) => {
     const tokenVariation = user.isCurrentUser
       ? rangeProfile.currentTokensScale
-      : 0.8 +
-        ((index * 7 + rangeProfile.seed * 3 + toolOffset) % 9) * 0.055;
+      : 0.8 + ((index * 7 + rangeProfile.seed * 3 + toolOffset) % 9) * 0.055;
     const costVariation = user.isCurrentUser
       ? rangeProfile.currentCostScale
-      : 0.79 +
-        ((index * 11 + rangeProfile.seed + toolOffset * 2) % 10) * 0.05;
+      : 0.79 + ((index * 11 + rangeProfile.seed + toolOffset * 2) % 10) * 0.05;
 
     return {
       ...user,
-      tokens: Math.round(
-        user.tokens *
-          rangeProfile.tokensScale *
-          (profile?.tokensScale ?? 1) *
-          tokenVariation,
-      ),
-      costUsd: Number(
-        (
-          user.costUsd *
-          rangeProfile.costScale *
-          (profile?.costScale ?? 1) *
-          costVariation
-        ).toFixed(2),
-      ),
+      tokens: Math.round(user.tokens * rangeProfile.tokensScale * (profile?.tokensScale ?? 1) * tokenVariation),
+      costUsd: Number((user.costUsd * rangeProfile.costScale * (profile?.costScale ?? 1) * costVariation).toFixed(2)),
     };
   })
     .sort((left, right) => {
@@ -341,15 +294,9 @@ function hashOffset(value: string): number {
   return (hash % 23) + 1;
 }
 
-function participantCount(
-  range: LeaderboardRange,
-  profile?: MockToolProfile,
-): number {
+function participantCount(range: LeaderboardRange, profile?: MockToolProfile): number {
   const base = profile?.totalUsers ?? 286;
-  return Math.max(
-    MOCK_LEADERBOARD_LIMIT,
-    Math.round(base * RANGE_PROFILES[range].participantScale),
-  );
+  return Math.max(MOCK_LEADERBOARD_LIMIT, Math.round(base * RANGE_PROFILES[range].participantScale));
 }
 
 function startOfToday(): Date {

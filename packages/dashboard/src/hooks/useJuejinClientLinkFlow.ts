@@ -12,10 +12,7 @@ import {
 import { getTauriDesktopBridge, localJuejinIdentity } from '@/lib/tauri-desktop';
 import { JUEJIN_LINK_CHANGED_EVENT, dispatchJuejinLinkChanged } from '@/lib/shell-events';
 
-export type JuejinAuthStatus =
-  | 'loading'
-  | 'authenticated'
-  | 'unauthenticated';
+export type JuejinAuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 
 /**
  * Online: tud-session on first load; with `login_from_client` → protocol / local panel.
@@ -30,9 +27,7 @@ export function useJuejinClientLinkFlow(): {
   toastQueue: ToastQueue;
   ToastProvider: typeof Toast.Provider;
 } {
-  const [toastQueue] = useState(
-    () => new ToastQueue({ maxVisibleToasts: 2 }),
-  );
+  const [toastQueue] = useState(() => new ToastQueue({ maxVisibleToasts: 2 }));
   const [authStatus, setAuthStatus] = useState<JuejinAuthStatus>(() =>
     isCliBackend() ? 'unauthenticated' : 'loading',
   );
@@ -125,8 +120,7 @@ export function useJuejinClientLinkFlow(): {
           setAuthStatus('unauthenticated');
           toastQueue.add({
             title: '写入失败',
-            description:
-              e instanceof Error ? e.message : '请确认本机面板服务已启动',
+            description: e instanceof Error ? e.message : '请确认本机面板服务已启动',
             variant: 'danger',
           });
         }
@@ -194,16 +188,19 @@ export function useJuejinClientLinkFlow(): {
     if (!bridge || !isCliBackend()) return;
     let disposed = false;
     const refresh = () => {
-      if (!disposed) void refreshLocalIdentity().catch(() => {
-        if (!disposed) setAuthStatus(status => status === 'loading' ? 'unauthenticated' : status);
-      });
+      if (!disposed)
+        void refreshLocalIdentity().catch(() => {
+          if (!disposed) setAuthStatus((status) => (status === 'loading' ? 'unauthenticated' : status));
+        });
     };
-    const unsubscribe = bridge.onJuejinLinkResult(result => {
+    const unsubscribe = bridge.onJuejinLinkResult((result) => {
       if (disposed) return;
       if (result.ok) dispatchJuejinLinkChanged();
-      toastQueue.add(result.ok
-        ? { title: '关联成功', variant: 'success' }
-        : { title: '关联失败', description: result.message, variant: 'danger' });
+      toastQueue.add(
+        result.ok
+          ? { title: '关联成功', variant: 'success' }
+          : { title: '关联失败', description: result.message, variant: 'danger' },
+      );
     });
     window.addEventListener(JUEJIN_LINK_CHANGED_EVENT, refresh);
     window.addEventListener('focus', refresh);

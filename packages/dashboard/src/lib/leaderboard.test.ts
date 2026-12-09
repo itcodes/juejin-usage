@@ -139,22 +139,17 @@ describe('groupRankModelsByVendor', () => {
   });
 
   it('merges provider aliases and exposes the icon metadata used by ModelProviderIcon', () => {
-    assert.deepEqual(
-      groupRankModelsByVendor(['kimi-k2.5', 'moonshot/k3'])[0],
-      {
-        key: 'moonshot',
-        label: 'Moonshot',
-        icon: 'moonshot',
-        models: ['kimi-k2.5', 'moonshot/k3'],
-      },
-    );
+    assert.deepEqual(groupRankModelsByVendor(['kimi-k2.5', 'moonshot/k3'])[0], {
+      key: 'moonshot',
+      label: 'Moonshot',
+      icon: 'moonshot',
+      models: ['kimi-k2.5', 'moonshot/k3'],
+    });
   });
 
   it('sorts non-priority vendors by label and always keeps Other last', () => {
     assert.deepEqual(
-      groupRankModelsByVendor(['mistral-large', 'meta-llama/llama-4']).map(
-        (group) => group.label,
-      ),
+      groupRankModelsByVendor(['mistral-large', 'meta-llama/llama-4']).map((group) => group.label),
       ['Meta', 'Mistral', '其他'],
     );
   });
@@ -169,10 +164,7 @@ describe('groupRankModelsByVendor', () => {
   });
 
   it('deduplicates repeated model names', () => {
-    assert.deepEqual(
-      groupRankModelsByVendor(['gpt-5', 'gpt-5'])[0]?.models,
-      ['gpt-5'],
-    );
+    assert.deepEqual(groupRankModelsByVendor(['gpt-5', 'gpt-5'])[0]?.models, ['gpt-5']);
   });
 });
 
@@ -192,11 +184,7 @@ describe('formatRankPosition', () => {
   });
 });
 
-function sampleRow(
-  userHash: string,
-  rank: number,
-  isCurrentUser = false,
-): LeaderboardRow {
+function sampleRow(userHash: string, rank: number, isCurrentUser = false): LeaderboardRow {
   return {
     rank,
     displayName: `用户 ${userHash}`,
@@ -210,9 +198,7 @@ function sampleRow(
 describe('pinCurrentUserRows', () => {
   it('returns rows unchanged without a current user', () => {
     const top = sampleRow('aaa', 1);
-    assert.deepEqual(pinCurrentUserRows([top], null), [
-      { pinned: false, row: top },
-    ]);
+    assert.deepEqual(pinCurrentUserRows([top], null), [{ pinned: false, row: top }]);
   });
 
   it('pins the current user above the existing rows', () => {
@@ -238,36 +224,24 @@ describe('resolveLeaderboardCurrentUser', () => {
   it('prefers the currentUser field over matching rows', () => {
     const listed = sampleRow('me', 4, true);
     const currentUser = sampleRow('me', 137, true);
-    assert.equal(
-      resolveLeaderboardCurrentUser({ currentUser, rows: [listed] }),
-      currentUser,
-    );
+    assert.equal(resolveLeaderboardCurrentUser({ currentUser, rows: [listed] }), currentUser);
   });
 
   it('falls back to the in-list current-user row', () => {
     const listed = sampleRow('me', 4, true);
-    assert.equal(
-      resolveLeaderboardCurrentUser({ currentUser: null, rows: [listed] }),
-      listed,
-    );
+    assert.equal(resolveLeaderboardCurrentUser({ currentUser: null, rows: [listed] }), listed);
   });
 });
 
 describe('resolveRankShareViewer', () => {
   it('uses 100+ copy for signed-in users who are off the board', () => {
-    const viewer = resolveRankShareViewer(
-      { currentUser: null, rows: [sampleRow('aaa', 1)] },
-      { isSignedIn: true },
-    );
+    const viewer = resolveRankShareViewer({ currentUser: null, rows: [sampleRow('aaa', 1)] }, { isSignedIn: true });
     assert.deepEqual(viewer, { kind: 'off_board' });
     assert.equal(rankShareFallbackLabel('off_board'), '100+名');
   });
 
   it('keeps the login hint for anonymous viewers', () => {
-    const viewer = resolveRankShareViewer(
-      { currentUser: null, rows: [sampleRow('aaa', 1)] },
-      { isSignedIn: false },
-    );
+    const viewer = resolveRankShareViewer({ currentUser: null, rows: [sampleRow('aaa', 1)] }, { isSignedIn: false });
     assert.deepEqual(viewer, { kind: 'anonymous' });
     assert.equal(rankShareFallbackLabel('anonymous'), '登录后查看');
   });

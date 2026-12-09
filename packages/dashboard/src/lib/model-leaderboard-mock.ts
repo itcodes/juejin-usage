@@ -7,11 +7,30 @@ import type {
 } from '@juejin-opensource/jusage-core';
 
 const MODELS = [
-  'claude-opus-4-6', 'gpt-6', 'gemini-3.5-pro', 'deepseek-v4', 'glm-5.3',
-  'claude-sonnet-4-6', 'qwen3.5-coder', 'gpt-5.4', 'kimi-k2.7', 'minimax-m2.5',
-  'gemini-3-flash', 'deepseek-v3.2', 'grok-4.1', 'claude-haiku-4-5', 'qwen3-coder',
-  'gpt-5.3-codex', 'glm-5.2', 'kimi-k2', 'mistral-large', 'doubao-seed',
-  'gemini-2.5-pro', 'llama-4', 'gpt-5', 'claude-sonnet-4-5',
+  'claude-opus-4-6',
+  'gpt-6',
+  'gemini-3.5-pro',
+  'deepseek-v4',
+  'glm-5.3',
+  'claude-sonnet-4-6',
+  'qwen3.5-coder',
+  'gpt-5.4',
+  'kimi-k2.7',
+  'minimax-m2.5',
+  'gemini-3-flash',
+  'deepseek-v3.2',
+  'grok-4.1',
+  'claude-haiku-4-5',
+  'qwen3-coder',
+  'gpt-5.3-codex',
+  'glm-5.2',
+  'kimi-k2',
+  'mistral-large',
+  'doubao-seed',
+  'gemini-2.5-pro',
+  'llama-4',
+  'gpt-5',
+  'claude-sonnet-4-5',
 ] as const;
 
 const TOOLS = [
@@ -35,11 +54,11 @@ export function createMockModelLeaderboardOverview(
   const totalCostUsd = entries.reduce((sum, item) => sum + item.costUsd, 0);
   const buckets = range === 'today' ? 15 : range === 'week' ? 7 : range === 'month' ? 30 : 12;
   const board = (metric: LeaderboardMetric): ModelLeaderboardBoard => {
-    const sorted = [...entries].sort((a, b) =>
-      (metric === 'tokens' ? b.tokens - a.tokens : b.costUsd - a.costUsd) ||
-      a.model.localeCompare(b.model),
+    const sorted = [...entries].sort(
+      (a, b) => (metric === 'tokens' ? b.tokens - a.tokens : b.costUsd - a.costUsd) || a.model.localeCompare(b.model),
     );
-    const rows = sorted.map((item, index) => ({ ...item, rank: index + 1 }))
+    const rows = sorted
+      .map((item, index) => ({ ...item, rank: index + 1 }))
       .filter((item) => item.model.toLowerCase().includes((filters.q ?? '').toLowerCase()))
       .slice(0, 20)
       .map((item) => {
@@ -53,14 +72,15 @@ export function createMockModelLeaderboardOverview(
             costUsd: Math.round((item.costUsd / buckets) * wave * 100) / 100,
           };
         });
-        const previousTrend: ModelLeaderboardTrendPoint[] | null = range === 'all'
-          ? null
-          : trend.map((point, index) => ({
-              ...point,
-              bucket: `previous-${point.bucket}`,
-              tokens: Math.round(point.tokens * (0.8 + ((index + item.rank) % 4) * 0.1)),
-              costUsd: Math.round(point.costUsd * (0.8 + ((index + item.rank) % 4) * 0.1) * 100) / 100,
-            }));
+        const previousTrend: ModelLeaderboardTrendPoint[] | null =
+          range === 'all'
+            ? null
+            : trend.map((point, index) => ({
+                ...point,
+                bucket: `previous-${point.bucket}`,
+                tokens: Math.round(point.tokens * (0.8 + ((index + item.rank) % 4) * 0.1)),
+                costUsd: Math.round(point.costUsd * (0.8 + ((index + item.rank) % 4) * 0.1) * 100) / 100,
+              }));
         return {
           rank: item.rank,
           model: item.model,

@@ -12,10 +12,10 @@ export function getTauriUpdateToolbarAction(state: TauriUpdateSnapshot | null): 
     case 'downloading': {
       const total = state.totalBytes;
       const transferred = state.downloadedBytes;
-      const percent = total != null && Number.isFinite(total) && total > 0
-        && transferred != null && Number.isFinite(transferred)
-        ? Math.round(Math.max(0, Math.min(100, transferred / total * 100)))
-        : null;
+      const percent =
+        total != null && Number.isFinite(total) && total > 0 && transferred != null && Number.isFinite(transferred)
+          ? Math.round(Math.max(0, Math.min(100, (transferred / total) * 100)))
+          : null;
       return { label: percent === null ? '正在下载…' : `下载 ${percent}%`, request: null };
     }
     case 'downloaded':

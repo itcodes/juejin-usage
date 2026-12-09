@@ -18,15 +18,9 @@
  */
 
 import { parseDailyModelKey } from '@juejin-opensource/jusage-core/daily-model-key';
-import type {
-  DailyUsageRow,
-  ModelBreakdownRow,
-} from './api';
+import type { DailyUsageRow, ModelBreakdownRow } from './api';
 import type { ChartConfig } from '@/components/ChartPrimitives';
-import type {
-  DashboardProjectUsageRow,
-  DashboardToolUsageRow,
-} from './dashboard-mock-data';
+import type { DashboardProjectUsageRow, DashboardToolUsageRow } from './dashboard-mock-data';
 
 const CHART_VAR_PREFIX = 'var(--chart-';
 const CHART_COLOR_COUNT = 8;
@@ -41,9 +35,7 @@ export function chartColor(index: number): string {
  * Shared model→color map: aggregate tokens by model name (across sources),
  * sort desc, assign chart colors. Used by stacked + ranking.
  */
-export function buildModelColorMap(
-  modelRows: ModelBreakdownRow[],
-): Map<string, string> {
+export function buildModelColorMap(modelRows: ModelBreakdownRow[]): Map<string, string> {
   const totals = new Map<string, number>();
   for (const row of modelRows) {
     if (row.tokens <= 0) continue;
@@ -61,9 +53,7 @@ export function buildModelColorMap(
  * model → primary source (highest tokens when the same name appears
  * under multiple agents). Used for stacked-chart tooltips / icons.
  */
-export function buildModelSourceMap(
-  modelRows: ModelBreakdownRow[],
-): Map<string, string> {
+export function buildModelSourceMap(modelRows: ModelBreakdownRow[]): Map<string, string> {
   const best = new Map<string, { source: string; tokens: number }>();
   for (const row of modelRows) {
     if (row.tokens <= 0) continue;
@@ -130,12 +120,8 @@ const UNATTRIBUTED_LABEL = '未归类';
  * Dynamic model names are deliberately mapped to safe keys (`model-N`) so
  * they can be used as Recharts data keys and ChartContainer CSS variables.
  */
-export function buildToolModelStackedChart(
-  toolRows: DashboardToolUsageRow[],
-): ToolModelStackedChartData {
-  const activeRows = toolRows
-    .filter((row) => row.tokens > 0)
-    .sort((a, b) => b.tokens - a.tokens);
+export function buildToolModelStackedChart(toolRows: DashboardToolUsageRow[]): ToolModelStackedChartData {
+  const activeRows = toolRows.filter((row) => row.tokens > 0).sort((a, b) => b.tokens - a.tokens);
 
   if (activeRows.length === 0) {
     return { config: {}, rows: [], series: [] };
@@ -143,10 +129,7 @@ export function buildToolModelStackedChart(
 
   const modelTotals = new Map<string, number>();
   const preparedRows = activeRows.map((row) => {
-    const models = new Map<
-      string,
-      { tokens: number; costUsd: number; pct: number }
-    >();
+    const models = new Map<string, { tokens: number; costUsd: number; pct: number }>();
 
     for (const model of row.models) {
       if (!model.model || model.tokens <= 0) continue;
@@ -160,10 +143,7 @@ export function buildToolModelStackedChart(
       current.costUsd += model.costUsd;
       current.pct += model.pct;
       models.set(model.model, current);
-      modelTotals.set(
-        model.model,
-        (modelTotals.get(model.model) ?? 0) + model.tokens,
-      );
+      modelTotals.set(model.model, (modelTotals.get(model.model) ?? 0) + model.tokens);
     }
 
     let attributedTokens = 0;
@@ -190,10 +170,7 @@ export function buildToolModelStackedChart(
       tokens,
     }));
 
-  const unattributedTokens = preparedRows.reduce(
-    (sum, row) => sum + row.unattributedTokens,
-    0,
-  );
+  const unattributedTokens = preparedRows.reduce((sum, row) => sum + row.unattributedTokens, 0);
   if (unattributedTokens > 0) {
     series.push({
       key: UNATTRIBUTED_KEY,
@@ -204,62 +181,53 @@ export function buildToolModelStackedChart(
     });
   }
 
-  const seriesByModel = new Map(
-    series
-      .filter((item) => !item.isUnattributed)
-      .map((item) => [item.model, item]),
-  );
+  const seriesByModel = new Map(series.filter((item) => !item.isUnattributed).map((item) => [item.model, item]));
   const config: ChartConfig = Object.fromEntries(
-    series.map((item) => [
-      item.key,
-      { label: item.model, color: item.color },
-    ]),
+    series.map((item) => [item.key, { label: item.model, color: item.color }]),
   );
 
-  const rows = preparedRows.map(
-    ({ row, models, unattributedTokens: missingTokens, unattributedCostUsd }) => {
-      const chartRow: ToolModelStackedChartRow = {
-        source: row.source,
-        tokens: row.tokens,
-        costUsd: row.costUsd,
-        pct: row.pct,
-        modelCount: row.models.length,
-        segments: {},
+  const rows = preparedRows.map(({ row, models, unattributedTokens: missingTokens, unattributedCostUsd }) => {
+    const chartRow: ToolModelStackedChartRow = {
+      source: row.source,
+      tokens: row.tokens,
+      costUsd: row.costUsd,
+      pct: row.pct,
+      modelCount: row.models.length,
+      segments: {},
+    };
+
+    for (const item of series) {
+      chartRow[item.key] = 0;
+    }
+
+    for (const [model, values] of models) {
+      const item = seriesByModel.get(model);
+      if (!item) continue;
+
+      chartRow[item.key] = values.tokens;
+      chartRow.segments[item.key] = {
+        key: item.key,
+        model,
+        tokens: values.tokens,
+        costUsd: values.costUsd,
+        pct: values.pct,
       };
+    }
 
-      for (const item of series) {
-        chartRow[item.key] = 0;
-      }
+    if (missingTokens > 0) {
+      chartRow[UNATTRIBUTED_KEY] = missingTokens;
+      chartRow.segments[UNATTRIBUTED_KEY] = {
+        key: UNATTRIBUTED_KEY,
+        model: UNATTRIBUTED_LABEL,
+        tokens: missingTokens,
+        costUsd: unattributedCostUsd,
+        pct: row.tokens > 0 ? (missingTokens / row.tokens) * 100 : 0,
+        isUnattributed: true,
+      };
+    }
 
-      for (const [model, values] of models) {
-        const item = seriesByModel.get(model);
-        if (!item) continue;
-
-        chartRow[item.key] = values.tokens;
-        chartRow.segments[item.key] = {
-          key: item.key,
-          model,
-          tokens: values.tokens,
-          costUsd: values.costUsd,
-          pct: values.pct,
-        };
-      }
-
-      if (missingTokens > 0) {
-        chartRow[UNATTRIBUTED_KEY] = missingTokens;
-        chartRow.segments[UNATTRIBUTED_KEY] = {
-          key: UNATTRIBUTED_KEY,
-          model: UNATTRIBUTED_LABEL,
-          tokens: missingTokens,
-          costUsd: unattributedCostUsd,
-          pct: row.tokens > 0 ? (missingTokens / row.tokens) * 100 : 0,
-          isUnattributed: true,
-        };
-      }
-
-      return chartRow;
-    },
-  );
+    return chartRow;
+  });
 
   return { config, rows, series };
 }
@@ -301,21 +269,14 @@ export interface ProjectModelStackedChartData {
 }
 
 /** Project ranking with stacked segments keyed by source+model. */
-export function buildProjectModelStackedChart(
-  projectRows: DashboardProjectUsageRow[],
-): ProjectModelStackedChartData {
-  const activeRows = projectRows
-    .filter((row) => row.tokens > 0)
-    .sort((a, b) => b.tokens - a.tokens);
+export function buildProjectModelStackedChart(projectRows: DashboardProjectUsageRow[]): ProjectModelStackedChartData {
+  const activeRows = projectRows.filter((row) => row.tokens > 0).sort((a, b) => b.tokens - a.tokens);
 
   if (activeRows.length === 0) {
     return { config: {}, rows: [], series: [] };
   }
 
-  const pairTotals = new Map<
-    string,
-    { source: string; model: string; tokens: number }
-  >();
+  const pairTotals = new Map<string, { source: string; model: string; tokens: number }>();
   const preparedRows = activeRows.map((row) => {
     const models = new Map<
       string,
@@ -378,10 +339,7 @@ export function buildProjectModelStackedChart(
       tokens: value.tokens,
     }));
 
-  const unattributedTokens = preparedRows.reduce(
-    (sum, row) => sum + row.unattributedTokens,
-    0,
-  );
+  const unattributedTokens = preparedRows.reduce((sum, row) => sum + row.unattributedTokens, 0);
   if (unattributedTokens > 0) {
     seriesMeta.push({
       key: UNATTRIBUTED_KEY,
@@ -394,9 +352,7 @@ export function buildProjectModelStackedChart(
   }
 
   const seriesByPair = new Map(
-    seriesMeta
-      .filter((item) => item.key !== UNATTRIBUTED_KEY)
-      .map((item) => [item.pairKey, item]),
+    seriesMeta.filter((item) => item.key !== UNATTRIBUTED_KEY).map((item) => [item.pairKey, item]),
   );
 
   const series: ProjectModelChartSeries[] = seriesMeta.map((item) => ({
@@ -418,53 +374,51 @@ export function buildProjectModelStackedChart(
     ]),
   );
 
-  const rows = preparedRows.map(
-    ({ row, models, unattributedTokens: missingTokens, unattributedCostUsd }) => {
-      const chartRow: ProjectModelStackedChartRow = {
-        project: row.project,
-        label: row.label,
-        tokens: row.tokens,
-        costUsd: row.costUsd,
-        pct: row.pct,
-        modelCount: row.models.length,
-        segments: {},
+  const rows = preparedRows.map(({ row, models, unattributedTokens: missingTokens, unattributedCostUsd }) => {
+    const chartRow: ProjectModelStackedChartRow = {
+      project: row.project,
+      label: row.label,
+      tokens: row.tokens,
+      costUsd: row.costUsd,
+      pct: row.pct,
+      modelCount: row.models.length,
+      segments: {},
+    };
+
+    for (const item of series) {
+      chartRow[item.key] = 0;
+    }
+
+    for (const [pairKey, values] of models) {
+      const item = seriesByPair.get(pairKey);
+      if (!item) continue;
+
+      chartRow[item.key] = values.tokens;
+      chartRow.segments[item.key] = {
+        key: item.key,
+        model: values.model,
+        source: values.source,
+        tokens: values.tokens,
+        costUsd: values.costUsd,
+        pct: values.pct,
       };
+    }
 
-      for (const item of series) {
-        chartRow[item.key] = 0;
-      }
+    if (missingTokens > 0) {
+      chartRow[UNATTRIBUTED_KEY] = missingTokens;
+      chartRow.segments[UNATTRIBUTED_KEY] = {
+        key: UNATTRIBUTED_KEY,
+        model: UNATTRIBUTED_LABEL,
+        source: '',
+        tokens: missingTokens,
+        costUsd: unattributedCostUsd,
+        pct: row.tokens > 0 ? (missingTokens / row.tokens) * 100 : 0,
+        isUnattributed: true,
+      };
+    }
 
-      for (const [pairKey, values] of models) {
-        const item = seriesByPair.get(pairKey);
-        if (!item) continue;
-
-        chartRow[item.key] = values.tokens;
-        chartRow.segments[item.key] = {
-          key: item.key,
-          model: values.model,
-          source: values.source,
-          tokens: values.tokens,
-          costUsd: values.costUsd,
-          pct: values.pct,
-        };
-      }
-
-      if (missingTokens > 0) {
-        chartRow[UNATTRIBUTED_KEY] = missingTokens;
-        chartRow.segments[UNATTRIBUTED_KEY] = {
-          key: UNATTRIBUTED_KEY,
-          model: UNATTRIBUTED_LABEL,
-          source: '',
-          tokens: missingTokens,
-          costUsd: unattributedCostUsd,
-          pct: row.tokens > 0 ? (missingTokens / row.tokens) * 100 : 0,
-          isUnattributed: true,
-        };
-      }
-
-      return chartRow;
-    },
-  );
+    return chartRow;
+  });
 
   return { config, rows, series };
 }
@@ -489,11 +443,7 @@ export function buildTokenTrend(dailyRows: DailyUsageRow[]): ChartData {
 }
 
 /** C3 — 模型使用排行（水平 BarChart，按 tokens 倒序，Top N）。 */
-export function buildModelRanking(
-  modelRows: ModelBreakdownRow[],
-  topN = 8,
-  colorMap?: Map<string, string>,
-): ChartData {
+export function buildModelRanking(modelRows: ModelBreakdownRow[], topN = 8, colorMap?: Map<string, string>): ChartData {
   const active = modelRows.filter((row) => row.tokens > 0);
   if (active.length === 0) {
     return { config: {}, rows: [] };

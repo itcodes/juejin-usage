@@ -2,13 +2,7 @@ import { Modal } from '@heroui/react';
 import { EmbedUsageSettings } from '@/components/EmbedUsageSettings';
 
 /** Dedicated Web-only modal for embeddable usage cards (not part of Settings). */
-export function EmbedUsageModal({
-  isOpen,
-  onOpenChange,
-}: {
-  isOpen: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
+export function EmbedUsageModal({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Modal.Backdrop isOpen={isOpen} onOpenChange={onOpenChange} variant="opaque">
       <Modal.Container className="w-full max-w-none" scroll="inside" size="lg">

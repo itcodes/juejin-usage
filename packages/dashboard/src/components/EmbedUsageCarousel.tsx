@@ -19,7 +19,7 @@ export function EmbedCardPreview({
         {svg ? (
           <div
             className="flex h-auto max-h-64 w-full items-center justify-center [&_svg]:h-auto [&_svg]:max-h-64 [&_svg]:w-full [&_svg]:max-w-full"
-            // Markup comes from our catalog templates + escaped session fields only.
+            // biome-ignore lint/security/noDangerouslySetInnerHtml: markup comes from our catalog templates + escaped session fields only
             dangerouslySetInnerHTML={{ __html: svg }}
           />
         ) : url ? (
@@ -31,9 +31,7 @@ export function EmbedCardPreview({
           />
         ) : null}
       </div>
-      {!enabled && (
-        <p className="text-center text-xs text-muted">已停用 · 公开链接暂不展示用量</p>
-      )}
+      {!enabled && <p className="text-center text-xs text-muted">已停用 · 公开链接暂不展示用量</p>}
     </section>
   );
 }
@@ -53,7 +51,9 @@ export function EmbedCardPreviewEmpty({
         <div role="status" className="space-y-2 text-center text-sm text-muted">
           <p>{message || '无法生成本地预览'}</p>
           {onRetry ? (
-            <Button size="sm" variant="tertiary" onPress={onRetry}>重试预览</Button>
+            <Button size="sm" variant="tertiary" onPress={onRetry}>
+              重试预览
+            </Button>
           ) : null}
         </div>
       </div>

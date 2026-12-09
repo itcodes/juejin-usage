@@ -24,9 +24,17 @@ function memoryStore(initial: string | null = null) {
     value: initial,
     saves: 0,
     clears: 0,
-    async load() { return store.value; },
-    async save(password: string) { store.saves += 1; store.value = password; },
-    async clear() { store.clears += 1; store.value = null; },
+    async load() {
+      return store.value;
+    },
+    async save(password: string) {
+      store.saves += 1;
+      store.value = password;
+    },
+    async clear() {
+      store.clears += 1;
+      store.value = null;
+    },
   };
   return store;
 }
@@ -47,10 +55,18 @@ test('stored password decrypts on a new launch without touching Keychain', async
   const store = memoryStore();
   configureCursorKeychainPasswordStore(store);
   let keychainReads = 0;
-  const readKeychainPassword = async () => { keychainReads += 1; return PASSWORD; };
+  const readKeychainPassword = async () => {
+    keychainReads += 1;
+    return PASSWORD;
+  };
 
   assert.equal(
-    await unwrapCursorAccessToken(sealed, { platform: 'darwin', allowKeychainPrompt: true, forceKeychainRefresh: true, readKeychainPassword }),
+    await unwrapCursorAccessToken(sealed, {
+      platform: 'darwin',
+      allowKeychainPrompt: true,
+      forceKeychainRefresh: true,
+      readKeychainPassword,
+    }),
     jwt,
   );
   assert.equal(keychainReads, 1);
@@ -60,7 +76,12 @@ test('stored password decrypts on a new launch without touching Keychain', async
   resetCursorSafeStorageCache();
   assert.equal(await unwrapCursorAccessToken(sealed, { platform: 'darwin', readKeychainPassword }), jwt);
   assert.equal(
-    await unwrapCursorAccessToken(sealed, { platform: 'darwin', allowKeychainPrompt: true, forceKeychainRefresh: true, readKeychainPassword }),
+    await unwrapCursorAccessToken(sealed, {
+      platform: 'darwin',
+      allowKeychainPrompt: true,
+      forceKeychainRefresh: true,
+      readKeychainPassword,
+    }),
     jwt,
   );
   assert.equal(keychainReads, 1);
@@ -74,10 +95,14 @@ test('stale stored password is cleared and auto loads fall back to the refresh h
   let keychainReads = 0;
 
   await assert.rejects(
-    () => unwrapCursorAccessToken(sealed, {
-      platform: 'darwin',
-      readKeychainPassword: async () => { keychainReads += 1; return PASSWORD; },
-    }),
+    () =>
+      unwrapCursorAccessToken(sealed, {
+        platform: 'darwin',
+        readKeychainPassword: async () => {
+          keychainReads += 1;
+          return PASSWORD;
+        },
+      }),
     (error: unknown) => error instanceof CursorSafeStorageError && error.kind === 'keychain-required',
   );
   await new Promise((resolve) => setImmediate(resolve));
@@ -92,11 +117,14 @@ test('denied Keychain access stores nothing', async () => {
   configureCursorKeychainPasswordStore(store);
 
   await assert.rejects(
-    () => unwrapCursorAccessToken(sealed, {
-      platform: 'darwin',
-      allowKeychainPrompt: true,
-      readKeychainPassword: async () => { throw new Error('denied'); },
-    }),
+    () =>
+      unwrapCursorAccessToken(sealed, {
+        platform: 'darwin',
+        allowKeychainPrompt: true,
+        readKeychainPassword: async () => {
+          throw new Error('denied');
+        },
+      }),
     (error: unknown) => error instanceof CursorSafeStorageError && error.kind === 'keychain-denied',
   );
   assert.equal(store.saves, 0);
@@ -126,9 +154,10 @@ test('CSV sync can skip Keychain while subscription reads may prompt once', asyn
 
   await assert.rejects(
     () => unwrapCursorAccessToken(sealed, { platform: 'darwin', readKeychainPassword: readPassword }),
-    (error: unknown) => error instanceof CursorSafeStorageError
-      && error.kind === 'keychain-required'
-      && /刷新|始终允许/.test(error.message),
+    (error: unknown) =>
+      error instanceof CursorSafeStorageError &&
+      error.kind === 'keychain-required' &&
+      /刷新|始终允许/.test(error.message),
   );
   assert.equal(keychainReads, 0);
 
@@ -159,28 +188,30 @@ test('Keychain denial suppresses later auto prompts until a forced refresh', asy
   let keychainReads = 0;
 
   await assert.rejects(
-    () => unwrapCursorAccessToken(sealed, {
-      platform: 'darwin',
-      allowKeychainPrompt: true,
-      readKeychainPassword: async () => {
-        keychainReads += 1;
-        throw new Error('denied');
-      },
-    }),
+    () =>
+      unwrapCursorAccessToken(sealed, {
+        platform: 'darwin',
+        allowKeychainPrompt: true,
+        readKeychainPassword: async () => {
+          keychainReads += 1;
+          throw new Error('denied');
+        },
+      }),
     (error: unknown) => error instanceof CursorSafeStorageError && error.kind === 'keychain-denied',
   );
   assert.equal(keychainReads, 1);
   assert.equal(isCursorKeychainDenied(), true);
 
   await assert.rejects(
-    () => unwrapCursorAccessToken(sealed, {
-      platform: 'darwin',
-      allowKeychainPrompt: false,
-      readKeychainPassword: async () => {
-        keychainReads += 1;
-        return PASSWORD;
-      },
-    }),
+    () =>
+      unwrapCursorAccessToken(sealed, {
+        platform: 'darwin',
+        allowKeychainPrompt: false,
+        readKeychainPassword: async () => {
+          keychainReads += 1;
+          return PASSWORD;
+        },
+      }),
     (error: unknown) => error instanceof CursorSafeStorageError && error.kind === 'keychain-denied',
   );
   assert.equal(keychainReads, 1);
@@ -212,11 +243,12 @@ test('forceKeychainRefresh re-reads the keychain after a failed decrypt cache', 
   };
 
   await assert.rejects(
-    () => unwrapCursorAccessToken(sealed, {
-      platform: 'darwin',
-      allowKeychainPrompt: true,
-      readKeychainPassword: readPassword,
-    }),
+    () =>
+      unwrapCursorAccessToken(sealed, {
+        platform: 'darwin',
+        allowKeychainPrompt: true,
+        readKeychainPassword: readPassword,
+      }),
     (error: unknown) => error instanceof CursorSafeStorageError && error.kind === 'decrypt-failed',
   );
   assert.equal(keychainReads, 1);
@@ -292,17 +324,19 @@ test('Linux v11 requires an explicit refresh before reading the keyring', async 
   let keyringReads = 0;
 
   await assert.rejects(
-    () => unwrapCursorAccessToken(sealed, {
-      platform: 'linux',
-      readLinuxPassword: async () => {
-        keyringReads += 1;
-        return password;
-      },
-    }),
-    (error: unknown) => error instanceof CursorSafeStorageError
-      && error.kind === 'keychain-required'
-      && /钥匙环/.test(error.message)
-      && !error.message.includes('钥匙串'),
+    () =>
+      unwrapCursorAccessToken(sealed, {
+        platform: 'linux',
+        readLinuxPassword: async () => {
+          keyringReads += 1;
+          return password;
+        },
+      }),
+    (error: unknown) =>
+      error instanceof CursorSafeStorageError &&
+      error.kind === 'keychain-required' &&
+      /钥匙环/.test(error.message) &&
+      !error.message.includes('钥匙串'),
   );
   assert.equal(keyringReads, 0);
 
