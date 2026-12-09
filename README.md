@@ -128,33 +128,13 @@ jusage service start
 
 需要 Node.js >= 20。克隆后先在仓库根执行 `pnpm install`。
 
-如 `pnpm install` 卡在 electron postinstall
-
-Electron 二进制默认从 GitHub Releases 拉取；国内网络可能会超时
-
-请在安装前设置环境变量：
-
-```bash
-# Git Bash / macOS / Linux
-export ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/
-export ELECTRON_BUILDER_BINARIES_MIRROR=https://npmmirror.com/mirrors/electron-builder-binaries/
-pnpm install
-```
-
-```powershell
-# PowerShell
-$env:ELECTRON_MIRROR="https://npmmirror.com/mirrors/electron/"
-$env:ELECTRON_BUILDER_BINARIES_MIRROR="https://npmmirror.com/mirrors/electron-builder-binaries/"
-pnpm install
-```
-
 ## 🤝 贡献指南
 
 - 联系Captain:229199157
 
 源码按 Desktop / CLI / Web 三端贡献。分支规范与本地启动见 [Contributing Guide](./CONTRIBUTING.md)。
 
-- [Desktop](./CONTRIBUTING.md#desktop) — Electron 桌面端
+- [Desktop](./CONTRIBUTING.md#desktop) — Tauri 桌面端
 - [CLI](./CONTRIBUTING.md#cli) — 命令行与本地面板
 - [Web](./CONTRIBUTING.md#web) — 线上看板
 

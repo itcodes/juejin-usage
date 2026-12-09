@@ -5,26 +5,6 @@
 ## 安装依赖的注意事项
 需要 Node.js >= 20。克隆后先在仓库根执行 `pnpm install`。
 
-如 `pnpm install` 卡在 electron postinstall
-
-Electron 二进制默认从 GitHub Releases 拉取；国内网络可能会超时
-
-请在安装前设置环境变量：
-
-```bash
-# Git Bash / macOS / Linux
-export ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/
-export ELECTRON_BUILDER_BINARIES_MIRROR=https://npmmirror.com/mirrors/electron-builder-binaries/
-pnpm install
-```
-
-```powershell
-# PowerShell
-$env:ELECTRON_MIRROR="https://npmmirror.com/mirrors/electron/"
-$env:ELECTRON_BUILDER_BINARIES_MIRROR="https://npmmirror.com/mirrors/electron-builder-binaries/"
-pnpm install
-```
-
 从 `main` 拉分支，PR 回 `main`。
 
 ## 提 Issue
@@ -79,9 +59,9 @@ PR 会自动带出模板，按模板填完即可。几个容易踩的点：
 - **带上 changeset。** 影响用户的改动都要跑 `pnpm changeset`，并把生成的文件一起提交；纯文档 / CI 改动可跳过。描述写「对用户的影响」而非实现方式，详见 [发版与里程碑规范](./RELEASE.md#changeset-怎么写)。
 - Web 专属 UI 放在 `apps/web/src`。CLI 和 Tauri 使用 `packages/dashboard/src`。
 - **跨端改动**在 PR 正文写清影响范围。
-- 合并前确保 `pnpm build` 和 `pnpm test` 通过。`pnpm test` 会先构建再跑各包的测试；只想跑单个包时用 `pnpm --filter @juejin-opensource/jusage-core test`（把包名换成 `jusage` / `jusage-dashboard` / `jusage-desktop` 即可）。
+- 合并前确保 `pnpm build` 和 `pnpm test` 通过。`pnpm test` 会先构建再跑各包的测试；只想跑单个包时用 `pnpm --filter @juejin-opensource/jusage-core test`（把包名换成 `jusage` / `jusage-dashboard` / `jusage-desktop-tauri` 即可）。
 
-PR 推上来后 CI（`.github/workflows/ci.yml`）会在 Ubuntu + Node 22 上跑同一套命令：`pnpm build` → 桌面端 `typecheck` → 各包的测试。CI 红了先看是哪个包哪一步挂的，本地用上面对应的 `--filter` 命令复现。
+PR 推上来后 CI（`.github/workflows/ci.yml`）会在 Ubuntu + Node 22 上跑同一套命令：`pnpm build` → 各包的测试。CI 红了先看是哪个包哪一步挂的，本地用上面对应的 `--filter` 命令复现。
 
 ## 贡献用量卡片
 
@@ -102,18 +82,7 @@ pnpm install
 # 监听源码，保存后自动构建并重启 Tauri
 pnpm dev:desktop
 pnpm start:desktop
-# Electron 开发入口
-pnpm dev:desktop:electron
-pnpm start:desktop:electron
-```
-
-### Desktop Tauri（实验性）
-
-路径：`apps/desktop-tauri`。保留原有 Electron 客户端，分阶段接入。
-开发与构建需要 Rust 和平台原生工具链，详见 [Tauri 开发说明](apps/desktop-tauri/README.md)。
-
-```bash
-pnpm dev:desktop:tauri
+# 打包
 pnpm build:desktop:tauri
 ```
 
