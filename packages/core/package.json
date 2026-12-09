@@ -121,7 +121,7 @@
   },
   "dependencies": {
     "fzstd": "^0.1.1",
-    "hono": "^4.7.5",
+    "hono": "^4.13.23",
     "jsonc-parser": "^3.3.1",
     "proper-lockfile": "^4.1.2",
     "toml-eslint-parser": "^1.0.3",
