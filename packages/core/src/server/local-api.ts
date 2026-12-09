@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import type { Context } from 'hono';
 import { cors } from 'hono/cors';
 
+import { LOCAL_DEV_ORIGINS, localAccessGuard } from './local-access.js';
 import type { LocalApiDeps } from './state.js';
 import {
   aggregateDaily,
@@ -308,7 +309,11 @@ export function createLocalApiApp(deps: LocalApiDeps): Hono {
     return view;
   }
 
-  app.use('*', cors());
+  app.use('*', localAccessGuard({ allowedHosts: deps.allowedHosts }));
+  app.use('*', cors({
+    origin: (origin) => (LOCAL_DEV_ORIGINS.includes(origin) ? origin : null),
+    allowMethods: ['GET', 'HEAD', 'PUT', 'POST'],
+  }));
   app.route('/functions/tud-subscription', createSubscriptionApi());
 
   app.get('/health', (c) => c.json({ ok: true }));

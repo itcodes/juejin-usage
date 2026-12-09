@@ -105,6 +105,11 @@ export interface LocalApiDeps {
   onSync?: (source?: string) => Promise<void>;
   onConfigChange?: (config: TudConfig) => void;
   /**
+   * Hostnames accepted in `Host` besides loopback names and IP literals
+   * (e.g. a CLI `--host` name).
+   */
+  allowedHosts?: readonly string[];
+  /**
    * Fired right after cursors.json was cleared for a backfill. Processes that
    * cache cursors elsewhere (Desktop sync worker) must drop their copy here,
    * otherwise they keep replaying stale offsets and skip the rescan.
