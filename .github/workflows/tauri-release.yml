@@ -52,7 +52,7 @@ jobs:
           node-version-file: apps/desktop-tauri/.node-version
           cache: pnpm
       - name: Install Rust
-        run: rustup toolchain install stable --profile minimal && rustup default stable
+        run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: apps/desktop-tauri/src-tauri
