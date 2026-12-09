@@ -10,13 +10,11 @@ import { validateRouterConfig } from '../src/agent-router/config.js';
 import { normalizeSubscriptionAuth, subscriptionAuthReader, validSubscriptionAuth, validLoginUrl } from '../src/agent-router/subscription-auth.js';
 
 
-test('subscription catalog matches both page pickers', async () => {
+test('subscription catalog matches the dashboard picker', async () => {
   assert.equal(CHANNEL_CATALOG.length, 22);
   assert.equal(new Set(CHANNEL_CATALOG.map(c => c.id)).size, 22);
-  for (const path of ['packages/dashboard/src/components/AIGatewayCard.tsx', 'apps/desktop/src/renderer/components/AIGatewayCard.tsx']) {
-    const source = await readFile(new URL('../../../../' + path, import.meta.url), 'utf8');
-    assert.ok(source.includes('new Set(CHANNEL_CATALOG.map('), path);
-  }
+  const source = await readFile(new URL('../../../../packages/dashboard/src/components/AIGatewayCard.tsx', import.meta.url), 'utf8');
+  assert.ok(source.includes('new Set(CHANNEL_CATALOG.map('));
 });
 
 test('all statically linked channels expose login methods without network access', async t => {

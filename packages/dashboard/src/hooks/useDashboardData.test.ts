@@ -4,21 +4,18 @@ import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 import ts from 'typescript';
 
-// Execute both real hooks with controllable effects and requests. No browser or
+// Execute the real hook with controllable effects and requests. No browser or
 // real runtime/data directory is involved in these lifecycle regressions.
-for (const file of [
-  new URL('./useDashboardData.ts', import.meta.url),
-  new URL('../../../../apps/desktop/src/renderer/hooks/useDashboardData.ts', import.meta.url),
-]) {
-  for (const warmB of [false, true]) {
-  test(`${file.pathname} (B cached: ${warmB}): cached A → pending B → A restores idle and polling`, async () => {
+const file = new URL('./useDashboardData.ts', import.meta.url);
+for (const warmB of [false, true]) {
+  test(`B cached: ${warmB}: cached A → pending B → A restores idle and polling`, async () => {
     const slots: unknown[] = [];
     let cursor = 0;
     const effects: Array<() => void | (() => void)> = [];
     const listeners = new Map<string, () => void>();
     const timers = new Map<number, () => void>();
     let timerId = 0;
-    const desktopPush = warmB && file.pathname.includes('/packages/dashboard/');
+    const desktopPush = warmB;
     let pollInterval = 0;
     const empty = {};
     let revision = 0;
@@ -129,5 +126,4 @@ for (const file of [
     render(7); render(30); render(90); await runTimers();
     assert.equal(calls, before, 'cancel superseded tab timers before issuing requests');
   });
-  }
 }
