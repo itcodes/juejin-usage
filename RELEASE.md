@@ -6,16 +6,15 @@
 
 ## 版本策略
 
-四个包由 [Changesets](https://github.com/changesets/changesets) 管理，各自独立升版，不强制对齐：
+以下包由 [Changesets](https://github.com/changesets/changesets) 管理，各自独立升版，不强制对齐：
 
 | 包 | 路径 | 发布方式 |
 | --- | --- | --- |
 | `@juejin-opensource/jusage` | `packages/cli` | npm |
 | `@juejin-opensource/jusage-core` | `packages/core` | npm |
 | `@juejin-opensource/jusage-dashboard` | `packages/dashboard` | `private`，随 CLI 产物与线上 `/aiusage/` 分发 |
-| `@juejin-opensource/jusage-desktop` | `apps/desktop` | `private`，产物为 dmg / exe |
 
-`.changeset/config.json` 中 `updateInternalDependencies: patch`，因此 core 一升版，依赖它的三个包会自动收到 patch 级联。
+`.changeset/config.json` 中 `updateInternalDependencies: patch`，因此 core 一升版，依赖它的包会自动收到 patch 级联。
 
 版本号含义：
 
@@ -85,11 +84,9 @@ tag 与里程碑同名。
 
 ```bash
 pnpm release                 # 构建 CLI 并 changeset publish 到 npm
-pnpm release:desktop:mac     # electron-builder → 上传至 GitHub Release
-pnpm release:desktop:win
 ```
 
-`electron-builder.yml` 的 publish 目标是 GitHub，安装包会自动挂到对应 tag 的 Release 上。
+桌面端安装包由 Tauri 工作流构建并上传 GitHub Release，见 [apps/desktop-tauri/docs/stable-release.md](apps/desktop-tauri/docs/stable-release.md)。
 
 ### 4. 撰写 GitHub Release
 

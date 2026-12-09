@@ -8,38 +8,17 @@
 | `apps/web` | 线上 `/aiusage/` 的独立入口、路由及 shadcn/ui 界面 |
 | `packages/cli` | `jusage`：HTTP + 托管 dashboard dist |
 | `packages/dashboard` | CLI / Tauri 面板，以及 Web 迁移期间复用的业务页面 |
-| `apps/desktop` | Electron，**已停止维护**；`src/renderer` 是 dashboard 的旧副本 |
-| `apps/desktop-tauri` | Tauri；`pnpm dev:desktop` 默认入口。内嵌 dashboard dist，`src/host` 起 Node sidecar 跑 core local-api |
+| `apps/desktop-tauri` | 桌面端（Tauri）；`pnpm dev:desktop` 默认入口。内嵌 dashboard dist，`src/host` 起 Node sidecar 跑 core local-api；桌宠源码与素材在 `src/pet`，图标源在 `resources` |
 
-Web 专属 UI 改 `apps/web/src`，使用 shadcn/ui + Base UI 组件（Vega 风格，源码位于 `apps/web/src/components/ui`）、Tabler Icons 与 Tailwind CSS 布局，主题主色为 `#1f80ff`。本地面板 UI / 数据层改 `packages/dashboard/src`，不要同步到 `apps/desktop/src/renderer`。
+Web 专属 UI 改 `apps/web/src`，使用 shadcn/ui + Base UI 组件（Vega 风格，源码位于 `apps/web/src/components/ui`）、Tabler Icons 与 Tailwind CSS 布局，主题主色为 `#1f80ff`。本地面板 UI / 数据层改 `packages/dashboard/src`。
 
 宿主侧能力（凭据存储、IPC、网关控制接口等）只接 Tauri：`apps/desktop-tauri/src/host`。
 
-PR / 分支命名 / Web 对照线上：[CONTRIBUTING.md](CONTRIBUTING.md)。Desktop 主进程、IPC、heartbeat、mock：[apps/desktop/README.md](apps/desktop/README.md)。
+PR / 分支命名 / Web 对照线上：[CONTRIBUTING.md](CONTRIBUTING.md)。Tauri 开发与发版：[apps/desktop-tauri/README.md](apps/desktop-tauri/README.md)。
 
 ## 开发指南
 
 需要 Node.js >= 20。克隆后先在仓库根执行 `pnpm install`。
-
-如 `pnpm install` 卡在 electron postinstall
-
-Electron 二进制默认从 GitHub Releases 拉取；国内网络可能会超时
-
-请在安装前设置环境变量：
-
-```bash
-# Git Bash / macOS / Linux
-export ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/
-export ELECTRON_BUILDER_BINARIES_MIRROR=https://npmmirror.com/mirrors/electron-builder-binaries/
-pnpm install
-```
-
-```powershell
-# PowerShell
-$env:ELECTRON_MIRROR="https://npmmirror.com/mirrors/electron/"
-$env:ELECTRON_BUILDER_BINARIES_MIRROR="https://npmmirror.com/mirrors/electron-builder-binaries/"
-pnpm install
-```
 
 ## 契约
 
@@ -63,7 +42,7 @@ CLI 构建固定 `VITE_BASE=/`。子路径在构建环境注入 `PUBLIC_PATH` / 
 
 ## Desktop 发版
 
-`pnpm release:desktop:mac|win` 推 GitHub Release。`electron-builder.yml` 的 `publish` 仍是 GitHub；运行时更新源在同文件（默认 Gitee）。Electron 二进制走 `apps/desktop/.npmrc` 国内镜像；根 `pnpm.onlyBuiltDependencies` 已含 `electron`。
+Tauri 发版见 [apps/desktop-tauri/docs/stable-release.md](apps/desktop-tauri/docs/stable-release.md)。Electron 客户端已移除，但存量安装仍从 Gitee 读取根目录 `releases/latest*.yml`、`beta*.yml` 和 `releases/electron-to-tauri.json`，不要删除或改动这些文件，交接开关见 [electron-handoff.md](apps/desktop-tauri/docs/electron-handoff.md)。
 
 ---
 Avoid unnecessary secondary labels and descriptions. Let the layout do the explaining.

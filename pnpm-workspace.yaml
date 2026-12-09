@@ -6,6 +6,5 @@ overrides:
   '@heroui/styles': 3.2.7
   tailwind-variants: 3.3.1
 allowBuilds:
-  electron: true
   esbuild: true
   protobufjs: false

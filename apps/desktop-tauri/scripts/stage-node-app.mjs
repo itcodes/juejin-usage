@@ -85,7 +85,7 @@ export function stageNodeApp() {
   const petResources=join(app,'dist/pet-resources');
   mkdirSync(petResources,{recursive:true});
   for(const name of ['desktop-pet-scanner','desktop-pet-remote']) {
-    const source=readFileSync(join(appRoot,'../desktop/src/main',`${name}.ts`),'utf8');
+    const source=readFileSync(join(appRoot,'src/pet/catalog',`${name}.ts`),'utf8');
     const code=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
     writeFileSync(join(petResources,`${name}.js`),code);
   }
