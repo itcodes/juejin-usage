@@ -5,13 +5,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Keep Electron as the single source for both application and template icons.
 export function stageIcons() {
   const app = fileURLToPath(new URL('..', import.meta.url));
-  const source = fileURLToPath(new URL('../../desktop/resources/', import.meta.url));
+  const source = fileURLToPath(new URL('../resources/', import.meta.url));
   const digest=createHash('sha256').update(readFileSync(join(source,'icon.png'))).digest('hex');
   const stamp=join(app,'src-tauri/icons/source.sha256');
-  // tray-icon fixes macOS status item images at 18pt. Electron's 22pt asset
+  // tray-icon fixes macOS status item images at 18pt. The 22pt template
   // contains 20% padding, so using it here makes the mark visibly smaller.
   // Render the same vector without that padding at Retina resolution.
   const trayOutput = mkdtempSync(join(tmpdir(), 'jusage-tray-icon-'));

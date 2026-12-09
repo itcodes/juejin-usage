@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { scanDesktopPetDirectory } from './desktop-pet-scanner.js';
 
-const atlasFixture = resolve('src/renderer/assets/pets/hawking/hawking-spritesheet.webp');
+const atlasFixture = resolve('src/pet/assets/hawking.webp');
 
 async function temporaryDirectory(t: TestContext): Promise<string> {
   const directory = await mkdtemp(join(tmpdir(), 'jusage pet 素材-'));

@@ -1,20 +1,9 @@
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
-
 const TOKEN_COUNT_UNITS = [
   { value: 1_000_000_000_000, suffix: 'T' },
   { value: 1_000_000_000, suffix: 'B' },
   { value: 1_000_000, suffix: 'M' },
   { value: 1_000, suffix: 'K' },
 ] as const;
-
-/**
- * Combine class names with Tailwind-aware conflict resolution.
- * Shared class-name helper for business components and chart primitives.
- */
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
 
 /**
  * Format a potentially large Token count using compact international units.

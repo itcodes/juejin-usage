@@ -1,7 +1,7 @@
 import {
   DESKTOP_PET_SOURCE_HEIGHT,
   DESKTOP_PET_SOURCE_WIDTH,
-} from './desktop-pet-layout';
+} from './desktop-pet-layout.js';
 
 export type PetAnimation = 'idle' | 'running-left' | 'running-right';
 

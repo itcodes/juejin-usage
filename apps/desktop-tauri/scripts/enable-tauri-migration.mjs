@@ -3,7 +3,7 @@
  * Build releases/electron-to-tauri.json for turning on Electron → Tauri handoff.
  *
  * Usage:
- *   node apps/desktop/scripts/enable-tauri-migration.mjs \
+ *   node apps/desktop-tauri/scripts/enable-tauri-migration.mjs \
  *     --version 1.0.0 \
  *     --arm64-dmg 'https://…/Juejin.Usage-1.0.0-arm64.dmg' --arm64-sha512 '…' \
  *     --intel-dmg 'https://…/Juejin.Usage-1.0.0.dmg' --intel-sha512 '…' \
