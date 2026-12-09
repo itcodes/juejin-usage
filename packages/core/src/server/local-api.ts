@@ -610,12 +610,24 @@ export function createLocalApiApp(deps: LocalApiDeps): Hono {
       }
     }
 
+    // A token is bound to the server that issued it: never replay it to a new
+    // apiUrl unless the caller supplies credentials for that server too.
+    const apiUrlChanged =
+      body.juejin?.apiUrl !== undefined &&
+      normalizeApiUrl(config.juejin.apiUrl ?? '') !== prevApiUrl;
+    if (apiUrlChanged && body.juejin?.token === undefined) {
+      config.juejin.token = null;
+      if (body.juejin?.originUserId === undefined) config.juejin.originUserId = null;
+      if (body.juejin?.userName === undefined) config.juejin.userName = null;
+      if (body.juejin?.avatarLarge === undefined) config.juejin.avatarLarge = null;
+    }
+
     await saveConfig(deps.dataDir, config);
     // Preserve getConfig() callers that keep the original object and do not
     // provide an onConfigChange callback.
     activeConfig.juejin = config.juejin;
     deps.onConfigChange?.(activeConfig);
-    if (body.juejin && (
+    if (apiUrlChanged || body.juejin && (
       body.juejin.token !== undefined || body.juejin.originUserId !== undefined ||
       body.juejin.userName !== undefined || body.juejin.avatarLarge !== undefined
     )) {
