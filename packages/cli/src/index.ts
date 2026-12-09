@@ -294,6 +294,7 @@ async function cmdStart(portArg?: number, hostArg?: string, daysAgo?: number): P
     onConfigChange: (next) => {
       if (runtime) runtime.config = next;
     },
+    allowedHosts: [host],
   });
 
   const httpServer = createHttpServer({
